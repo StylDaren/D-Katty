@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>D' Katty - Sistema de Comandas & Mesas</title>
-  <!-- Tailwind CSS -->
+  <title>D' Katty - Sistema de Comandas, Salón & Caja</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
@@ -122,8 +120,8 @@
 
   <!-- HEADER -->
   <header class="bg-charcoal text-cream sticky top-0 z-40 shadow-md">
-    <div class="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 lg:h-[70px] flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+    <div class="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 lg:h-[70px] flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 lg:w-11 lg:h-11 rounded-full border-2 border-[#D4B483] bg-[#2A2523] flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#E6CFA8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
@@ -133,27 +131,30 @@
         </div>
         <div class="leading-tight truncate">
           <div class="font-serif italic text-xl lg:text-2xl text-[#F7F1E8] tracking-wide">D' Katty</div>
-          <div class="text-[9px] lg:text-[10px] tracking-[0.16em] text-[#C8B8A2] uppercase font-medium">Sistema de Comandas & Mesas</div>
+          <div class="text-[9px] lg:text-[10px] tracking-[0.16em] text-[#C8B8A2] uppercase font-medium">Menú, Comandas, Salón & Caja</div>
         </div>
-        <!-- Badge de estado Firebase -->
         <div id="syncBadgeDesk" class="hidden sm:flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full bg-[#3A3222] border border-[#8A713C] text-[#F5D793] text-xs font-medium shrink-0">
           <span id="syncDotDesk" class="w-2 h-2 rounded-full bg-[#D8A438] animate-pulse"></span>
           <span id="syncTextDesk">Conectando...</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openHeladosModal()" class="px-3 py-1.5 rounded-xl bg-[#2C3E4A] hover:bg-[#374D5C] border border-[#56768C] text-[#CBE4F5] text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+          <span>❄️</span>
+          <span>Sabores S/ 1</span>
+        </button>
+
         <div id="syncBadgeMob" class="flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full bg-[#3A3222] border border-[#8A713C] text-[#F5D793] text-[10px] font-medium">
           <span id="syncDotMob" class="w-1.5 h-1.5 rounded-full bg-[#D8A438]"></span>
-          <span id="syncTextMob">Sync...</span>
+          <span id="syncTextMob">Sync</span>
         </div>
-        <div class="flex items-center gap-2.5 bg-[#2A2624] pl-1.5 pr-3 py-1 rounded-full border border-[#3B3532]">
-          <div class="w-7 h-7 lg:w-8 lg:h-8 rounded-full bg-[#E9D8C0] text-charcoal flex items-center justify-center font-bold text-xs">
-            MA
-          </div>
-          <div class="hidden sm:block leading-tight">
-            <div class="text-xs font-semibold text-cream">Mesero / Admin</div>
-            <div id="clockDisplay" class="text-[10px] text-[#B8A99A]">Turno Salón</div>
+
+        <div class="flex items-center gap-2 bg-[#2A2624] pl-1.5 pr-3 py-1 rounded-full border border-[#3B3532]">
+          <div class="w-7 h-7 lg:w-8 lg:h-8 rounded-full bg-[#E9D8C0] text-charcoal flex items-center justify-center font-bold text-xs">DK</div>
+          <div class="hidden md:block leading-tight">
+            <div class="text-xs font-semibold text-cream">Salón / Caja</div>
+            <div id="clockDisplay" class="text-[10px] text-[#B8A99A]">Turno Activo</div>
           </div>
         </div>
       </div>
@@ -164,36 +165,31 @@
   <nav class="hidden lg:block bg-[#FCF9F4] border-b border-[#E2D6C5] sticky top-[70px] z-30">
     <div class="max-w-[1600px] mx-auto px-6 h-14 flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span class="font-bold text-base text-charcoal mr-3">Mesas (19)</span>
+        <span class="font-bold text-base text-charcoal mr-2">Mesas (19)</span>
         <button onclick="switchTab('salon')" id="nav-desk-salon" class="desk-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition bg-terracotta text-white shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           Salón / Mesas
         </button>
         <button onclick="openComandaModalForSelected()" class="px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8] flex items-center gap-2 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-          Tomar Comanda
+          + Tomar Comanda
         </button>
         <button onclick="switchTab('cocina')" id="nav-desk-cocina" class="desk-tab px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8] flex items-center gap-2 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
-          Pedidos en Cocina
+          Cocina / Carta del Día
           <span id="badgeCocinaDesk" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta/15 text-terracotta">0</span>
         </button>
         <button onclick="switchTab('caja')" id="nav-desk-caja" class="desk-tab px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8] flex items-center gap-2 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-          Caja / Facturación
+          Caja & Historial
         </button>
       </div>
-      <div id="topStats" class="text-sm font-medium text-[#5A5048]">
-        Cargando estado...
-      </div>
+      <div id="topStats" class="text-sm font-medium text-[#5A5048]">Cargando estado...</div>
     </div>
   </nav>
 
   <!-- CONTENIDO PRINCIPAL -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto pb-28 lg:pb-6">
 
-    <!-- VISTA 1: SALÓN / MESAS -->
+    <!-- VISTA 1: SALÓN / MESAS + PEDIDOS LLEVAR/DELIVERY -->
     <section id="view-salon" class="h-full">
+      <!-- Controles Móvil/Tablet -->
       <div class="lg:hidden px-4 pt-3 pb-2 space-y-2.5 bg-[#FCF9F4] border-b border-[#E2D6C5]">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -201,36 +197,36 @@
             <span id="mobileStatsBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EFE4D3] text-[#6B5439]">0/19 Ocup.</span>
           </div>
           <button onclick="toggleMobileViewMode()" id="btnToggleViewMode" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-[#D4C3AC] bg-white text-charcoal shadow-sm active:scale-95 transition">
-            <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             <span id="toggleViewLabel">Ver Lista</span>
           </button>
         </div>
         <div class="relative">
-          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9A8A78]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" oninput="handleSearch(this.value)" placeholder="Buscar mesa (ej. AB, 4, 16)..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
+          <input type="text" oninput="handleSearch(this.value)" placeholder="Buscar mesa (AB, 4, 16) o apodo..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
         </div>
         <div id="mobileFilterPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
-      <div class="lg:grid lg:grid-cols-[240px_1fr_320px] xl:grid-cols-[260px_1fr_340px] lg:gap-5 p-3 lg:p-5 items-start">
+      <div class="lg:grid lg:grid-cols-[245px_1fr_340px] xl:grid-cols-[260px_1fr_360px] lg:gap-5 p-3 lg:p-5 items-start">
+        <!-- Sidebar Izq -->
         <aside class="hidden lg:flex flex-col gap-4 bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm sticky top-[146px]">
           <div id="desktopFilters" class="space-y-1.5"></div>
           <div class="relative pt-1">
-            <svg class="w-4 h-4 absolute left-3 top-[18px] text-[#9A8A78]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="desktopSearchInput" oninput="handleSearch(this.value)" placeholder="Buscar mesa..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
+            <input type="text" id="desktopSearchInput" oninput="handleSearch(this.value)" placeholder="Buscar mesa o apodo..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
           </div>
-          <div class="border-t border-[#E6DAC8] pt-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-2.5">Leyenda del Salón</div>
-            <ul class="space-y-2 text-xs font-medium text-[#4A4038]">
-              <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-sageBg border border-sageBorder"></span> Libre</li>
-              <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-occBg border border-occBorder"></span> Ocupada - Comanda activa</li>
-              <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-amberBg border border-amberBorder"></span> Por Pagar / Cuenta pedida</li>
-              <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-resBg border border-resBorder"></span> Reservada</li>
-            </ul>
+          <div class="border-t border-[#E6DAC8] pt-3 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C]">Tarifas Base</div>
+            <div class="text-xs text-[#4A4038] space-y-1 bg-[#F5EFE6] p-2.5 rounded-xl">
+              <div>• Menú (Entrada + Plato): <strong>S/ 11.00</strong></div>
+              <div>• Especiales (Milanesa, Lomito, Churrasco, Alita broaster): <strong>S/ 13.00</strong></div>
+              <div>• Especiales (Cuyes, Frejolada D' pato): <strong>S/ 17.00</strong></div>
+              <div>• Para Llevar: <strong>+S/ 1.00</strong> · Táper solo: <strong>S/ 1.00</strong></div>
+              <div>• Adicional: <strong>+S/ 5.00</strong> · Sabores S/ 1</div>
+            </div>
           </div>
         </aside>
 
-        <div class="w-full">
+        <!-- Centro: Croquis del Salón + Pedidos Llevar/Delivery -->
+        <div class="w-full space-y-4">
           <div id="mapContainer" class="salon-floor rounded-2xl p-3 sm:p-5 lg:p-6 overflow-x-auto">
             <div class="min-w-[330px] sm:min-w-[540px] flex flex-col gap-4">
               <div class="grid grid-cols-12 items-center gap-2 pb-1 border-b border-[#C6AD8C]/70">
@@ -261,62 +257,129 @@
             </div>
           </div>
 
-          <div id="listContainer" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-3 mt-1"></div>
+          <div id="listContainer" class="hidden grid-cols-2 sm:grid-cols-3 gap-3 mt-1"></div>
+
+          <!-- Pedidos Activos: Para Llevar y Delivery -->
+          <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-bold text-base text-charcoal">Pedidos Para Llevar & Delivery</h3>
+                <p class="text-xs text-[#6E6053]">Órdenes fuera de mesa con opción de cambiar modalidad o cobrar</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openComandaModal('LLEVAR')" class="px-3 py-1.5 rounded-xl bg-amberBg border border-amberBorder text-[#6B4D0E] text-xs font-bold hover:opacity-90 transition">
+                  + Nuevo Llevar
+                </button>
+                <button onclick="openComandaModal('DELIVERY')" class="px-3 py-1.5 rounded-xl bg-resBg border border-resBorder text-[#2A3F59] text-xs font-bold hover:opacity-90 transition">
+                  + Nuevo Delivery
+                </button>
+              </div>
+            </div>
+            <div id="takeoutOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
         </div>
 
+        <!-- Panel Derecho Desktop -->
         <aside id="desktopDetailPanel" class="hidden lg:block bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-5 shadow-sm sticky top-[146px]"></aside>
       </div>
     </section>
 
-    <!-- VISTA 2: PEDIDOS EN COCINA -->
-    <section id="view-cocina" class="hidden px-4 lg:px-6 pt-4 lg:pt-6">
-      <div class="flex items-center justify-between mb-4">
+    <!-- VISTA 2: COCINA (DISPONIBILIDAD DEL DÍA, PRECIOS, COMANDAS Y ESTADÍSTICAS) -->
+    <section id="view-cocina" class="hidden px-4 lg:px-6 pt-4 lg:pt-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl lg:text-2xl font-bold text-charcoal">Pedidos en Cocina</h2>
-          <p class="text-sm text-[#6E6053]">Comandas activas enviadas desde el salón</p>
+          <h2 class="text-xl lg:text-2xl font-bold text-charcoal">Cocina · Disponibilidad & Comandas</h2>
+          <p class="text-sm text-[#6E6053]">Selecciona qué platos y entradas hay hoy, ajusta precios o revisa estadísticas</p>
         </div>
-        <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-sm font-semibold hover:bg-[#EFE6D8] transition">
-          Volver al Salón
-        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="openStatsModal()" class="px-4 py-2 rounded-xl bg-charcoal text-cream text-sm font-bold hover:opacity-95 transition flex items-center gap-2">
+            <span>📊</span> Estadísticas de Platos y Presas
+          </button>
+          <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-sm font-semibold hover:bg-[#EFE6D8] transition">
+            Volver al Salón
+          </button>
+        </div>
       </div>
-      <div id="cocinaGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <!-- Comandas activas -->
+      <div>
+        <h3 class="font-bold text-base text-charcoal mb-3">Comandas en Preparación</h3>
+        <div id="cocinaGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Selector de disponibilidad del día + precios -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 lg:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base text-charcoal">Entradas del Día (Disponible Hoy)</h3>
+            <span class="text-xs text-[#7A6B5C]">Toca para activar/desactivar</span>
+          </div>
+          <div id="cocinaEntradasList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 lg:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base text-charcoal">Platos del Día & Precios (S/)</h3>
+            <span class="text-xs text-[#7A6B5C]">Edita precio o disponibilidad</span>
+          </div>
+          <div id="cocinaPlatosList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Sección pendiente de bebidas -->
+      <div class="bg-[#FCF9F4] rounded-2xl border border-dashed border-[#C6AD8C] p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h4 class="font-bold text-sm text-charcoal">Bebidas (Pendiente de listado y precios)</h4>
+          <p class="text-xs text-[#6E6053]">Queda reservado el espacio para cuando agregues tus bebidas y sus precios.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#EFE4D3] text-[#6B5439]">Pendiente</span>
+      </div>
     </section>
 
-    <!-- VISTA 3: CAJA / FACTURACIÓN -->
-    <section id="view-caja" class="hidden px-4 lg:px-6 pt-4 lg:pt-6">
-      <div class="flex items-center justify-between mb-4">
+    <!-- VISTA 3: CAJA DEDICADA & HISTORIAL (35 DÍAS) -->
+    <section id="view-caja" class="hidden px-4 lg:px-6 pt-4 lg:pt-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl lg:text-2xl font-bold text-charcoal">Caja / Facturación</h2>
-          <p class="text-sm text-[#6E6053]">Resumen de cuentas por pagar y ventas del turno</p>
+          <h2 class="text-xl lg:text-2xl font-bold text-charcoal">Caja & Facturación</h2>
+          <p class="text-sm text-[#6E6053]">Ingresos por Yape, POS y Efectivo · Historial automático de hasta 35 días</p>
         </div>
-        <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-sm font-semibold hover:bg-[#EFE6D8] transition">
-          Volver al Salón
-        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="openStatsModal()" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-sm font-semibold hover:bg-[#EFE6D8] transition">
+            📊 Ver Estadísticas
+          </button>
+          <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-sm font-semibold hover:bg-[#EFE6D8] transition">
+            Volver al Salón
+          </button>
+        </div>
       </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6" id="cajaKpis"></div>
+      <div id="cajaKpis" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 lg:p-5 shadow-sm">
           <h3 class="font-bold text-base mb-3 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-amberBorder"></span>
-            Mesas Por Pagar / Ocupadas
+            Cuentas Abiertas (Mesas / Llevar / Delivery)
           </h3>
           <div id="cajaPendingList" class="space-y-3"></div>
         </div>
+
         <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 lg:p-5 shadow-sm">
-          <h3 class="font-bold text-base mb-3 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-sageBorder"></span>
-            Últimas Ventas Cobradas
-          </h3>
-          <div id="cajaHistoryList" class="space-y-2.5"></div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sageBorder"></span>
+              Historial de Ventas (Máx. 35 días)
+            </h3>
+            <span id="historyCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EFE4D3] text-[#6B5439]">0 registros</span>
+          </div>
+          <div id="cajaHistoryList" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
   </main>
 
   <!-- BOTTOM SHEET MÓVIL -->
-  <div id="mobileBottomSheet" class="lg:hidden fixed bottom-[62px] left-0 right-0 z-30 bg-white border-t border-[#DFD2BE] rounded-t-2xl shadow-[0_-6px_24px_rgba(30,27,26,0.12)] px-4 pt-2.5 pb-3 transition-transform duration-200">
+  <div id="mobileBottomSheet" class="lg:hidden fixed bottom-[62px] left-0 right-0 z-30 bg-white border-t border-[#DFD2BE] rounded-t-2xl shadow-[0_-6px_24px_rgba(30,27,26,0.12)] px-4 pt-2.5 pb-3">
     <div class="w-10 h-1 bg-[#D8CAB6] rounded-full mx-auto mb-2"></div>
     <div id="mobileSheetContent"></div>
   </div>
@@ -324,38 +387,127 @@
   <!-- BARRA DE NAVEGACIÓN INFERIOR (MÓVIL) -->
   <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-charcoal text-[#C9BAA6] h-[62px] border-t border-[#332E2B] grid grid-cols-4 items-center">
     <button onclick="switchTab('salon')" id="nav-mob-salon" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-terracotta font-semibold text-[11px]">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       Salón
     </button>
     <button onclick="openComandaModalForSelected()" class="flex flex-col items-center justify-center gap-0.5 text-[11px] hover:text-cream">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
       Comanda
     </button>
     <button onclick="switchTab('cocina')" id="nav-mob-cocina" class="mob-tab relative flex flex-col items-center justify-center gap-0.5 text-[11px] hover:text-cream">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
       Cocina
-      <span id="badgeCocinaMob" class="absolute top-0 right-5 w-4 h-4 rounded-full bg-terracotta text-white text-[9px] font-bold flex items-center justify-center">0</span>
+      <span id="badgeCocinaMob" class="absolute top-0.5 right-4 w-4 h-4 rounded-full bg-terracotta text-white text-[9px] font-bold flex items-center justify-center">0</span>
     </button>
     <button onclick="switchTab('caja')" id="nav-mob-caja" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[11px] hover:text-cream">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
       Caja
     </button>
   </nav>
 
-  <!-- MODAL: NUEVA COMANDA -->
+  <!-- ========================================================= -->
+  <!-- MODAL 1: COMANDA (MENÚ, ARMAR PLATO, LLEVAR/DELIVERY)    -->
+  <!-- ========================================================= -->
   <div id="comandaModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#FCF9F4] w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden animate-fadeUp max-h-[90vh] flex flex-col">
-      <div class="bg-charcoal text-cream px-5 py-4 flex items-center justify-between">
+    <div class="bg-[#FCF9F4] w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden animate-fadeUp max-h-[92vh] flex flex-col">
+      <div class="bg-charcoal text-cream px-5 py-3.5 flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-lg" id="modalTitle">Nueva Comanda - Mesa AB</h3>
-          <p class="text-xs text-[#C8B8A2]">Selecciona platos y bebidas para añadir al pedido</p>
+          <h3 class="font-bold text-base sm:text-lg" id="modalTitle">Nueva Comanda</h3>
+          <p class="text-[11px] text-[#C8B8A2]">Menú S/ 11 · Especiales S/ 13 o S/ 17 · Llevar +S/ 1 · Adicional S/ 5</p>
         </div>
         <button onclick="closeComandaModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-cream">✕</button>
       </div>
-      <div id="menuList" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
+
+      <div class="p-4 overflow-y-auto flex-1 space-y-4">
+        <!-- Modalidad, Apodo y Dirección -->
+        <div class="bg-white p-3.5 rounded-2xl border border-[#E6DAC8] space-y-3">
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setOrderMode('mesa')" id="mode-btn-mesa" class="py-2 px-2 rounded-xl text-xs font-bold border transition">Mesa</button>
+            <button type="button" onclick="setOrderMode('llevar')" id="mode-btn-llevar" class="py-2 px-2 rounded-xl text-xs font-bold border transition">Llevar (+S/ 1)</button>
+            <button type="button" onclick="setOrderMode('delivery')" id="mode-btn-delivery" class="py-2 px-2 rounded-xl text-xs font-bold border transition">Delivery</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6053] mb-1">Apodo / Referencia (opcional)</label>
+              <input type="text" id="orderNickname" placeholder="Ej. Sra. Rosa, Polera azul..." class="w-full px-3 py-1.5 text-sm rounded-xl border border-[#DDD0BC] bg-[#FCF9F4]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6053] mb-1">Dirección (opcional)</label>
+              <input type="text" id="orderAddress" placeholder="Ej. Jr. José Gálvez 320..." class="w-full px-3 py-1.5 text-sm rounded-xl border border-[#DDD0BC] bg-[#FCF9F4]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Modo de armado: Menú / Especial / Armar Plato Libre / Táper -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="setBuilderTab('menu')" id="builder-tab-menu" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-terracotta text-white">Menú (Entrada + Plato)</button>
+          <button type="button" onclick="setBuilderTab('custom')" id="builder-tab-custom" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#EFE6D8] text-[#4A4038]">Armar Plato / Extras</button>
+        </div>
+
+        <!-- Pestaña 1: Menú (Entrada + Plato) -->
+        <div id="builderSectionMenu" class="space-y-3">
+          <div id="menuValidationBanner" class="hidden p-2.5 rounded-xl bg-amberBg border border-amberBorder text-[#6B4D0E] text-xs font-semibold"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white p-3 rounded-2xl border border-[#E6DAC8]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-2">1. Entradas Disponibles</div>
+              <div id="modalEntradasList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="bg-white p-3 rounded-2xl border border-[#E6DAC8]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-2">2. Platos Disponibles</div>
+              <div id="modalPlatosList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Armar Plato Libre / Adicional / Segundo / Táper -->
+        <div id="builderSectionCustom" class="hidden bg-white p-3.5 rounded-2xl border border-[#E6DAC8] space-y-3">
+          <p class="text-xs text-[#6E6053]">Para combinaciones especiales (ej. puré + presa de cuy), adicionales (S/ 5), segundo o comprar solo táper (S/ 1):</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6053] mb-1">Tipo de Ítem</label>
+              <select id="customKind" onchange="syncCustomPriceHint()" class="w-full px-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-[#FCF9F4]">
+                <option value="custom_combo">Armar Plato Personalizado</option>
+                <option value="segundo">Segundo (Plato solo)</option>
+                <option value="adicional">Adicional (S/ 5.00)</option>
+                <option value="taper">Táper Solo (S/ 1.00)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6053] mb-1">Precio Unitario (S/)</label>
+              <input type="number" step="0.5" min="0" id="customPrice" value="11" class="w-full px-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-[#FCF9F4]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6053] mb-1">Plato / Base / Presa</label>
+              <input type="text" id="customDishName" placeholder="Ej. Presa de cuy + Pollo al horno" class="w-full px-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-[#FCF9F4]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6053] mb-1">Acompañamiento / Entrada / Detalle</label>
+              <input type="text" id="customSideName" placeholder="Ej. Con puré y papa huancaína" class="w-full px-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-[#FCF9F4]" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold">Cantidad:</span>
+              <input type="number" min="1" id="customQty" value="1" class="w-16 px-2 py-1 text-sm rounded-lg border border-[#DDD0BC] bg-[#FCF9F4] text-center" />
+            </div>
+            <button type="button" onclick="addCustomItemToDraft()" class="px-4 py-2 rounded-xl bg-charcoal text-cream text-xs font-bold hover:opacity-95">
+              + Añadir al Pedido
+            </button>
+          </div>
+        </div>
+
+        <!-- Carrito borrador actual -->
+        <div class="bg-[#F5EFE6] p-3 rounded-2xl border border-[#E2D6C5]">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#6E6053] mb-2">Ítems en esta comanda</div>
+          <div id="draftItemsPreview" class="space-y-1.5 text-sm"></div>
+        </div>
+      </div>
+
       <div class="p-4 bg-white border-t border-[#E2D6C5] flex items-center justify-between gap-3">
         <div>
-          <div class="text-xs text-[#7A6B5C]">Subtotal a agregar</div>
+          <div class="text-xs text-[#7A6B5C]">Total a enviar</div>
           <div id="modalSubtotal" class="text-lg font-bold text-charcoal">S/ 0.00</div>
         </div>
         <div class="flex items-center gap-2">
@@ -366,14 +518,92 @@
     </div>
   </div>
 
-  <!-- MODAL: VER PEDIDO DETALLADO -->
+  <!-- ========================================================= -->
+  <!-- MODAL 2: VER PEDIDO, CAMBIAR MODALIDAD Y COBRAR (MIXTO)   -->
+  <!-- ========================================================= -->
   <div id="orderDetailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#FCF9F4] w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden animate-fadeUp max-h-[85vh] flex flex-col">
+    <div class="bg-[#FCF9F4] w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden animate-fadeUp max-h-[90vh] flex flex-col">
       <div class="bg-charcoal text-cream px-5 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-lg" id="detailModalTitle">Detalle de Pedido</h3>
+        <h3 class="font-bold text-lg" id="detailModalTitle">Detalle de Orden</h3>
         <button onclick="closeOrderDetailModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
       </div>
-      <div id="detailModalBody" class="p-5 overflow-y-auto flex-1"></div>
+      <div id="detailModalBody" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: SABORES DE HELADO (S/ 1.00)                      -->
+  <!-- ========================================================= -->
+  <div id="heladosModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#FCF9F4] w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden animate-fadeUp max-h-[88vh] flex flex-col">
+      <div class="bg-charcoal text-cream px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-lg">Sabores Helados · S/ 1.00</h3>
+          <p class="text-xs text-[#C8B8A2]">Selecciona o crea sabores y registra ventas al instante</p>
+        </div>
+        <button onclick="closeHeladosModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-4">
+        <div class="flex gap-2">
+          <input type="text" id="newFlavorInput" placeholder="Nuevo sabor (ej. Maracuyá, Coco, Lúcuma)..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white" />
+          <button onclick="addNewFlavor()" class="px-3.5 py-2 rounded-xl bg-terracotta text-white text-xs font-bold">+ Sabor</button>
+        </div>
+
+        <div id="flavorsList" class="space-y-2"></div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-[#E6DAC8] space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#6E6053]">Método de Pago (S/ 1.00 c/u)</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setFlavorPayMethod('Efectivo')" id="fpay-Efectivo" class="py-1.5 rounded-xl text-xs font-bold border bg-charcoal text-white">Efectivo</button>
+            <button type="button" onclick="setFlavorPayMethod('Yape')" id="fpay-Yape" class="py-1.5 rounded-xl text-xs font-bold border bg-[#FCF9F4]">Yape</button>
+            <button type="button" onclick="setFlavorPayMethod('POS')" id="fpay-POS" class="py-1.5 rounded-xl text-xs font-bold border bg-[#FCF9F4]">POS</button>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-[#EFE6D8]">
+            <span class="font-bold text-sm">Total: <span id="flavorCartTotal">S/ 0.00</span></span>
+            <button onclick="sellFlavorsNow()" class="px-4 py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] text-xs font-bold">
+              Registrar Venta
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: ESTADÍSTICAS DE PLATOS, PRESAS Y VENTAS          -->
+  <!-- ========================================================= -->
+  <div id="statsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#FCF9F4] w-full sm:max-w-3xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden animate-fadeUp max-h-[90vh] flex flex-col">
+      <div class="bg-charcoal text-cream px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-lg">Estadísticas de Platos, Presas y Ventas</h3>
+          <p class="text-xs text-[#C8B8A2]">Filtra por rango de días o busca plato/presa</p>
+        </div>
+        <button onclick="closeStatsModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button onclick="setStatsDays(1)" id="sdays-1" class="sdays-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-terracotta text-white">Hoy (1d)</button>
+            <button onclick="setStatsDays(7)" id="sdays-7" class="sdays-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#EFE6D8] text-[#4A4038]">7 días</button>
+            <button onclick="setStatsDays(35)" id="sdays-35" class="sdays-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#EFE6D8] text-[#4A4038]">35 días</button>
+          </div>
+          <input type="text" id="statsFilterText" oninput="renderStatsModal()" placeholder="Filtrar plato o presa..." class="px-3 py-1.5 text-xs rounded-xl border border-[#DDD0BC] bg-white" />
+        </div>
+
+        <div id="statsSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-[#E6DAC8]">
+            <h4 class="font-bold text-sm text-charcoal mb-2.5">Platos & Entradas Más Vendidos</h4>
+            <div id="statsDishesList" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-[#E6DAC8]">
+            <h4 class="font-bold text-sm text-charcoal mb-2.5">Presas y Especialidades Detectadas</h4>
+            <div id="statsPresasList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -383,7 +613,7 @@
     <span id="toastText">Acción realizada</span>
   </div>
 
-  <!-- LÓGICA JAVASCRIPT + FIREBASE FIRESTORE -->
+  <!-- LÓGICA PRINCIPAL + FIREBASE FIRESTORE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -392,6 +622,7 @@
       doc,
       setDoc,
       updateDoc,
+      deleteDoc,
       addDoc,
       onSnapshot,
       query,
@@ -413,75 +644,107 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Catálogo del menú D' Katty
-    const MENU_ITEMS = [
-      { id: 'm1', name: 'Lomo Saltado', category: 'Fondos', price: 42.00 },
-      { id: 'm2', name: 'Ceviche Mixto', category: 'Fondos', price: 45.00 },
-      { id: 'm3', name: 'Arroz con Mariscos', category: 'Fondos', price: 40.00 },
-      { id: 'm4', name: 'Causa Rellena', category: 'Entradas', price: 22.00 },
-      { id: 'm5', name: 'Chicharrón de Pescado', category: 'Fondos', price: 38.00 },
-      { id: 'm6', name: 'Inca Kola 1.5L', category: 'Bebidas', price: 12.00 },
-      { id: 'm7', name: 'Chicha Morada (Jarra)', category: 'Bebidas', price: 18.00 },
-      { id: 'm8', name: 'Limonada Frozen', category: 'Bebidas', price: 14.00 },
+    const HISTORY_RETENTION_DAYS = 35;
+
+    const DEFAULT_ENTRADAS = [
+      { id: 'e1', name: 'Aguadito', available: true },
+      { id: 'e2', name: 'Ceviche', available: true },
+      { id: 'e3', name: 'Papa huancaína', available: true },
+      { id: 'e4', name: "Sopa D' arroz c/ verduras", available: true },
+      { id: 'e5', name: "Sopa D' sémola", available: true },
+      { id: 'e6', name: 'Ocopa', available: true },
     ];
 
-    // Datos iniciales para poblar Firestore la primera vez
+    // Precios base: 11 soles menú; 13 soles especiales; 17 soles cuy y frejolada de pato
+    const DEFAULT_PLATOS = [
+      { id: 'p01', name: "Cabrito D' carnero", price: 11, available: true },
+      { id: 'p02', name: "Seco D' pollo", price: 11, available: true },
+      { id: 'p03', name: "Carne guisada c/ pallares", price: 11, available: true },
+      { id: 'p04', name: "Locro D' zapallo c/ pescado frito", price: 11, available: true },
+      { id: 'p05', name: "Mini pollada", price: 11, available: true },
+      { id: 'p06', name: "Tallarines rojos", price: 11, available: true },
+      { id: 'p07', name: "Chanfainita", price: 11, available: true },
+      { id: 'p08', name: "Milanesa", price: 13, available: true },
+      { id: 'p09', name: "Lomito D' carne", price: 13, available: true },
+      { id: 'p10', name: "Churrasco", price: 13, available: true },
+      { id: 'p11', name: "Alita broaster", price: 13, available: true },
+      { id: 'p12', name: "Frejolada D' pollo", price: 11, available: true },
+      { id: 'p13', name: "Pollo al horno c/ puré", price: 11, available: true },
+      { id: 'p14', name: "Estofado D' gallina", price: 11, available: true },
+      { id: 'p15', name: "Bistek D' hígado encebollado", price: 11, available: true },
+      { id: 'p16', name: "Pescado frito (bonito)", price: 11, available: true },
+      { id: 'p17', name: "Lomito D' pollo", price: 11, available: true },
+      { id: 'p18', name: "Ensalada rusa", price: 11, available: true },
+      { id: 'p19', name: "Tallarines verdes", price: 11, available: true },
+      { id: 'p20', name: "Lomo D' pollo c/ verduras", price: 11, available: true },
+      { id: 'p21', name: "Chancho punto cuy", price: 11, available: true },
+      { id: 'p22', name: "Mollejitas parrilleras", price: 11, available: true },
+      { id: 'p23', name: "Cuyes", price: 17, available: true },
+      { id: 'p24', name: "Frejolada D' pato", price: 17, available: true },
+      { id: 'p25', name: "Pescado apanado", price: 11, available: true },
+      { id: 'p26', name: "Ceviche D' pollo", price: 11, available: true },
+    ];
+
+    const DEFAULT_FLAVORS = ['Maracuyá', 'Coco', 'Lúcuma', 'Fresa', 'Mango'];
+
     const DEFAULT_TABLES = [
-      { id: '16', order: 1, label: 'MESA 16', short: '16', col: 'col-1', pax: 4, status: 'ocupada', minutes: 35, items: [
-        { name: 'Arroz con Mariscos', qty: 2, price: 40.00 },
-        { name: 'Ceviche Mixto', qty: 1, price: 45.00 },
-        { name: 'Limonada Frozen', qty: 1, price: 14.00 }
-      ]},
-      { id: '15', order: 2, label: 'MESA 15', short: '15', col: 'col-1', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '14', order: 3, label: 'MESA 14', short: '14', col: 'col-1', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '13', order: 4, label: 'MESA 13', short: '13', col: 'col-1', pax: 4, status: 'ocupada', minutes: 18, items: [
-        { name: 'Causa Rellena', qty: 2, price: 22.00 },
-        { name: 'Chicha Morada (Jarra)', qty: 1, price: 18.00 }
-      ]},
-
-      { id: 'D', order: 5, label: 'MESA D', short: 'D', col: 'col-2', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: 'C', order: 6, label: 'MESA C', short: 'C', col: 'col-2', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: 'AB', order: 7, label: 'MESA AB', short: 'AB', col: 'col-2', pax: 6, large: true, status: 'ocupada', minutes: 48, items: [
-        { name: 'Lomo Saltado', qty: 3, price: 42.00 },
-        { name: 'Ceviche Mixto', qty: 3, price: 45.00 },
-        { name: 'Chicha Morada (Jarra)', qty: 1, price: 24.00 }
-      ]},
-
-      { id: '12', order: 8, label: 'MESA 12', short: '12', col: 'col-3', pax: 4, status: 'libre', minutes: 0, items: [] },
-      { id: '11', order: 9, label: 'MESA 11', short: '11', col: 'col-3', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '10', order: 10, label: 'MESA 10', short: '10', col: 'col-3', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '9', order: 11, label: 'MESA 9', short: '9', col: 'col-3', pax: 2, status: 'libre', minutes: 0, items: [] },
-
-      { id: '8', order: 12, label: 'MESA 8', short: '8', col: 'col-4', pax: 4, status: 'libre', minutes: 0, items: [] },
-      { id: '7', order: 13, label: 'MESA 7', short: '7', col: 'col-4', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '6', order: 14, label: 'MESA 6', short: '6', col: 'col-4', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '5', order: 15, label: 'MESA 5', short: '5', col: 'col-4', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '4', order: 16, label: 'MESA 4', short: '4', col: 'col-4', pax: 4, status: 'por_pagar', minutes: 62, items: [
-        { name: 'Chicharrón de Pescado', qty: 2, price: 38.00 },
-        { name: 'Limonada Frozen', qty: 1, price: 14.00 },
-        { name: 'Inca Kola 1.5L', qty: 1, price: 5.00 }
-      ]},
-
-      { id: '3', order: 17, label: 'MESA 3', short: '3', col: 'row-bottom', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '2', order: 18, label: 'MESA 2', short: '2', col: 'row-bottom', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '1', order: 19, label: 'MESA 1', short: '1', col: 'row-bottom', pax: 2, status: 'libre', minutes: 0, items: [] },
+      { id: '16', order: 1, label: 'MESA 16', col: 'col-1', pax: 4, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '15', order: 2, label: 'MESA 15', col: 'col-1', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '14', order: 3, label: 'MESA 14', col: 'col-1', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '13', order: 4, label: 'MESA 13', col: 'col-1', pax: 4, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: 'D', order: 5, label: 'MESA D', col: 'col-2', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: 'C', order: 6, label: 'MESA C', col: 'col-2', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: 'AB', order: 7, label: 'MESA AB', col: 'col-2', pax: 6, large: true, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '12', order: 8, label: 'MESA 12', col: 'col-3', pax: 4, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '11', order: 9, label: 'MESA 11', col: 'col-3', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '10', order: 10, label: 'MESA 10', col: 'col-3', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '9', order: 11, label: 'MESA 9', col: 'col-3', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '8', order: 12, label: 'MESA 8', col: 'col-4', pax: 4, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '7', order: 13, label: 'MESA 7', col: 'col-4', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '6', order: 14, label: 'MESA 6', col: 'col-4', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '5', order: 15, label: 'MESA 5', col: 'col-4', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '4', order: 16, label: 'MESA 4', col: 'col-4', pax: 4, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '3', order: 17, label: 'MESA 3', col: 'row-bottom', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '2', order: 18, label: 'MESA 2', col: 'row-bottom', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
+      { id: '1', order: 19, label: 'MESA 1', col: 'row-bottom', pax: 2, status: 'libre', minutes: 0, mode: 'mesa', nickname: '', address: '', items: [] },
     ];
 
     let tables = [...DEFAULT_TABLES];
+    let takeoutOrders = []; // Órdenes fuera de mesa (Llevar / Delivery)
+    let entradas = [...DEFAULT_ENTRADAS];
+    let platos = [...DEFAULT_PLATOS];
+    let flavors = [...DEFAULT_FLAVORS];
     let salesHistory = [];
-    let selectedTableId = 'AB';
+
+    let selectedTarget = { kind: 'table', id: 'AB' }; // { kind: 'table'|'takeout', id }
     let currentFilter = 'all';
     let searchQuery = '';
     let mobileViewMode = 'map';
     let activeTab = 'salon';
-    let modalCart = {};
-    let seeded = false;
+
+    // Estado del modal de comanda
+    let modalTarget = { kind: 'table', id: 'AB' };
+    let modalMode = 'mesa'; // 'mesa' | 'llevar' | 'delivery'
+    let builderTab = 'menu'; // 'menu' | 'custom'
+    let entradaQtyMap = {}; // { entradaId: qty }
+    let platoQtyMap = {};   // { platoId: qty }
+    let draftItems = [];
+
+    // Estado modal sabores
+    let flavorCart = {};
+    let flavorPayMethod = 'Efectivo';
+
+    // Estado estadísticas
+    let statsDays = 1;
+
+    let seededTables = false;
+    let seededCatalog = false;
 
     const STATUS_META = {
-      libre: { label: 'Libre', pillBg: 'bg-sageBg', pillText: 'text-[#244032]', border: 'border-sageBorder', dot: 'bg-sageBorder' },
-      ocupada: { label: 'Ocupada', pillBg: 'bg-occBg', pillText: 'text-[#6B2A19]', border: 'border-occBorder', dot: 'bg-occBorder' },
-      por_pagar: { label: 'Cuenta Pedida', pillBg: 'bg-amberBg', pillText: 'text-[#6B4D0E]', border: 'border-amberBorder', dot: 'bg-amberBorder' },
-      reservada: { label: 'Reservada', pillBg: 'bg-resBg', pillText: 'text-[#2A3F59]', border: 'border-resBorder', dot: 'bg-resBorder' },
+      libre: { label: 'Libre', pillBg: 'bg-sageBg', pillText: 'text-[#244032]', border: 'border-sageBorder' },
+      ocupada: { label: 'Ocupada', pillBg: 'bg-occBg', pillText: 'text-[#6B2A19]', border: 'border-occBorder' },
+      por_pagar: { label: 'Por Pagar', pillBg: 'bg-amberBg', pillText: 'text-[#6B4D0E]', border: 'border-amberBorder' },
+      reservada: { label: 'Reservada', pillBg: 'bg-resBg', pillText: 'text-[#2A3F59]', border: 'border-resBorder' },
     };
 
     function setSyncStatus(state) {
@@ -495,61 +758,26 @@
       if (state === 'online') {
         badgeDesk.className = 'hidden sm:flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full bg-[#24382D] border border-[#3E6B52] text-[#A9E0BE] text-xs font-medium shrink-0';
         dotDesk.className = 'w-2 h-2 rounded-full bg-[#59C284] animate-pulse';
-        textDesk.textContent = 'En Vivo / Sincronizado';
+        textDesk.textContent = 'En Vivo / Firestore';
         badgeMob.className = 'flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full bg-[#24382D] border border-[#3E6B52] text-[#A9E0BE] text-[10px] font-medium';
         dotMob.className = 'w-1.5 h-1.5 rounded-full bg-[#59C284]';
         textMob.textContent = 'En Vivo';
       } else if (state === 'error') {
         badgeDesk.className = 'hidden sm:flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full bg-[#4A2520] border border-[#9E4234] text-[#F5B4AA] text-xs font-medium shrink-0';
         dotDesk.className = 'w-2 h-2 rounded-full bg-[#D96B4B]';
-        textDesk.textContent = 'Error de conexión';
+        textDesk.textContent = 'Revisar Firestore';
         badgeMob.className = 'flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full bg-[#4A2520] border border-[#9E4234] text-[#F5B4AA] text-[10px] font-medium';
         dotMob.className = 'w-1.5 h-1.5 rounded-full bg-[#D96B4B]';
         textMob.textContent = 'Offline';
       }
     }
 
-    // Escucha en tiempo real de las 19 mesas
-    onSnapshot(collection(db, 'mesas'), async (snapshot) => {
-      if (snapshot.empty && !seeded) {
-        seeded = true;
-        try {
-          await Promise.all(DEFAULT_TABLES.map(t => setDoc(doc(db, 'mesas', t.id), t)));
-          showToast('19 mesas creadas en Firebase');
-        } catch (err) {
-          console.error('Error creando mesas iniciales:', err);
-          setSyncStatus('error');
-        }
-        return;
-      }
-
-      tables = snapshot.docs
-        .map(d => d.data())
-        .sort((a, b) => (a.order || 99) - (b.order || 99));
-
-      setSyncStatus('online');
-      renderAll();
-    }, (error) => {
-      console.error('Error Firestore mesas:', error);
-      setSyncStatus('error');
-      showToast('No se pudo conectar a Firestore (revisa modo de prueba)');
-    });
-
-    // Escucha en tiempo real de ventas
-    const ventasQuery = query(collection(db, 'ventas'), orderBy('createdAt', 'desc'), limit(20));
-    onSnapshot(ventasQuery, (snapshot) => {
-      salesHistory = snapshot.docs.map(d => d.data());
-      renderCaja();
-    }, (error) => {
-      console.error('Error Firestore ventas:', error);
-    });
-
-    function getTableTotal(table) {
-      return (table.items || []).reduce((acc, item) => acc + item.qty * item.price, 0);
-    }
-
     function formatCurrency(num) {
       return 'S/ ' + Number(num || 0).toFixed(2);
+    }
+
+    function getOrderTotal(order) {
+      return (order.items || []).reduce((acc, item) => acc + (Number(item.qty || 0) * Number(item.price || 0)), 0);
     }
 
     function showToast(msg) {
@@ -560,13 +788,92 @@
       window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
     }
 
+    // --- SUSCRIPCIONES FIRESTORE ---
+    onSnapshot(collection(db, 'mesas'), async (snapshot) => {
+      if (snapshot.empty && !seededTables) {
+        seededTables = true;
+        try {
+          await Promise.all(DEFAULT_TABLES.map(t => setDoc(doc(db, 'mesas', t.id), t)));
+        } catch (err) {
+          console.error(err);
+          setSyncStatus('error');
+        }
+        return;
+      }
+      tables = snapshot.docs.map(d => d.data()).sort((a, b) => (a.order || 99) - (b.order || 99));
+      setSyncStatus('online');
+      renderAll();
+    }, (err) => {
+      console.error(err);
+      setSyncStatus('error');
+    });
+
+    onSnapshot(collection(db, 'ordenes_externas'), (snapshot) => {
+      takeoutOrders = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+      renderTakeoutOrders();
+      renderCocina();
+      renderCaja();
+    });
+
+    onSnapshot(doc(db, 'config', 'carta_dia'), async (snap) => {
+      if (!snap.exists() && !seededCatalog) {
+        seededCatalog = true;
+        try {
+          await setDoc(doc(db, 'config', 'carta_dia'), {
+            entradas: DEFAULT_ENTRADAS,
+            platos: DEFAULT_PLATOS,
+            flavors: DEFAULT_FLAVORS
+          });
+        } catch (err) {
+          console.error(err);
+        }
+        return;
+      }
+      if (snap.exists()) {
+        const data = snap.data();
+        if (Array.isArray(data.entradas) && data.entradas.length) entradas = data.entradas;
+        if (Array.isArray(data.platos) && data.platos.length) platos = data.platos;
+        if (Array.isArray(data.flavors) && data.flavors.length) flavors = data.flavors;
+        renderCocinaCatalog();
+        renderFlavorsList();
+      }
+    });
+
+    const ventasQuery = query(collection(db, 'ventas'), orderBy('createdAtMs', 'desc'), limit(600));
+    onSnapshot(ventasQuery, async (snapshot) => {
+      const allDocs = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+      const cutoffMs = Date.now() - (HISTORY_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+
+      // Si hay registros más viejos de 35 días, elimina el más antiguo (posición 1) para rotar sin borrar todo de golpe
+      const expired = allDocs.filter(v => v.createdAtMs && v.createdAtMs < cutoffMs);
+      if (expired.length > 0) {
+        const oldest = expired[expired.length - 1];
+        try {
+          await deleteDoc(doc(db, 'ventas', oldest.docId));
+        } catch (e) {
+          console.warn('No se pudo rotar registro antiguo:', e);
+        }
+      }
+
+      salesHistory = allDocs.filter(v => !v.createdAtMs || v.createdAtMs >= cutoffMs);
+      renderCaja();
+      renderStatsModal();
+    });
+
+    async function saveCatalogConfig() {
+      await setDoc(doc(db, 'config', 'carta_dia'), { entradas, platos, flavors }, { merge: true });
+    }
+
+    // --- RENDERIZADO SALÓN ---
     function createTableElement(t) {
       const meta = STATUS_META[t.status] || STATUS_META.libre;
-      const total = getTableTotal(t);
-      const isSelected = t.id === selectedTableId;
+      const total = getOrderTotal(t);
+      const isSelected = selectedTarget.kind === 'table' && selectedTarget.id === t.id;
       const matchesFilter = currentFilter === 'all' || t.status === currentFilter;
-      const matchesSearch = !searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery);
-      const isVisibleMatch = matchesFilter && matchesSearch;
+      const matchesSearch = !searchQuery
+        || t.id.toLowerCase().includes(searchQuery)
+        || t.label.toLowerCase().includes(searchQuery)
+        || (t.nickname || '').toLowerCase().includes(searchQuery);
 
       let chairsHtml = '';
       if (t.large) {
@@ -599,14 +906,13 @@
         : 'w-[72px] sm:w-[104px] min-h-[60px] sm:min-h-[70px] py-1.5 px-1.5';
 
       return `
-        <button onclick="selectTable('${t.id}')" class="table-wrapper status-${t.status} ${isVisibleMatch ? '' : 'table-dimmed'} focus:outline-none">
+        <button onclick="selectTable('${t.id}')" class="table-wrapper status-${t.status} ${matchesFilter && matchesSearch ? '' : 'table-dimmed'} focus:outline-none">
           ${chairsHtml}
           <div class="table-card ${sizeClasses} rounded-xl border-2 flex flex-col items-center justify-center text-center shadow-sm ${isSelected ? 'table-selected' : ''}">
             <span class="font-bold text-[11px] sm:text-xs tracking-tight leading-tight">${t.label}</span>
             <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5 leading-tight">${meta.label}</span>
-            ${t.status === 'libre' ? `<span class="text-[9px] sm:text-[10px] opacity-80">${t.pax} pax</span>` : ''}
-            ${t.status !== 'libre' ? `<span class="text-[9px] sm:text-[10px] font-bold mt-0.5">${formatCurrency(total)}</span>` : ''}
-            ${t.status === 'ocupada' && t.minutes > 0 ? `<span class="text-[8px] sm:text-[9px] opacity-75">${t.minutes} min</span>` : ''}
+            ${t.nickname ? `<span class="text-[8px] font-bold truncate max-w-full px-1">${t.nickname}</span>` : ''}
+            ${t.status === 'libre' ? `<span class="text-[9px] sm:text-[10px] opacity-80">${t.pax} pax</span>` : `<span class="text-[9px] sm:text-[10px] font-bold mt-0.5">${formatCurrency(total)}</span>`}
           </div>
         </button>
       `;
@@ -633,8 +939,8 @@
         const active = currentFilter === f.key;
         return `
           <button onclick="setFilter('${f.key}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${active ? 'bg-[#EFE4D3] text-charcoal font-bold' : 'text-[#5A5048] hover:bg-[#F5EFE6]'}">
-            <span class="flex items-center gap-2.5">
-              ${f.dot ? `<span class="w-3 h-3 rounded-full ${f.dot}"></span>` : `<svg class="w-3.5 h-3.5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`}
+            <span class="flex items-center gap-2">
+              ${f.dot ? `<span class="w-3 h-3 rounded-full ${f.dot}"></span>` : ''}
               ${f.label}
             </span>
             <span class="text-xs px-2 py-0.5 rounded-full ${active ? 'bg-white text-charcoal' : 'bg-[#EFE6D8] text-[#6E6053]'}">${counts[f.key]}</span>
@@ -646,70 +952,117 @@
         const active = currentFilter === f.key;
         return `
           <button onclick="setFilter('${f.key}')" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-terracotta text-white border-terracotta shadow-sm' : 'bg-white text-[#4A4038] border-[#DDD0BC]'}">
-            ${f.dot && !active ? `<span class="w-2 h-2 rounded-full ${f.dot}"></span>` : ''}
             ${f.label} (${counts[f.key]})
           </button>
         `;
       }).join('');
 
-      const occupiedTotal = counts.ocupada + counts.por_pagar;
-      document.getElementById('topStats').textContent = `Mesas Ocupadas: ${occupiedTotal}/${counts.all}  |  Libres: ${counts.libre}`;
-      document.getElementById('mobileStatsBadge').textContent = `${occupiedTotal}/${counts.all} Ocupadas`;
+      const occ = counts.ocupada + counts.por_pagar;
+      document.getElementById('topStats').textContent = `Mesas Ocupadas: ${occ}/${counts.all} · Libres: ${counts.libre} · Llevar/Delivery: ${takeoutOrders.length}`;
+      document.getElementById('mobileStatsBadge').textContent = `${occ}/${counts.all} Ocup.`;
 
-      const activeOrdersCount = tables.filter(t => (t.items || []).length > 0 && (t.status === 'ocupada' || t.status === 'por_pagar')).length;
-      document.getElementById('badgeCocinaDesk').textContent = activeOrdersCount;
-      document.getElementById('badgeCocinaMob').textContent = activeOrdersCount;
+      const activeKitchenTables = tables.filter(t => (t.items || []).length > 0 && (t.status === 'ocupada' || t.status === 'por_pagar')).length;
+      const badgeTotal = activeKitchenTables + takeoutOrders.length;
+      document.getElementById('badgeCocinaDesk').textContent = badgeTotal;
+      document.getElementById('badgeCocinaMob').textContent = badgeTotal;
     }
 
     function renderMap() {
       const cols = { 'col-1': [], 'col-2': [], 'col-3': [], 'col-4': [], 'row-bottom': [] };
       tables.forEach(t => { if (cols[t.col]) cols[t.col].push(createTableElement(t)); });
-      Object.keys(cols).forEach(colId => {
-        document.getElementById(colId).innerHTML = cols[colId].join('');
-      });
+      Object.keys(cols).forEach(c => { document.getElementById(c).innerHTML = cols[c].join(''); });
     }
 
     function renderList() {
       const listEl = document.getElementById('listContainer');
       const filtered = tables.filter(t => {
-        const matchesFilter = currentFilter === 'all' || t.status === currentFilter;
-        const matchesSearch = !searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery);
-        return matchesFilter && matchesSearch;
+        const mf = currentFilter === 'all' || t.status === currentFilter;
+        const ms = !searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery) || (t.nickname || '').toLowerCase().includes(searchQuery);
+        return mf && ms;
       });
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="col-span-2 sm:col-span-3 text-center py-10 text-sm text-[#7A6B5C]">No se encontraron mesas con ese filtro.</div>`;
-        return;
-      }
-
       listEl.innerHTML = filtered.map(t => {
         const meta = STATUS_META[t.status] || STATUS_META.libre;
-        const total = getTableTotal(t);
-        const isSelected = t.id === selectedTableId;
         return `
-          <button onclick="selectTable('${t.id}')" class="text-left p-3.5 rounded-2xl border-2 transition status-${t.status} ${isSelected ? 'ring-2 ring-charcoal shadow-md' : 'shadow-sm'}">
+          <button onclick="selectTable('${t.id}')" class="text-left p-3.5 rounded-2xl border-2 transition status-${t.status}">
             <div class="flex items-center justify-between mb-1">
               <span class="font-bold text-sm">${t.label}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70">${t.pax} pax</span>
             </div>
-            <div class="text-xs font-semibold opacity-90">${meta.label}</div>
-            <div class="mt-2 pt-2 border-t border-black/10 flex items-center justify-between text-xs font-bold">
-              <span>${t.minutes > 0 ? t.minutes + ' min' : 'Disponible'}</span>
-              <span>${total > 0 ? formatCurrency(total) : 'S/ 0.00'}</span>
-            </div>
+            <div class="text-xs font-semibold">${meta.label} ${t.nickname ? '· ' + t.nickname : ''}</div>
+            <div class="mt-1.5 text-xs font-bold">${formatCurrency(getOrderTotal(t))}</div>
           </button>
         `;
       }).join('');
     }
 
-    function renderDetailPanels() {
-      const t = tables.find(x => x.id === selectedTableId) || tables[0];
-      if (!t) return;
-      const meta = STATUS_META[t.status] || STATUS_META.libre;
-      const total = getTableTotal(t);
+    function renderTakeoutOrders() {
+      const el = document.getElementById('takeoutOrdersList');
+      if (!takeoutOrders.length) {
+        el.innerHTML = `<div class="col-span-full text-xs text-[#7A6B5C] text-center py-4 bg-[#F5EFE6] rounded-xl">No hay pedidos activos para llevar ni delivery.</div>`;
+        return;
+      }
+      el.innerHTML = takeoutOrders.map(o => {
+        const isDelivery = o.mode === 'delivery';
+        const badgeClass = isDelivery ? 'bg-resBg text-[#2A3F59] border-resBorder' : 'bg-amberBg text-[#6B4D0E] border-amberBorder';
+        return `
+          <div onclick="selectTakeout('${o.docId}')" class="cursor-pointer p-3 rounded-xl bg-white border ${selectedTarget.kind === 'takeout' && selectedTarget.id === o.docId ? 'ring-2 ring-charcoal' : 'border-[#E6DAC8]'} flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${isDelivery ? 'DELIVERY' : 'LLEVAR'}</span>
+                <span class="font-bold text-sm text-charcoal truncate">${o.nickname || 'Cliente sin apodo'}</span>
+              </div>
+              ${o.address ? `<div class="text-[11px] text-[#6E6053] truncate mt-0.5">📍 ${o.address}</div>` : ''}
+              <div class="text-[11px] text-[#7A6B5C] mt-0.5">${(o.items || []).length} ítems</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-bold text-sm text-charcoal">${formatCurrency(getOrderTotal(o))}</div>
+              <button onclick="event.stopPropagation(); openOrderDetailModal('takeout', '${o.docId}')" class="mt-1 text-[11px] font-bold text-terracotta underline">Gestionar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
-      const itemsHtml = (t.items || []).length > 0
-        ? t.items.map(i => `
+    function getCurrentSelectedObject() {
+      if (selectedTarget.kind === 'takeout') {
+        const found = takeoutOrders.find(o => o.docId === selectedTarget.id);
+        if (found) {
+          return {
+            kind: 'takeout',
+            id: found.docId,
+            title: `${found.mode === 'delivery' ? 'DELIVERY' : 'LLEVAR'} · ${found.nickname || 'Sin apodo'}`,
+            subtitle: `${found.address ? '📍 ' + found.address : 'Sin dirección'}`,
+            statusLabel: found.mode === 'delivery' ? 'Delivery' : 'Para Llevar',
+            pillClass: found.mode === 'delivery' ? 'bg-resBg text-[#2A3F59] border-resBorder' : 'bg-amberBg text-[#6B4D0E] border-amberBorder',
+            items: found.items || [],
+            canPay: true,
+            canAskBill: false
+          };
+        }
+      }
+      const t = tables.find(x => x.id === selectedTarget.id) || tables[0];
+      const meta = STATUS_META[t.status] || STATUS_META.libre;
+      return {
+        kind: 'table',
+        id: t.id,
+        title: t.label,
+        subtitle: `${t.pax} pax ${t.nickname ? '· ' + t.nickname : ''}`,
+        statusLabel: meta.label,
+        pillClass: `${meta.pillBg} ${meta.pillText} border ${meta.border}`,
+        rawStatus: t.status,
+        items: t.items || [],
+        canPay: t.status === 'ocupada' || t.status === 'por_pagar',
+        canAskBill: t.status === 'ocupada'
+      };
+    }
+
+    function renderDetailPanels() {
+      const sel = getCurrentSelectedObject();
+      if (!sel) return;
+      const total = getOrderTotal(sel);
+
+      const itemsHtml = sel.items.length
+        ? sel.items.map(i => `
             <div class="flex items-center justify-between text-sm py-1.5 border-b border-[#EFE6D8] last:border-0">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-5 h-5 rounded bg-[#EFE4D3] text-xs font-bold flex items-center justify-center shrink-0">${i.qty}</span>
@@ -721,31 +1074,34 @@
         : `<div class="text-xs text-[#8C7B6A] text-center py-4 bg-[#F5EFE6] rounded-xl">Sin consumo registrado todavía.</div>`;
 
       document.getElementById('desktopDetailPanel').innerHTML = `
-        <div class="flex items-start justify-between gap-2 pb-3 border-b border-[#E6DAC8]">
-          <div>
-            <div class="text-xs text-[#7A6B5C] font-medium">Mesa Seleccionada</div>
-            <h2 class="text-2xl font-bold text-charcoal leading-tight">${t.label}</h2>
-            <div class="flex items-center gap-2 mt-1.5">
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${meta.pillBg} ${meta.pillText} border ${meta.border}">${meta.label}</span>
-              <span class="text-xs text-[#6E6053]">${t.pax} pax ${t.minutes > 0 ? '· ' + t.minutes + ' min' : ''}</span>
-            </div>
+        <div class="pb-3 border-b border-[#E6DAC8]">
+          <div class="text-xs text-[#7A6B5C] font-medium">Seleccionado</div>
+          <h2 class="text-xl font-bold text-charcoal leading-tight mt-0.5">${sel.title}</h2>
+          <div class="flex flex-wrap items-center gap-2 mt-1.5">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${sel.pillClass}">${sel.statusLabel}</span>
+            <span class="text-xs text-[#6E6053]">${sel.subtitle}</span>
           </div>
         </div>
-        <div class="space-y-2.5 my-4">
-          <button onclick="openComandaModal('${t.id}')" class="w-full py-2.5 px-4 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98]">
-            <span>+</span> Nueva Comanda / Agregar
+
+        <div class="space-y-2 my-4">
+          <button onclick="openComandaModal('${sel.kind}', '${sel.id}')" class="w-full py-2.5 px-4 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-bold text-sm transition">
+            + Nueva Comanda / Armar Plato
           </button>
-          ${t.status === 'ocupada' ? `
-            <button onclick="pedirCuenta('${t.id}')" class="w-full py-2.5 px-4 rounded-xl bg-amberBg hover:bg-[#F7E5B3] text-[#6B4D0E] border border-amberBorder font-semibold text-sm transition">
+          <button onclick="openOrderDetailModal('${sel.kind}', '${sel.id}')" class="w-full py-2 px-4 rounded-xl bg-white border border-[#D4C3AC] text-charcoal font-semibold text-xs hover:bg-[#F5EFE6] transition">
+            Cambiar Modalidad / Apodo / Dirección
+          </button>
+          ${sel.canAskBill ? `
+            <button onclick="pedirCuenta('${sel.id}')" class="w-full py-2 px-4 rounded-xl bg-amberBg text-[#6B4D0E] border border-amberBorder font-semibold text-xs transition">
               Pedir Cuenta (Por Pagar)
             </button>
           ` : ''}
-          ${t.status === 'ocupada' || t.status === 'por_pagar' ? `
-            <button onclick="cobrarLiberar('${t.id}')" class="w-full py-2.5 px-4 rounded-xl bg-sageBg hover:bg-[#D1E5D9] text-[#244032] border border-sageBorder font-semibold text-sm transition">
-              Cobrar / Liberar Mesa
+          ${sel.canPay ? `
+            <button onclick="openOrderDetailModal('${sel.kind}', '${sel.id}')" class="w-full py-2.5 px-4 rounded-xl bg-sageBg text-[#244032] border border-sageBorder font-bold text-sm transition">
+              Cobrar (Efectivo / Yape / POS)
             </button>
           ` : ''}
         </div>
+
         <div>
           <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-2">Consumo Actual</div>
           <div class="max-h-56 overflow-y-auto pr-1">${itemsHtml}</div>
@@ -757,132 +1113,235 @@
       `;
 
       document.getElementById('mobileSheetContent').innerHTML = `
-        <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="font-bold text-base text-charcoal">${t.label}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${meta.pillBg} ${meta.pillText} border ${meta.border}">${meta.label}</span>
+              <span class="font-bold text-sm text-charcoal truncate">${sel.title}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${sel.pillClass}">${sel.statusLabel}</span>
             </div>
-            <div class="text-xs text-[#6E6053]">${t.pax} pax ${t.minutes > 0 ? '· ' + t.minutes + ' min' : ''} · <strong class="text-charcoal">Total: ${formatCurrency(total)}</strong></div>
+            <div class="text-xs text-[#6E6053]">${sel.subtitle} · <strong class="text-charcoal">${formatCurrency(total)}</strong></div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="openComandaModal('${t.id}')" class="py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm active:scale-95 transition">
-            + Nueva Comanda
+          <button onclick="openComandaModal('${sel.kind}', '${sel.id}')" class="py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm active:scale-95 transition">
+            + Comanda
           </button>
-          <button onclick="openOrderDetailModal('${t.id}')" class="py-2.5 rounded-xl bg-white border border-terracotta text-terracotta font-bold text-sm active:scale-95 transition">
-            Ver Pedido
+          <button onclick="openOrderDetailModal('${sel.kind}', '${sel.id}')" class="py-2.5 rounded-xl bg-white border border-terracotta text-terracotta font-bold text-sm active:scale-95 transition">
+            Detalle / Cobrar
           </button>
         </div>
       `;
     }
 
+    // --- RENDER COCINA Y CATÁLOGO ---
     function renderCocina() {
       const container = document.getElementById('cocinaGrid');
-      const activeTables = tables.filter(t => (t.items || []).length > 0 && (t.status === 'ocupada' || t.status === 'por_pagar'));
+      const activeTableOrders = tables
+        .filter(t => (t.items || []).length > 0 && (t.status === 'ocupada' || t.status === 'por_pagar'))
+        .map(t => ({
+          title: t.label,
+          badge: t.mode === 'delivery' ? 'Delivery' : (t.mode === 'llevar' ? 'Para Llevar' : 'En Mesa'),
+          note: [t.nickname, t.address].filter(Boolean).join(' · '),
+          items: t.items || []
+        }));
 
-      if (activeTables.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center py-12 bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] text-[#7A6B5C]">No hay comandas activas en cocina en este momento.</div>`;
+      const activeExternal = takeoutOrders.map(o => ({
+        title: `${o.mode === 'delivery' ? 'DELIVERY' : 'LLEVAR'} · ${o.nickname || 'Sin apodo'}`,
+        badge: o.mode === 'delivery' ? 'Delivery' : 'Para Llevar',
+        note: o.address ? `📍 ${o.address}` : '',
+        items: o.items || []
+      }));
+
+      const allKitchen = [...activeTableOrders, ...activeExternal];
+      if (!allKitchen.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] text-sm text-[#7A6B5C]">No hay comandas pendientes en cocina.</div>`;
         return;
       }
 
-      container.innerHTML = activeTables.map(t => {
-        const meta = STATUS_META[t.status] || STATUS_META.ocupada;
-        return `
-          <div class="bg-[#FCF9F4] rounded-2xl border-2 ${meta.border} overflow-hidden shadow-sm flex flex-col">
-            <div class="${meta.pillBg} px-4 py-3 flex items-center justify-between border-b ${meta.border}">
-              <div>
-                <h3 class="font-bold text-base ${meta.pillText}">${t.label}</h3>
-                <span class="text-xs ${meta.pillText} opacity-80">${t.pax} personas · ${t.minutes || 1} min en salón</span>
-              </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/80 ${meta.pillText}">${meta.label}</span>
+      container.innerHTML = allKitchen.map(k => `
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#DFD2BE] overflow-hidden shadow-sm flex flex-col">
+          <div class="bg-[#EFE4D3] px-4 py-2.5 flex items-center justify-between border-b border-[#DFD2BE]">
+            <div>
+              <div class="font-bold text-sm text-charcoal">${k.title}</div>
+              ${k.note ? `<div class="text-[11px] text-[#5C452C]">${k.note}</div>` : ''}
             </div>
-            <div class="p-4 flex-1 space-y-2">
-              ${(t.items || []).map(i => `
-                <div class="flex items-center justify-between text-sm">
-                  <span class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-md bg-charcoal text-cream text-xs font-bold flex items-center justify-center">${i.qty}</span>
-                    <span class="font-medium text-charcoal">${i.name}</span>
-                  </span>
-                </div>
-              `).join('')}
-            </div>
-            <div class="px-4 py-3 bg-white border-t border-[#E6DAC8] flex items-center justify-between">
-              <span class="font-bold text-sm text-charcoal">${formatCurrency(getTableTotal(t))}</span>
-              <button onclick="showToast('${t.label} marcada como lista para servir')" class="px-3 py-1.5 rounded-lg bg-sageBg text-[#244032] border border-sageBorder text-xs font-bold hover:bg-[#D1E5D9] transition">
-                Listo para Servir
-              </button>
-            </div>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white text-charcoal border border-[#D4C3AC]">${k.badge}</span>
           </div>
-        `;
-      }).join('');
+          <div class="p-3.5 space-y-1.5 flex-1">
+            ${k.items.map(i => `
+              <div class="flex items-center gap-2 text-sm">
+                <span class="w-6 h-6 rounded-md bg-charcoal text-cream text-xs font-bold flex items-center justify-center shrink-0">${i.qty}</span>
+                <span class="font-medium text-charcoal">${i.name}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="px-4 py-2.5 bg-white border-t border-[#E6DAC8] flex justify-end">
+            <button onclick="showToast('${k.title} marcada como lista')" class="px-3 py-1 rounded-lg bg-sageBg text-[#244032] border border-sageBorder text-xs font-bold">
+              Listo para Entregar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCocinaCatalog() {
+      document.getElementById('cocinaEntradasList').innerHTML = entradas.map(e => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#E6DAC8]">
+          <span class="text-sm font-medium text-charcoal">${e.name}</span>
+          <button onclick="toggleEntradaAvail('${e.id}')" class="px-3 py-1 rounded-full text-xs font-bold border transition ${e.available !== false ? 'bg-sageBg text-[#244032] border-sageBorder' : 'bg-[#F2ECE4] text-[#8C7B6A] border-[#D8CBB8]'}">
+            ${e.available !== false ? 'Disponible Hoy' : 'Agotado'}
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('cocinaPlatosList').innerHTML = platos.map(p => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#E6DAC8]">
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-medium text-charcoal truncate">${p.name}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs text-[#7A6B5C]">S/</span>
+            <input type="number" step="0.5" min="1" value="${p.price}" onchange="updatePlatoPrice('${p.id}', this.value)" class="w-16 px-2 py-1 text-xs font-bold rounded-lg border border-[#DDD0BC] bg-[#FCF9F4] text-right" />
+            <button onclick="togglePlatoAvail('${p.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${p.available !== false ? 'bg-sageBg text-[#244032] border-sageBorder' : 'bg-[#F2ECE4] text-[#8C7B6A] border-[#D8CBB8]'}">
+              ${p.available !== false ? 'Hay Hoy' : 'No Hay'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- RENDER CAJA & HISTORIAL (35 DÍAS) ---
+    function getPaymentBreakdown(sale) {
+      if (sale.payments) {
+        return {
+          yape: Number(sale.payments.yape || 0),
+          pos: Number(sale.payments.pos || 0),
+          efectivo: Number(sale.payments.efectivo || 0)
+        };
+      }
+      const total = Number(sale.total || 0);
+      if (sale.method === 'Yape') return { yape: total, pos: 0, efectivo: 0 };
+      if (sale.method === 'POS') return { yape: 0, pos: total, efectivo: 0 };
+      return { yape: 0, pos: 0, efectivo: total };
     }
 
     function renderCaja() {
       const pendingTables = tables.filter(t => t.status === 'ocupada' || t.status === 'por_pagar');
-      const porCobrarTotal = pendingTables.reduce((acc, t) => acc + getTableTotal(t), 0);
-      const cobradoTotal = salesHistory.reduce((acc, s) => acc + (s.total || 0), 0);
-      const porPagarCount = tables.filter(t => t.status === 'por_pagar').length;
+      const porCobrarMesas = pendingTables.reduce((a, t) => a + getOrderTotal(t), 0);
+      const porCobrarExt = takeoutOrders.reduce((a, o) => a + getOrderTotal(o), 0);
+      const porCobrarTotal = porCobrarMesas + porCobrarExt;
+
+      let totalYape = 0, totalPos = 0, totalEfectivo = 0, totalCobrado = 0;
+      salesHistory.forEach(s => {
+        const b = getPaymentBreakdown(s);
+        totalYape += b.yape;
+        totalPos += b.pos;
+        totalEfectivo += b.efectivo;
+        totalCobrado += Number(s.total || 0);
+      });
 
       document.getElementById('cajaKpis').innerHTML = `
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm">
-          <div class="text-xs text-[#7A6B5C] font-medium">Ventas Cobradas</div>
-          <div class="text-xl lg:text-2xl font-bold text-charcoal mt-1">${formatCurrency(cobradoTotal)}</div>
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3.5 shadow-sm">
+          <div class="text-[11px] text-[#7A6B5C] font-medium">Total Cobrado (35d)</div>
+          <div class="text-lg font-bold text-charcoal mt-0.5">${formatCurrency(totalCobrado)}</div>
         </div>
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm">
-          <div class="text-xs text-[#7A6B5C] font-medium">Por Cobrar en Salón</div>
-          <div class="text-xl lg:text-2xl font-bold text-terracotta mt-1">${formatCurrency(porCobrarTotal)}</div>
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3.5 shadow-sm">
+          <div class="text-[11px] text-[#7A6B5C] font-medium">Por Cobrar Hoy</div>
+          <div class="text-lg font-bold text-terracotta mt-0.5">${formatCurrency(porCobrarTotal)}</div>
         </div>
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm">
-          <div class="text-xs text-[#7A6B5C] font-medium">Cuentas Pedidas</div>
-          <div class="text-xl lg:text-2xl font-bold text-[#9A6F14] mt-1">${porPagarCount}</div>
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3.5 shadow-sm">
+          <div class="text-[11px] text-[#7A6B5C] font-medium">Yape</div>
+          <div class="text-lg font-bold text-[#6B21A8] mt-0.5">${formatCurrency(totalYape)}</div>
         </div>
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm">
-          <div class="text-xs text-[#7A6B5C] font-medium">Tickets Cerrados</div>
-          <div class="text-xl lg:text-2xl font-bold text-charcoal mt-1">${salesHistory.length}</div>
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3.5 shadow-sm">
+          <div class="text-[11px] text-[#7A6B5C] font-medium">POS</div>
+          <div class="text-lg font-bold text-[#1D4ED8] mt-0.5">${formatCurrency(totalPos)}</div>
+        </div>
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3.5 shadow-sm">
+          <div class="text-[11px] text-[#7A6B5C] font-medium">Efectivo</div>
+          <div class="text-lg font-bold text-[#244032] mt-0.5">${formatCurrency(totalEfectivo)}</div>
+        </div>
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3.5 shadow-sm">
+          <div class="text-[11px] text-[#7A6B5C] font-medium">Tickets (35d)</div>
+          <div class="text-lg font-bold text-charcoal mt-0.5">${salesHistory.length}</div>
         </div>
       `;
 
-      document.getElementById('cajaPendingList').innerHTML = pendingTables.length ? pendingTables.map(t => `
+      const pendCards = [
+        ...pendingTables.map(t => ({
+          kind: 'table',
+          id: t.id,
+          label: `${t.label} ${t.nickname ? '· ' + t.nickname : ''}`,
+          sub: `${(STATUS_META[t.status] || STATUS_META.libre).label} · ${(t.items || []).length} ítems`,
+          total: getOrderTotal(t)
+        })),
+        ...takeoutOrders.map(o => ({
+          kind: 'takeout',
+          id: o.docId,
+          label: `${o.mode === 'delivery' ? 'DELIVERY' : 'LLEVAR'} · ${o.nickname || 'Sin apodo'}`,
+          sub: o.address || `${(o.items || []).length} ítems`,
+          total: getOrderTotal(o)
+        }))
+      ];
+
+      document.getElementById('cajaPendingList').innerHTML = pendCards.length ? pendCards.map(p => `
         <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E6DAC8]">
           <div>
-            <div class="font-bold text-sm text-charcoal">${t.label} <span class="text-xs font-normal text-[#7A6B5C]">(${(STATUS_META[t.status] || STATUS_META.libre).label})</span></div>
-            <div class="text-xs text-[#6E6053]">${(t.items || []).length} ítems · ${t.pax} pax</div>
+            <div class="font-bold text-sm text-charcoal">${p.label}</div>
+            <div class="text-xs text-[#6E6053]">${p.sub}</div>
           </div>
-          <div class="flex items-center gap-3">
-            <span class="font-bold text-sm text-charcoal">${formatCurrency(getTableTotal(t))}</span>
-            <button onclick="cobrarLiberar('${t.id}')" class="px-3 py-1.5 rounded-lg bg-sageBg hover:bg-[#D1E5D9] text-[#244032] border border-sageBorder text-xs font-bold transition">
+          <div class="flex items-center gap-2.5">
+            <span class="font-bold text-sm text-charcoal">${formatCurrency(p.total)}</span>
+            <button onclick="openOrderDetailModal('${p.kind}', '${p.id}')" class="px-3 py-1.5 rounded-lg bg-sageBg text-[#244032] border border-sageBorder text-xs font-bold">
               Cobrar
             </button>
           </div>
         </div>
-      `).join('') : `<div class="text-sm text-[#7A6B5C] text-center py-6">No hay cuentas pendientes.</div>`;
+      `).join('') : `<div class="text-sm text-[#7A6B5C] text-center py-6">No hay cuentas pendientes por cobrar.</div>`;
 
-      document.getElementById('cajaHistoryList').innerHTML = salesHistory.length ? salesHistory.map(s => `
-        <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E6DAC8]">
-          <div>
-            <div class="font-semibold text-sm text-charcoal">${s.table}</div>
-            <div class="text-xs text-[#7A6B5C]">${s.time} · ${s.method}</div>
+      document.getElementById('historyCountBadge').textContent = `${salesHistory.length} registros`;
+      document.getElementById('cajaHistoryList').innerHTML = salesHistory.length ? salesHistory.map((s, idx) => {
+        const b = getPaymentBreakdown(s);
+        const parts = [];
+        if (b.yape > 0) parts.push(`Yape ${formatCurrency(b.yape)}`);
+        if (b.pos > 0) parts.push(`POS ${formatCurrency(b.pos)}`);
+        if (b.efectivo > 0) parts.push(`Efectivo ${formatCurrency(b.efectivo)}`);
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E6DAC8]">
+            <div>
+              <div class="font-semibold text-sm text-charcoal">#${idx + 1} · ${s.label || s.table || 'Venta'}</div>
+              <div class="text-[11px] text-[#7A6B5C]">${s.dateStr || ''} ${s.time || ''} · ${parts.join(' + ') || s.method || ''}</div>
+            </div>
+            <span class="font-bold text-sm text-[#244032]">${formatCurrency(s.total)}</span>
           </div>
-          <span class="font-bold text-sm text-[#244032]">${formatCurrency(s.total)}</span>
-        </div>
-      `).join('') : `<div class="text-sm text-[#7A6B5C] text-center py-6">Aún no hay ventas registradas hoy.</div>`;
+        `;
+      }).join('') : `<div class="text-sm text-[#7A6B5C] text-center py-6">Sin ventas registradas en los últimos 35 días.</div>`;
     }
 
     function renderAll() {
       renderFilters();
       renderMap();
       renderList();
+      renderTakeoutOrders();
       renderDetailPanels();
       renderCocina();
+      renderCocinaCatalog();
       renderCaja();
     }
 
-    // Acciones conectadas a Firestore
+    // --- ACCIONES DE SELECCIÓN Y NAVEGACIÓN ---
     window.selectTable = (id) => {
-      selectedTableId = id;
+      selectedTarget = { kind: 'table', id };
       renderMap();
       renderList();
+      renderTakeoutOrders();
+      renderDetailPanels();
+    };
+
+    window.selectTakeout = (docId) => {
+      selectedTarget = { kind: 'takeout', id: docId };
+      renderMap();
+      renderTakeoutOrders();
       renderDetailPanels();
     };
 
@@ -899,18 +1358,9 @@
 
     window.toggleMobileViewMode = () => {
       mobileViewMode = mobileViewMode === 'map' ? 'list' : 'map';
-      const mapEl = document.getElementById('mapContainer');
-      const listEl = document.getElementById('listContainer');
-      const label = document.getElementById('toggleViewLabel');
-      if (mobileViewMode === 'list') {
-        mapEl.classList.add('hidden');
-        listEl.classList.remove('hidden');
-        label.textContent = 'Ver Mapa';
-      } else {
-        listEl.classList.add('hidden');
-        mapEl.classList.remove('hidden');
-        label.textContent = 'Ver Lista';
-      }
+      document.getElementById('mapContainer').classList.toggle('hidden', mobileViewMode === 'list');
+      document.getElementById('listContainer').classList.toggle('hidden', mobileViewMode === 'map');
+      document.getElementById('toggleViewLabel').textContent = mobileViewMode === 'map' ? 'Ver Lista' : 'Ver Mapa';
     };
 
     window.switchTab = (tab) => {
@@ -918,7 +1368,6 @@
       ['salon', 'cocina', 'caja'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
       });
-
       document.querySelectorAll('.desk-tab').forEach(btn => {
         btn.classList.remove('bg-terracotta', 'text-white', 'shadow-sm');
         btn.classList.add('text-[#5A5048]', 'hover:bg-[#EFE6D8]');
@@ -928,24 +1377,46 @@
         activeDesk.classList.add('bg-terracotta', 'text-white', 'shadow-sm');
         activeDesk.classList.remove('text-[#5A5048]', 'hover:bg-[#EFE6D8]');
       }
-
-      document.querySelectorAll('.mob-tab').forEach(btn => {
-        btn.classList.remove('text-terracotta', 'font-semibold');
-      });
+      document.querySelectorAll('.mob-tab').forEach(btn => btn.classList.remove('text-terracotta', 'font-semibold'));
       const activeMob = document.getElementById('nav-mob-' + tab);
       if (activeMob) activeMob.classList.add('text-terracotta', 'font-semibold');
-
       document.getElementById('mobileBottomSheet').classList.toggle('hidden', tab !== 'salon');
     };
 
-    window.openComandaModalForSelected = () => window.openComandaModal(selectedTableId);
+    window.openComandaModalForSelected = () => window.openComandaModal(selectedTarget.kind, selectedTarget.id);
 
-    window.openComandaModal = (tableId) => {
-      selectedTableId = tableId;
-      modalCart = {};
-      const t = tables.find(x => x.id === tableId);
-      document.getElementById('modalTitle').textContent = `Nueva Comanda - ${t.label}`;
-      renderMenuModal();
+    // --- MODAL COMANDA (MENÚ, VALIDACIÓN ENTRADA/PLATO, LLEVAR/DELIVERY, ARMAR PLATO) ---
+    window.openComandaModal = (kind, id) => {
+      if (kind === 'LLEVAR' || kind === 'DELIVERY') {
+        modalTarget = { kind: 'takeout', id: null };
+        modalMode = kind === 'DELIVERY' ? 'delivery' : 'llevar';
+        document.getElementById('modalTitle').textContent = kind === 'DELIVERY' ? 'Nuevo Pedido Delivery' : 'Nuevo Pedido Para Llevar';
+        document.getElementById('orderNickname').value = '';
+        document.getElementById('orderAddress').value = '';
+      } else if (kind === 'takeout') {
+        const ext = takeoutOrders.find(o => o.docId === id);
+        modalTarget = { kind: 'takeout', id };
+        modalMode = ext?.mode || 'llevar';
+        document.getElementById('modalTitle').textContent = `Agregar a ${ext?.nickname || 'Pedido Externo'}`;
+        document.getElementById('orderNickname').value = ext?.nickname || '';
+        document.getElementById('orderAddress').value = ext?.address || '';
+      } else {
+        const t = tables.find(x => x.id === id) || tables[0];
+        modalTarget = { kind: 'table', id: t.id };
+        modalMode = t.mode || 'mesa';
+        document.getElementById('modalTitle').textContent = `Nueva Comanda · ${t.label}`;
+        document.getElementById('orderNickname').value = t.nickname || '';
+        document.getElementById('orderAddress').value = t.address || '';
+      }
+
+      entradaQtyMap = {};
+      platoQtyMap = {};
+      draftItems = [];
+      builderTab = 'menu';
+      syncModeButtons();
+      syncBuilderTabs();
+      renderBuilderLists();
+      refreshDraftItems();
       document.getElementById('comandaModal').classList.remove('hidden');
     };
 
@@ -953,89 +1424,326 @@
       document.getElementById('comandaModal').classList.add('hidden');
     };
 
-    function renderMenuModal() {
-      let subtotal = 0;
-      document.getElementById('menuList').innerHTML = MENU_ITEMS.map(item => {
-        const qty = modalCart[item.id] || 0;
-        subtotal += qty * item.price;
+    window.setOrderMode = (mode) => {
+      modalMode = mode;
+      syncModeButtons();
+      refreshDraftItems();
+    };
+
+    function syncModeButtons() {
+      ['mesa', 'llevar', 'delivery'].forEach(m => {
+        const btn = document.getElementById('mode-btn-' + m);
+        btn.className = `py-2 px-2 rounded-xl text-xs font-bold border transition ${modalMode === m ? 'bg-charcoal text-white border-charcoal' : 'bg-[#FCF9F4] text-[#4A4038] border-[#DDD0BC]'}`;
+      });
+    }
+
+    window.setBuilderTab = (tab) => {
+      builderTab = tab;
+      syncBuilderTabs();
+    };
+
+    function syncBuilderTabs() {
+      document.getElementById('builder-tab-menu').className = `px-3 py-1.5 rounded-xl text-xs font-bold ${builderTab === 'menu' ? 'bg-terracotta text-white' : 'bg-[#EFE6D8] text-[#4A4038]'}`;
+      document.getElementById('builder-tab-custom').className = `px-3 py-1.5 rounded-xl text-xs font-bold ${builderTab === 'custom' ? 'bg-terracotta text-white' : 'bg-[#EFE6D8] text-[#4A4038]'}`;
+      document.getElementById('builderSectionMenu').classList.toggle('hidden', builderTab !== 'menu');
+      document.getElementById('builderSectionCustom').classList.toggle('hidden', builderTab !== 'custom');
+    }
+
+    function renderBuilderLists() {
+      const availEntradas = entradas.filter(e => e.available !== false);
+      const availPlatos = platos.filter(p => p.available !== false);
+
+      document.getElementById('modalEntradasList').innerHTML = availEntradas.map(e => {
+        const q = entradaQtyMap[e.id] || 0;
         return `
-          <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E6DAC8]">
-            <div>
-              <div class="font-semibold text-sm text-charcoal">${item.name}</div>
-              <div class="text-xs text-[#7A6B5C]">${item.category} · <span class="font-semibold text-charcoal">${formatCurrency(item.price)}</span></div>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <button onclick="updateCart('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-[#EFE6D8] text-charcoal font-bold hover:bg-[#E2D3BC] active:scale-95 transition">-</button>
-              <span class="w-5 text-center font-bold text-sm">${qty}</span>
-              <button onclick="updateCart('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-terracotta text-white font-bold hover:bg-terracottaDark active:scale-95 transition">+</button>
+          <div class="flex items-center justify-between py-1.5 px-2 rounded-xl ${q > 0 ? 'bg-sageBg/60 border border-sageBorder' : 'bg-[#FCF9F4]'}">
+            <span class="text-xs font-medium text-charcoal truncate pr-2">${e.name}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="stepEntrada('${e.id}', -1)" class="w-6 h-6 rounded bg-[#E6DAC8] font-bold text-xs">-</button>
+              <span class="w-4 text-center text-xs font-bold">${q}</span>
+              <button type="button" onclick="stepEntrada('${e.id}', 1)" class="w-6 h-6 rounded bg-terracotta text-white font-bold text-xs">+</button>
             </div>
           </div>
         `;
       }).join('');
-      document.getElementById('modalSubtotal').textContent = formatCurrency(subtotal);
+
+      document.getElementById('modalPlatosList').innerHTML = availPlatos.map(p => {
+        const q = platoQtyMap[p.id] || 0;
+        return `
+          <div class="flex items-center justify-between py-1.5 px-2 rounded-xl ${q > 0 ? 'bg-amberBg/70 border border-amberBorder' : 'bg-[#FCF9F4]'}">
+            <div class="min-w-0 pr-2">
+              <div class="text-xs font-medium text-charcoal truncate">${p.name}</div>
+              <div class="text-[10px] font-bold text-[#6E6053]">${formatCurrency(p.price)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="stepPlato('${p.id}', -1)" class="w-6 h-6 rounded bg-[#E6DAC8] font-bold text-xs">-</button>
+              <span class="w-4 text-center text-xs font-bold">${q}</span>
+              <button type="button" onclick="stepPlato('${p.id}', 1)" class="w-6 h-6 rounded bg-terracotta text-white font-bold text-xs">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    window.updateCart = (itemId, delta) => {
-      modalCart[itemId] = Math.max(0, (modalCart[itemId] || 0) + delta);
-      renderMenuModal();
+    window.stepEntrada = (id, delta) => {
+      entradaQtyMap[id] = Math.max(0, (entradaQtyMap[id] || 0) + delta);
+      renderBuilderLists();
+      refreshDraftItems();
+    };
+
+    window.stepPlato = (id, delta) => {
+      platoQtyMap[id] = Math.max(0, (platoQtyMap[id] || 0) + delta);
+      renderBuilderLists();
+      refreshDraftItems();
+    };
+
+    window.syncCustomPriceHint = () => {
+      const kind = document.getElementById('customKind').value;
+      const inp = document.getElementById('customPrice');
+      if (kind === 'adicional') inp.value = '5';
+      else if (kind === 'taper') inp.value = '1';
+      else inp.value = '11';
+    };
+
+    window.addCustomItemToDraft = () => {
+      const kind = document.getElementById('customKind').value;
+      const dish = document.getElementById('customDishName').value.trim();
+      const side = document.getElementById('customSideName').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('customQty').value || '1', 10));
+      const price = Math.max(0, parseFloat(document.getElementById('customPrice').value || '0'));
+
+      let label = '';
+      if (kind === 'taper') label = dish || 'Táper solo';
+      else if (kind === 'adicional') label = `Adicional: ${dish || side || 'Extra'}`;
+      else if (kind === 'segundo') label = `Segundo: ${dish || 'Plato'}${side ? ' (' + side + ')' : ''}`;
+      else label = `Plato Armado: ${[dish, side].filter(Boolean).join(' + ') || 'Combinación especial'}`;
+
+      if (modalMode === 'llevar' && kind !== 'taper') {
+        label += ' (Llevar +S/ 1)';
+        draftItems.push({ name: label, qty, price: price + 1, dishKey: dish || label, presaKey: dish || '' });
+      } else {
+        draftItems.push({ name: label, qty, price, dishKey: dish || label, presaKey: dish || '' });
+      }
+
+      document.getElementById('customDishName').value = '';
+      document.getElementById('customSideName').value = '';
+      document.getElementById('customQty').value = '1';
+      refreshDraftItems();
+      showToast('Ítem agregado al borrador');
+    };
+
+    function buildMenuPairsAndValidate() {
+      const eList = [];
+      Object.entries(entradaQtyMap).forEach(([id, q]) => {
+        const found = entradas.find(x => x.id === id);
+        if (found && q > 0) for (let i = 0; i < q; i++) eList.push(found.name);
+      });
+
+      const pList = [];
+      Object.entries(platoQtyMap).forEach(([id, q]) => {
+        const found = platos.find(x => x.id === id);
+        if (found && q > 0) for (let i = 0; i < q; i++) pList.push(found);
+      });
+
+      const banner = document.getElementById('menuValidationBanner');
+      if (eList.length > 0 && pList.length > 0 && eList.length !== pList.length) {
+        banner.classList.remove('hidden');
+        banner.textContent = `Validación: tienes ${eList.length} entrada(s) y ${pList.length} plato(s). Deben tener la misma cantidad para armar el menú completo (o usa "Armar Plato / Extras" si es distinto).`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const pairs = [];
+      const count = Math.min(eList.length, pList.length);
+      const llevarRecargo = modalMode === 'llevar' ? 1 : 0;
+      for (let i = 0; i < count; i++) {
+        const p = pList[i];
+        const eName = eList[i];
+        const unitPrice = Number(p.price || 11) + llevarRecargo;
+        pairs.push({
+          name: `Menú: ${p.name} + ${eName}${llevarRecargo ? ' (Llevar)' : ''}`,
+          qty: 1,
+          price: unitPrice,
+          dishKey: p.name,
+          entradaKey: eName,
+          presaKey: p.name
+        });
+      }
+      return { pairs, eCount: eList.length, pCount: pList.length };
+    }
+
+    function refreshDraftItems() {
+      const { pairs } = buildMenuPairsAndValidate();
+      const combined = [...pairs, ...draftItems];
+
+      const previewEl = document.getElementById('draftItemsPreview');
+      if (!combined.length) {
+        previewEl.innerHTML = `<div class="text-xs text-[#7A6B5C]">Selecciona entradas y platos o agrega un plato armado.</div>`;
+      } else {
+        previewEl.innerHTML = combined.map((item, idx) => `
+          <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-[#E6DAC8]">
+            <span class="text-xs font-medium text-charcoal truncate pr-2"><strong>${item.qty}x</strong> ${item.name}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-bold">${formatCurrency(item.qty * item.price)}</span>
+              ${idx >= pairs.length ? `<button type="button" onclick="removeDraftManual(${idx - pairs.length})" class="text-xs text-terracotta font-bold">✕</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const total = combined.reduce((a, b) => a + b.qty * b.price, 0);
+      document.getElementById('modalSubtotal').textContent = formatCurrency(total);
+    }
+
+    window.removeDraftManual = (manualIdx) => {
+      draftItems.splice(manualIdx, 1);
+      refreshDraftItems();
     };
 
     window.confirmarComanda = async () => {
-      const addedKeys = Object.keys(modalCart).filter(k => modalCart[k] > 0);
-      if (addedKeys.length === 0) {
-        showToast('Agrega al menos un plato o bebida');
+      const { pairs, eCount, pCount } = buildMenuPairsAndValidate();
+      if (eCount > 0 && pCount > 0 && eCount !== pCount) {
+        showToast('La cantidad de entradas y platos debe coincidir');
         return;
       }
-      const t = tables.find(x => x.id === selectedTableId);
-      const updatedItems = [...(t.items || [])];
-      addedKeys.forEach(itemId => {
-        const menuItem = MENU_ITEMS.find(m => m.id === itemId);
-        const existing = updatedItems.find(i => i.name === menuItem.name);
-        if (existing) existing.qty += modalCart[itemId];
-        else updatedItems.push({ name: menuItem.name, qty: modalCart[itemId], price: menuItem.price });
-      });
+      if ((eCount > 0 && pCount === 0) || (pCount > 0 && eCount === 0)) {
+        showToast('Selecciona tanto entrada como plato (o usa Armar Plato)');
+        return;
+      }
 
-      const nextStatus = (t.status === 'libre' || t.status === 'reservada') ? 'ocupada' : t.status;
-      const nextMinutes = t.minutes > 0 ? t.minutes : 1;
+      const finalItems = [...pairs, ...draftItems];
+      if (!finalItems.length) {
+        showToast('Agrega al menos un ítem a la comanda');
+        return;
+      }
 
-      window.closeComandaModal();
+      const nickname = document.getElementById('orderNickname').value.trim();
+      const address = document.getElementById('orderAddress').value.trim();
+
       try {
-        await updateDoc(doc(db, 'mesas', t.id), {
-          items: updatedItems,
-          status: nextStatus,
-          minutes: nextMinutes
-        });
-        showToast(`Comanda enviada a cocina para ${t.label}`);
+        if (modalTarget.kind === 'takeout') {
+          if (modalTarget.id) {
+            const existing = takeoutOrders.find(o => o.docId === modalTarget.id);
+            const merged = [...(existing?.items || []), ...finalItems];
+            await updateDoc(doc(db, 'ordenes_externas', modalTarget.id), {
+              mode: modalMode,
+              nickname,
+              address,
+              items: merged
+            });
+            selectedTarget = { kind: 'takeout', id: modalTarget.id };
+          } else {
+            const created = await addDoc(collection(db, 'ordenes_externas'), {
+              mode: modalMode,
+              nickname,
+              address,
+              items: finalItems,
+              createdAtMs: Date.now()
+            });
+            selectedTarget = { kind: 'takeout', id: created.id };
+          }
+        } else {
+          const t = tables.find(x => x.id === modalTarget.id);
+          const merged = [...(t.items || []), ...finalItems];
+          await updateDoc(doc(db, 'mesas', t.id), {
+            items: merged,
+            mode: modalMode,
+            nickname,
+            address,
+            status: (t.status === 'libre' || t.status === 'reservada') ? 'ocupada' : t.status,
+            minutes: t.minutes > 0 ? t.minutes : 1
+          });
+          selectedTarget = { kind: 'table', id: t.id };
+        }
+
+        window.closeComandaModal();
+        showToast('Comanda enviada a cocina y sincronizada');
       } catch (err) {
         console.error(err);
-        showToast('Error al guardar la comanda en Firebase');
+        showToast('Error al guardar comanda');
       }
     };
 
-    window.openOrderDetailModal = (tableId) => {
-      const t = tables.find(x => x.id === tableId);
-      const meta = STATUS_META[t.status] || STATUS_META.libre;
-      const total = getTableTotal(t);
-      document.getElementById('detailModalTitle').textContent = `${t.label} · ${meta.label}`;
+    // --- MODAL DETALLE, CAMBIAR MODALIDAD Y COBRO MIXTO (YAPE / POS / EFECTIVO) ---
+    window.openOrderDetailModal = (kind, id) => {
+      const isTakeout = kind === 'takeout';
+      const obj = isTakeout ? takeoutOrders.find(o => o.docId === id) : tables.find(t => t.id === id);
+      if (!obj) return;
+
+      const total = getOrderTotal(obj);
+      const currentMode = obj.mode || (isTakeout ? 'llevar' : 'mesa');
+
+      document.getElementById('detailModalTitle').textContent = isTakeout
+        ? `${currentMode === 'delivery' ? 'DELIVERY' : 'LLEVAR'} · ${obj.nickname || 'Sin apodo'}`
+        : `${obj.label}`;
+
       document.getElementById('detailModalBody').innerHTML = `
-        <div class="space-y-2 mb-4">
-          ${(t.items || []).length ? t.items.map(i => `
-            <div class="flex items-center justify-between py-2 border-b border-[#EFE6D8] text-sm">
-              <span><strong>${i.qty}x</strong> ${i.name}</span>
-              <span class="font-semibold">${formatCurrency(i.qty * i.price)}</span>
+        <div class="bg-white p-3.5 rounded-2xl border border-[#E6DAC8] space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#6E6053]">Modalidad y Datos</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="changeActiveMode('${kind}', '${id}', 'mesa')" class="py-1.5 rounded-xl text-xs font-bold border ${currentMode === 'mesa' ? 'bg-charcoal text-white' : 'bg-[#FCF9F4]'}">Mesa</button>
+            <button type="button" onclick="changeActiveMode('${kind}', '${id}', 'llevar')" class="py-1.5 rounded-xl text-xs font-bold border ${currentMode === 'llevar' ? 'bg-charcoal text-white' : 'bg-[#FCF9F4]'}">Llevar</button>
+            <button type="button" onclick="changeActiveMode('${kind}', '${id}', 'delivery')" class="py-1.5 rounded-xl text-xs font-bold border ${currentMode === 'delivery' ? 'bg-charcoal text-white' : 'bg-[#FCF9F4]'}">Delivery</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="editNickInput" value="${obj.nickname || ''}" placeholder="Apodo / Referencia" class="px-3 py-1.5 text-xs rounded-xl border border-[#DDD0BC] bg-[#FCF9F4]" />
+            <input type="text" id="editAddrInput" value="${obj.address || ''}" placeholder="Dirección (opcional)" class="px-3 py-1.5 text-xs rounded-xl border border-[#DDD0BC] bg-[#FCF9F4]" />
+          </div>
+          <button onclick="saveOrderMeta('${kind}', '${id}')" class="w-full py-1.5 rounded-xl bg-[#EFE6D8] text-charcoal text-xs font-bold hover:bg-[#E2D3BC]">
+            Guardar Apodo / Dirección
+          </button>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-[#E6DAC8]">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#6E6053] mb-2">Detalle de Consumo</div>
+          <div class="space-y-1.5">
+            ${(obj.items || []).length ? obj.items.map(i => `
+              <div class="flex items-center justify-between text-xs py-1 border-b border-[#F2EAE0] last:border-0">
+                <span><strong>${i.qty}x</strong> ${i.name}</span>
+                <span class="font-bold">${formatCurrency(i.qty * i.price)}</span>
+              </div>
+            `).join('') : `<div class="text-xs text-[#7A6B5C] py-2">Sin ítems registrados.</div>`}
+          </div>
+          <div class="mt-2.5 pt-2.5 border-t-2 border-[#E2D6C5] flex items-center justify-between font-bold text-base">
+            <span>Total</span>
+            <span>${formatCurrency(total)}</span>
+          </div>
+        </div>
+
+        ${total > 0 ? `
+          <div class="bg-white p-3.5 rounded-2xl border border-[#E6DAC8] space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#6E6053]">Cobrar (Pago Único o Mixto)</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-[#6B21A8] mb-0.5">Yape (S/)</label>
+                <input type="number" step="0.5" min="0" id="payYape" value="0" class="w-full px-2 py-1.5 text-xs font-bold rounded-xl border border-[#DDD0BC]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-[#1D4ED8] mb-0.5">POS (S/)</label>
+                <input type="number" step="0.5" min="0" id="payPos" value="0" class="w-full px-2 py-1.5 text-xs font-bold rounded-xl border border-[#DDD0BC]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-[#244032] mb-0.5">Efectivo (S/)</label>
+                <input type="number" step="0.5" min="0" id="payEfectivo" value="${total.toFixed(2)}" class="w-full px-2 py-1.5 text-xs font-bold rounded-xl border border-[#DDD0BC]" />
+              </div>
             </div>
-          `).join('') : `<div class="text-sm text-[#7A6B5C] text-center py-4">Aún no hay pedidos en esta mesa.</div>`}
-        </div>
-        <div class="flex items-center justify-between text-lg font-bold pt-2 border-t-2 border-[#E2D6C5] mb-4">
-          <span>Total</span>
-          <span>${formatCurrency(total)}</span>
-        </div>
-        <div class="space-y-2">
-          ${t.status === 'ocupada' ? `<button onclick="pedirCuenta('${t.id}'); closeOrderDetailModal();" class="w-full py-2.5 rounded-xl bg-amberBg border border-amberBorder text-[#6B4D0E] font-bold text-sm">Pedir Cuenta</button>` : ''}
-          ${(t.status === 'ocupada' || t.status === 'por_pagar') ? `<button onclick="cobrarLiberar('${t.id}'); closeOrderDetailModal();" class="w-full py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm">Cobrar / Liberar Mesa</button>` : ''}
-          <button onclick="closeOrderDetailModal(); openComandaModal('${t.id}');" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm">+ Agregar Platos</button>
+            <div class="flex gap-2 pt-1">
+              <button onclick="quickFillPayment(${total}, 'Yape')" class="flex-1 py-1 rounded-lg bg-purple-100 text-purple-900 text-[11px] font-bold">Todo Yape</button>
+              <button onclick="quickFillPayment(${total}, 'POS')" class="flex-1 py-1 rounded-lg bg-blue-100 text-blue-900 text-[11px] font-bold">Todo POS</button>
+              <button onclick="quickFillPayment(${total}, 'Efectivo')" class="flex-1 py-1 rounded-lg bg-sageBg text-[#244032] text-[11px] font-bold">Todo Efectivo</button>
+            </div>
+            <button onclick="settleOrder('${kind}', '${id}', ${total})" class="w-full py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm mt-1">
+              Confirmar Cobro y Cerrar
+            </button>
+          </div>
+        ` : ''}
+
+        <div class="flex gap-2">
+          ${!isTakeout && obj.status === 'ocupada' ? `<button onclick="pedirCuenta('${id}'); closeOrderDetailModal();" class="flex-1 py-2 rounded-xl bg-amberBg border border-amberBorder text-[#6B4D0E] text-xs font-bold">Pedir Cuenta</button>` : ''}
+          <button onclick="closeOrderDetailModal(); openComandaModal('${kind}', '${id}');" class="flex-1 py-2 rounded-xl bg-terracotta text-white text-xs font-bold">+ Agregar Ítems</button>
         </div>
       `;
+
       document.getElementById('orderDetailModal').classList.remove('hidden');
     };
 
@@ -1043,50 +1751,323 @@
       document.getElementById('orderDetailModal').classList.add('hidden');
     };
 
-    window.pedirCuenta = async (tableId) => {
-      const t = tables.find(x => x.id === tableId);
+    window.quickFillPayment = (total, method) => {
+      document.getElementById('payYape').value = method === 'Yape' ? total.toFixed(2) : '0';
+      document.getElementById('payPos').value = method === 'POS' ? total.toFixed(2) : '0';
+      document.getElementById('payEfectivo').value = method === 'Efectivo' ? total.toFixed(2) : '0';
+    };
+
+    window.changeActiveMode = async (kind, id, newMode) => {
       try {
-        await updateDoc(doc(db, 'mesas', t.id), { status: 'por_pagar' });
-        showToast(`${t.label} pasó a estado Por Pagar`);
-      } catch (err) {
-        console.error(err);
-        showToast('Error al actualizar estado');
+        if (kind === 'takeout') {
+          await updateDoc(doc(db, 'ordenes_externas', id), { mode: newMode });
+        } else {
+          await updateDoc(doc(db, 'mesas', id), { mode: newMode });
+        }
+        showToast(`Modalidad cambiada a ${newMode.toUpperCase()}`);
+        window.openOrderDetailModal(kind, id);
+      } catch (e) {
+        console.error(e);
       }
     };
 
-    window.cobrarLiberar = async (tableId) => {
-      const t = tables.find(x => x.id === tableId);
-      const total = getTableTotal(t);
+    window.saveOrderMeta = async (kind, id) => {
+      const nickname = document.getElementById('editNickInput').value.trim();
+      const address = document.getElementById('editAddrInput').value.trim();
       try {
-        if (total > 0) {
-          const now = new Date();
-          const timeStr = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
-          await addDoc(collection(db, 'ventas'), {
-            table: t.label,
-            total,
-            time: timeStr,
-            method: 'Efectivo / Yape',
-            createdAt: serverTimestamp()
+        if (kind === 'takeout') {
+          await updateDoc(doc(db, 'ordenes_externas', id), { nickname, address });
+        } else {
+          await updateDoc(doc(db, 'mesas', id), { nickname, address });
+        }
+        showToast('Datos actualizados');
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    window.pedirCuenta = async (tableId) => {
+      await updateDoc(doc(db, 'mesas', tableId), { status: 'por_pagar' });
+      showToast(`Mesa ${tableId} marcada como Por Pagar`);
+    };
+
+    window.settleOrder = async (kind, id, expectedTotal) => {
+      const yape = Math.max(0, parseFloat(document.getElementById('payYape').value || '0'));
+      const pos = Math.max(0, parseFloat(document.getElementById('payPos').value || '0'));
+      const efectivo = Math.max(0, parseFloat(document.getElementById('payEfectivo').value || '0'));
+      const sum = Number((yape + pos + efectivo).toFixed(2));
+
+      if (Math.abs(sum - Number(expectedTotal.toFixed(2))) > 0.05) {
+        showToast(`El monto ingresado (${formatCurrency(sum)}) no coincide con el total (${formatCurrency(expectedTotal)})`);
+        return;
+      }
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' });
+
+      let label = '';
+      let itemsSnap = [];
+
+      if (kind === 'takeout') {
+        const ext = takeoutOrders.find(o => o.docId === id);
+        label = `${(ext?.mode || 'llevar').toUpperCase()} · ${ext?.nickname || 'Cliente'}`;
+        itemsSnap = ext?.items || [];
+      } else {
+        const t = tables.find(x => x.id === id);
+        label = `${t.label}${t.nickname ? ' · ' + t.nickname : ''}`;
+        itemsSnap = t.items || [];
+      }
+
+      try {
+        await addDoc(collection(db, 'ventas'), {
+          label,
+          total: sum,
+          time: timeStr,
+          dateStr,
+          createdAtMs: Date.now(),
+          payments: { yape, pos, efectivo },
+          items: itemsSnap
+        });
+
+        if (kind === 'takeout') {
+          await deleteDoc(doc(db, 'ordenes_externas', id));
+          selectedTarget = { kind: 'table', id: 'AB' };
+        } else {
+          await updateDoc(doc(db, 'mesas', id), {
+            status: 'libre',
+            items: [],
+            minutes: 0,
+            mode: 'mesa',
+            nickname: '',
+            address: ''
           });
         }
-        await updateDoc(doc(db, 'mesas', t.id), {
-          status: 'libre',
-          items: [],
-          minutes: 0
-        });
-        showToast(`${t.label} cobrada y liberada correctamente`);
+
+        window.closeOrderDetailModal();
+        showToast(`Cobrado ${formatCurrency(sum)} y registrado en Caja`);
       } catch (err) {
         console.error(err);
-        showToast('Error al cobrar la mesa');
+        showToast('Error al registrar el cobro');
       }
     };
 
-    window.showToast = showToast;
+    // --- CATÁLOGO DE COCINA ---
+    window.toggleEntradaAvail = async (id) => {
+      entradas = entradas.map(e => e.id === id ? { ...e, available: e.available === false ? true : false } : e);
+      await saveCatalogConfig();
+      renderCocinaCatalog();
+      renderBuilderLists();
+    };
+
+    window.togglePlatoAvail = async (id) => {
+      platos = platos.map(p => p.id === id ? { ...p, available: p.available === false ? true : false } : p);
+      await saveCatalogConfig();
+      renderCocinaCatalog();
+      renderBuilderLists();
+    };
+
+    window.updatePlatoPrice = async (id, val) => {
+      const num = Math.max(0, parseFloat(val || '11'));
+      platos = platos.map(p => p.id === id ? { ...p, price: num } : p);
+      await saveCatalogConfig();
+      renderBuilderLists();
+      showToast('Precio actualizado');
+    };
+
+    // --- SABORES DE HELADO (S/ 1.00) ---
+    window.openHeladosModal = () => {
+      flavorCart = {};
+      renderFlavorsList();
+      document.getElementById('heladosModal').classList.remove('hidden');
+    };
+
+    window.closeHeladosModal = () => {
+      document.getElementById('heladosModal').classList.add('hidden');
+    };
+
+    window.addNewFlavor = async () => {
+      const inp = document.getElementById('newFlavorInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (!flavors.includes(name)) {
+        flavors.push(name);
+        await saveCatalogConfig();
+      }
+      inp.value = '';
+      renderFlavorsList();
+    };
+
+    window.stepFlavor = (name, delta) => {
+      flavorCart[name] = Math.max(0, (flavorCart[name] || 0) + delta);
+      renderFlavorsList();
+    };
+
+    window.setFlavorPayMethod = (method) => {
+      flavorPayMethod = method;
+      ['Efectivo', 'Yape', 'POS'].forEach(m => {
+        const b = document.getElementById('fpay-' + m);
+        b.className = `py-1.5 rounded-xl text-xs font-bold border ${flavorPayMethod === m ? 'bg-charcoal text-white' : 'bg-[#FCF9F4]'}`;
+      });
+    };
+
+    function renderFlavorsList() {
+      let totalQty = 0;
+      document.getElementById('flavorsList').innerHTML = flavors.map(f => {
+        const q = flavorCart[f] || 0;
+        totalQty += q;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#E6DAC8]">
+            <div>
+              <span class="text-sm font-semibold text-charcoal">${f}</span>
+              <span class="text-xs text-[#7A6B5C] ml-1.5">S/ 1.00</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepFlavor('${f.replace(/'/g, "\\'")}', -1)" class="w-7 h-7 rounded-lg bg-[#EFE6D8] font-bold text-xs">-</button>
+              <span class="w-5 text-center text-xs font-bold">${q}</span>
+              <button type="button" onclick="stepFlavor('${f.replace(/'/g, "\\'")}', 1)" class="w-7 h-7 rounded-lg bg-terracotta text-white font-bold text-xs">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('flavorCartTotal').textContent = formatCurrency(totalQty * 1.00);
+    }
+
+    window.sellFlavorsNow = async () => {
+      const entries = Object.entries(flavorCart).filter(([, q]) => q > 0);
+      if (!entries.length) {
+        showToast('Selecciona al menos un sabor');
+        return;
+      }
+      const total = entries.reduce((a, [, q]) => a + q, 0);
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' });
+
+      const items = entries.map(([name, qty]) => ({
+        name: `Sabor: ${name}`,
+        qty,
+        price: 1.00,
+        dishKey: `Sabor ${name}`
+      }));
+
+      const payments = {
+        yape: flavorPayMethod === 'Yape' ? total : 0,
+        pos: flavorPayMethod === 'POS' ? total : 0,
+        efectivo: flavorPayMethod === 'Efectivo' ? total : 0
+      };
+
+      try {
+        await addDoc(collection(db, 'ventas'), {
+          label: `Sabores (${entries.map(([n, q]) => `${q}x ${n}`).join(', ')})`,
+          total,
+          time: timeStr,
+          dateStr,
+          createdAtMs: Date.now(),
+          payments,
+          items
+        });
+        window.closeHeladosModal();
+        showToast(`Venta de sabores por ${formatCurrency(total)} registrada`);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    // --- ESTADÍSTICAS ---
+    window.openStatsModal = () => {
+      renderStatsModal();
+      document.getElementById('statsModal').classList.remove('hidden');
+    };
+
+    window.closeStatsModal = () => {
+      document.getElementById('statsModal').classList.add('hidden');
+    };
+
+    window.setStatsDays = (days) => {
+      statsDays = days;
+      document.querySelectorAll('.sdays-btn').forEach(b => b.className = 'sdays-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#EFE6D8] text-[#4A4038]');
+      document.getElementById('sdays-' + days).className = 'sdays-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-terracotta text-white';
+      renderStatsModal();
+    };
+
+    window.renderStatsModal = () => {
+      const filterTxt = (document.getElementById('statsFilterText')?.value || '').trim().toLowerCase();
+      const sinceMs = Date.now() - (statsDays * 24 * 60 * 60 * 1000);
+      const filteredSales = salesHistory.filter(s => !s.createdAtMs || s.createdAtMs >= sinceMs);
+
+      const dishCounts = {};
+      const presaCounts = {};
+      const presaKeywords = ['cuy', 'pollo', 'cabrito', 'carnero', 'chancho', 'cerdo', 'pato', 'pescado', 'bonito', 'alita', 'mollejita', 'hígado', 'churrasco', 'milanesa'];
+
+      filteredSales.forEach(s => {
+        (s.items || []).forEach(item => {
+          const q = Number(item.qty || 1);
+          const name = item.dishKey || item.name || 'Ítem';
+          dishCounts[name] = (dishCounts[name] || 0) + q;
+
+          if (item.entradaKey) {
+            dishCounts[`Entrada: ${item.entradaKey}`] = (dishCounts[`Entrada: ${item.entradaKey}`] || 0) + q;
+          }
+
+          const lower = `${name} ${item.presaKey || ''}`.toLowerCase();
+          presaKeywords.forEach(pk => {
+            if (lower.includes(pk)) {
+              presaCounts[pk.toUpperCase()] = (presaCounts[pk.toUpperCase()] || 0) + q;
+            }
+          });
+        });
+      });
+
+      const totalRevenue = filteredSales.reduce((a, b) => a + Number(b.total || 0), 0);
+      const totalUnits = Object.values(dishCounts).reduce((a, b) => a + b, 0);
+
+      document.getElementById('statsSummaryCards').innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-[#E6DAC8]">
+          <div class="text-[11px] text-[#7A6B5C]">Ingresos (${statsDays}d)</div>
+          <div class="text-base font-bold text-charcoal">${formatCurrency(totalRevenue)}</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-[#E6DAC8]">
+          <div class="text-[11px] text-[#7A6B5C]">Unidades Vendidas</div>
+          <div class="text-base font-bold text-charcoal">${totalUnits}</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-[#E6DAC8]">
+          <div class="text-[11px] text-[#7A6B5C]">Órdenes Cerradas</div>
+          <div class="text-base font-bold text-charcoal">${filteredSales.length}</div>
+        </div>
+      `;
+
+      const sortedDishes = Object.entries(dishCounts)
+        .filter(([k]) => !filterTxt || k.toLowerCase().includes(filterTxt))
+        .sort((a, b) => b[1] - a[1]);
+
+      document.getElementById('statsDishesList').innerHTML = sortedDishes.length
+        ? sortedDishes.map(([name, qty]) => `
+            <div class="flex items-center justify-between py-1.5 border-b border-[#F2EAE0] last:border-0">
+              <span class="font-medium text-charcoal">${name}</span>
+              <span class="font-bold px-2 py-0.5 rounded-full bg-[#EFE4D3] text-charcoal">${qty}</span>
+            </div>
+          `).join('')
+        : `<div class="text-[#7A6B5C] py-3 text-center">Sin datos para este filtro.</div>`;
+
+      const sortedPresas = Object.entries(presaCounts)
+        .filter(([k]) => !filterTxt || k.toLowerCase().includes(filterTxt))
+        .sort((a, b) => b[1] - a[1]);
+
+      document.getElementById('statsPresasList').innerHTML = sortedPresas.length
+        ? sortedPresas.map(([name, qty]) => `
+            <div class="flex items-center justify-between py-1.5 border-b border-[#F2EAE0] last:border-0">
+              <span class="font-bold text-charcoal">${name}</span>
+              <span class="font-bold px-2 py-0.5 rounded-full bg-sageBg text-[#244032]">${qty}</span>
+            </div>
+          `).join('')
+        : `<div class="text-[#7A6B5C] py-3 text-center">Sin presas registradas en el rango.</div>`;
+    };
 
     function updateClock() {
       const now = new Date();
       const el = document.getElementById('clockDisplay');
-      if (el) el.textContent = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) + ' · Turno Salón';
+      if (el) el.textContent = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) + ' · Salón D\' Katty';
     }
     updateClock();
     setInterval(updateClock, 30000);
