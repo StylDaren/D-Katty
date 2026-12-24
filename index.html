@@ -378,7 +378,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // Configuración REAL de la aplicación web D' Katty (Firebase Console).
     const firebaseConfig = {
@@ -664,10 +664,8 @@
         pedidosExternos: pedidosExternos.filter(p => p.fechaKey === today),
         salesHistory: cleanSales,
         platosCarta,
-        platosDisponibles,
-        entradasHoy,
-        guarnicionesHoy,
-        inventarioCocina,
+        // Disponibilidad e inventario se escriben exclusivamente con runTransaction
+        // para evitar que una actualización general con datos antiguos los sobrescriba.
         ultimoIdExterno,
         updatedAt: new Date().toISOString()
       }, { merge: true });
@@ -895,32 +893,88 @@
       }).join("");
     };
 
+    // Actualiza únicamente disponibilidad/inventario mediante transacción.
+    // Así un cambio de COCINA no puede ser pisado por una comanda enviada a la vez.
+    async function updateKitchenConfigAtomic(tipo, nombre, action, amount=null) {
+      const result = await runTransaction(db, async (tx) => {
+        const snap = await tx.get(stateDocRef);
+        if (!snap.exists()) throw new Error("STATE_NOT_FOUND");
+        const d = snap.data();
+        const inv = {
+          platos: { ...(d.inventarioCocina?.platos || {}) },
+          entradas: { ...(d.inventarioCocina?.entradas || {}) },
+          guarniciones: { ...(d.inventarioCocina?.guarniciones || {}) }
+        };
+        let p = [...(d.platosDisponibles || [])];
+        let e = [...(d.entradasHoy || [])];
+        let g = [...(d.guarnicionesHoy || [])];
+        const listKey = tipo === "platos" ? "p" : tipo === "entradas" ? "e" : "g";
+        const list = listKey === "p" ? p : listKey === "e" ? e : g;
+        if (action === "stock") {
+          if (amount === null) delete inv[tipo][nombre];
+          else inv[tipo][nombre] = amount;
+          if (amount === 0) {
+            if (listKey === "p") p = p.filter(x => x !== nombre);
+            if (listKey === "e") e = e.filter(x => x !== nombre);
+            if (listKey === "g") g = g.filter(x => x !== nombre);
+          } else if (amount !== null && !list.includes(nombre)) {
+            if (listKey === "p") p.push(nombre);
+            if (listKey === "e") e.push(nombre);
+            if (listKey === "g") g.push(nombre);
+          }
+        } else {
+          const currentStock = Object.prototype.hasOwnProperty.call(inv[tipo], nombre) ? Number(inv[tipo][nombre]) : null;
+          const currentlyOn = list.includes(nombre);
+          const turnOn = !currentlyOn;
+          if (turnOn && currentStock !== null && currentStock <= 0) throw new Error(`STOCK_EMPTY:${nombre}`);
+          const next = turnOn ? [...new Set([...list, nombre])] : list.filter(x => x !== nombre);
+          if (listKey === "p") p = next;
+          if (listKey === "e") e = next;
+          if (listKey === "g") g = next;
+        }
+        tx.set(stateDocRef, {
+          inventarioCocina: inv,
+          platosDisponibles: p,
+          entradasHoy: e,
+          guarnicionesHoy: g,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        return { inv, p, e, g };
+      });
+      inventarioCocina = result.inv;
+      platosDisponibles = result.p;
+      entradasHoy = result.e;
+      guarnicionesHoy = result.g;
+    }
+
     window.setStockCocina = async (tipo, nombre, rawValue) => {
       if (!['ADMIN','COCINA'].includes(currentRole)) return;
-      if (!inventarioCocina[tipo]) inventarioCocina[tipo] = {};
       const clean = String(rawValue ?? "").trim();
-      if (clean === "") delete inventarioCocina[tipo][nombre];
-      else {
-        const amount = Math.max(0, Math.floor(Number(clean)));
-        if (!Number.isFinite(amount)) return;
-        inventarioCocina[tipo][nombre] = amount;
-        if (tipo === "platos") platosDisponibles = amount > 0 ? [...new Set([...platosDisponibles, nombre])] : platosDisponibles.filter(x=>x!==nombre);
-        if (tipo === "entradas") entradasHoy = amount > 0 ? [...new Set([...entradasHoy, nombre])] : entradasHoy.filter(x=>x!==nombre);
-        if (tipo === "guarniciones") guarnicionesHoy = amount > 0 ? [...new Set([...guarnicionesHoy, nombre])] : guarnicionesHoy.filter(x=>x!==nombre);
+      let amount = null;
+      if (clean !== "") {
+        amount = Math.floor(Number(clean));
+        if (!Number.isFinite(amount) || amount < 0) { showToast("Ingresa una cantidad válida."); return; }
       }
-      try { await persistFirestore(); renderCocinaDisponibilidad(); }
-      catch (err) { console.error("Error al guardar cantidad de cocina:",err); showToast("No se pudo guardar la cantidad."); }
+      try {
+        await updateKitchenConfigAtomic(tipo, nombre, "stock", amount);
+        renderCocinaDisponibilidad();
+        showToast("Cantidad actualizada.");
+      } catch (err) {
+        console.error("Error al guardar cantidad de cocina:",err);
+        showToast("No se pudo guardar la cantidad. Revisa la conexión.");
+      }
     };
 
     window.toggleDisp = async (tipo, val) => {
       if (!['ADMIN','COCINA'].includes(currentRole)) return;
       const stockTipo = tipo === "plato" ? "platos" : tipo === "entrada" ? "entradas" : "guarniciones";
-      const stock = stockValue(stockTipo, val);
-      if (stock !== null && stock <= 0 && !(tipo === "entrada" ? entradasHoy.includes(val) : tipo === "guarnicion" ? guarnicionesHoy.includes(val) : platosDisponibles.includes(val))) { showToast("Registra una cantidad mayor que cero para habilitar este producto."); return; }
-      if (tipo === "entrada") entradasHoy = entradasHoy.includes(val) ? entradasHoy.filter(x => x !== val) : [...entradasHoy, val];
-      if (tipo === "guarnicion") guarnicionesHoy = guarnicionesHoy.includes(val) ? guarnicionesHoy.filter(x => x !== val) : [...guarnicionesHoy, val];
-      if (tipo === "plato") platosDisponibles = platosDisponibles.includes(val) ? platosDisponibles.filter(x => x !== val) : [...platosDisponibles, val];
-      await persistFirestore(); renderCocina();
+      try {
+        await updateKitchenConfigAtomic(stockTipo, val, "toggle");
+        renderCocina();
+      } catch (err) {
+        if (String(err?.message || "").startsWith("STOCK_EMPTY:")) showToast("No puedes habilitarlo: registra primero una cantidad mayor que cero.");
+        else { console.error("Error al actualizar disponibilidad:",err); showToast("No se pudo actualizar la disponibilidad."); }
+      }
     };
     window.updatePrecioPlato = async (idx, val) => {
       if (currentRole !== "ADMIN") return;
@@ -1146,6 +1200,86 @@
       return changes;
     }
 
+    // Comanda + descuento de inventario + validación de disponibilidad en UNA transacción.
+    // La lectura del documento dentro de runTransaction siempre se valida contra la
+    // última versión del servidor; si COCINA desactiva algo al mismo tiempo, Firebase reintenta.
+    async function guardarComandaAtomica(orderLocal, todayLines, today) {
+      return await runTransaction(db, async (tx) => {
+        const snap = await tx.get(stateDocRef);
+        if (!snap.exists()) throw new Error("STATE_NOT_FOUND");
+        const d = snap.data();
+        const nextTables = (Array.isArray(d.tables) ? d.tables : tables).map(x => ({ ...x, items: [...(x.items || [])] }));
+        const nextExternal = (Array.isArray(d.pedidosExternos) ? d.pedidosExternos : pedidosExternos).map(x => ({ ...x, items: [...(x.items || [])] }));
+        const isTable = nextTables.some(x => x.id === orderLocal.id);
+        let target = isTable ? nextTables.find(x => x.id === orderLocal.id) : nextExternal.find(x => x.id === orderLocal.id);
+        if (!target) {
+          target = { ...orderLocal, items: [] };
+          if (isTable) nextTables.push(target); else nextExternal.push(target);
+        }
+
+        const previousToday = (target.items || []).filter(i => !i.fechaKey || i.fechaKey === today);
+        const olderItems = (target.items || []).filter(i => i.fechaKey && i.fechaKey !== today);
+        const prevReq = collectKitchenRequirements(previousToday);
+        const nextReq = collectKitchenRequirements(todayLines);
+        const inv = {
+          platos: { ...(d.inventarioCocina?.platos || {}) },
+          entradas: { ...(d.inventarioCocina?.entradas || {}) },
+          guarniciones: { ...(d.inventarioCocina?.guarniciones || {}) }
+        };
+        let available = {
+          platos: [...(d.platosDisponibles || [])],
+          entradas: [...(d.entradasHoy || [])],
+          guarniciones: [...(d.guarnicionesHoy || [])]
+        };
+
+        for (const tipo of ["platos", "entradas", "guarniciones"]) {
+          const names = new Set([...Object.keys(prevReq[tipo]), ...Object.keys(nextReq[tipo])]);
+          for (const name of names) {
+            const delta = (nextReq[tipo][name] || 0) - (prevReq[tipo][name] || 0);
+            if (delta > 0) {
+              if (!available[tipo].includes(name)) throw new Error(`UNAVAILABLE:${name}`);
+              if (Object.prototype.hasOwnProperty.call(inv[tipo], name)) {
+                const remaining = Number(inv[tipo][name] || 0);
+                if (remaining < delta) throw new Error(`STOCK:${name}:${remaining}`);
+                inv[tipo][name] = remaining - delta;
+                if (inv[tipo][name] <= 0) available[tipo] = available[tipo].filter(x => x !== name);
+              }
+            } else if (delta < 0 && Object.prototype.hasOwnProperty.call(inv[tipo], name)) {
+              const restored = Number(inv[tipo][name] || 0) - delta;
+              inv[tipo][name] = restored;
+              if (restored > 0 && !available[tipo].includes(name)) available[tipo].push(name);
+            }
+          }
+        }
+
+        const updated = {
+          ...target,
+          ...orderLocal,
+          items: [...olderItems, ...todayLines],
+          status: "ocupada",
+          paid: false,
+          payment: null
+        };
+        if (isTable) {
+          const i = nextTables.findIndex(x => x.id === orderLocal.id);
+          if (i >= 0) nextTables[i] = updated;
+        } else {
+          const i = nextExternal.findIndex(x => x.id === orderLocal.id);
+          if (i >= 0) nextExternal[i] = updated;
+        }
+        tx.set(stateDocRef, {
+          tables: nextTables,
+          pedidosExternos: nextExternal,
+          inventarioCocina: inv,
+          platosDisponibles: available.platos,
+          entradasHoy: available.entradas,
+          guarnicionesHoy: available.guarniciones,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        return { tables: nextTables, pedidosExternos: nextExternal, inventarioCocina: inv, available };
+      });
+    }
+
     window.confirmarComanda = async () => {
       const btn = document.getElementById("btnEnviarComanda");
       if (btn.disabled || !modalLines.length) return;
@@ -1160,64 +1294,66 @@
         const ok = window.confirm(`Hay ${platosSinEntrada} plato(s) sin entrada. Se registrarán como segundo(s) solo(s), al precio de carta mostrado para cada plato. ¿Deseas continuar?`);
         if (!ok) return;
       }
-      btn.disabled = true; const prevText = btn.textContent; btn.textContent = "Enviando...";
-      let stockChanges = [];
+      btn.disabled = true;
+      const prevText = btn.textContent;
+      btn.textContent = "Verificando disponibilidad...";
       try {
-        const t = findOrder(selectedTableId);
-        if (!t) throw new Error("Pedido no encontrado");
+        const localOrder = findOrder(selectedTableId);
+        if (!localOrder) throw new Error("ORDER_NOT_FOUND");
         const today = todayKey();
-        const previousTodayItems = (t.items || []).filter(i => !i.fechaKey || i.fechaKey === today);
-        stockChanges = applyKitchenStockDelta(previousTodayItems, modalLines);
-        renderCocinaDisponibilidad();
-        // Apodo y dirección son opcionales y editables para mesas, llevar y delivery.
-        t.startedAt = t.startedAt || new Date().toISOString();
-        t.apodo = document.getElementById("inpApodo").value.trim();
-        t.direccion = document.getElementById("inpDireccion").value.trim();
-        t.modalidad = document.getElementById("selModalidadPedido").value;
-        if (!tables.includes(t)) {
-          t.fechaKey = today;
-          const tipo = t.modalidad === "delivery" ? "Delivery" : "Llevar";
-          t.label = `${tipo}${t.apodo ? " · " + t.apodo : " #" + String(t.id).replace("EXT-", "")}`;
+        localOrder.startedAt = localOrder.startedAt || new Date().toISOString();
+        localOrder.apodo = document.getElementById("inpApodo").value.trim();
+        localOrder.direccion = document.getElementById("inpDireccion").value.trim();
+        localOrder.modalidad = document.getElementById("selModalidadPedido").value;
+        if (!tables.includes(localOrder)) {
+          localOrder.fechaKey = today;
+          const tipo = localOrder.modalidad === "delivery" ? "Delivery" : "Llevar";
+          localOrder.label = `${tipo}${localOrder.apodo ? " · " + localOrder.apodo : " #" + String(localOrder.id).replace("EXT-", "")}`;
         }
-        t.paid = false; t.payment = null;
-        // Las entradas que acompañan a un plato no tienen recargo; las excedentes se guardan a S/5.
+
         let entradasIncluidasRestantes = platos;
-        const linesToSave = [];
+        const now = new Date().toISOString();
+        const todayLines = [];
         modalLines.forEach(l => {
           if (l.tipo !== "entrada") {
-            linesToSave.push({ ...l, name: l.label, fechaKey: today, createdAt: l.createdAt || new Date().toISOString(), done: !!l.done, readyAt: l.readyAt || null, delivered: !!l.delivered });
+            todayLines.push({ ...l, name: l.label, fechaKey: today, createdAt: l.createdAt || now, done: !!l.done, readyAt: l.readyAt || null, delivered: !!l.delivered });
             return;
           }
           const incluidas = Math.min(l.qty, entradasIncluidasRestantes);
           const adicionales = Math.max(0, l.qty - incluidas);
-          if (incluidas > 0) linesToSave.push({ ...l, id: l.id + "_incl", name: l.label, qty: incluidas, price: 0, fechaKey: today, createdAt: l.createdAt || new Date().toISOString(), done: !!l.done, readyAt: l.readyAt || null, delivered: !!l.delivered });
-          if (adicionales > 0) linesToSave.push({ ...l, id: l.id + "_extra", name: l.label, qty: adicionales, price: 5, fechaKey: today, createdAt: l.createdAt || new Date().toISOString(), done: !!l.done, readyAt: l.readyAt || null, delivered: !!l.delivered, adicional: true });
+          if (incluidas > 0) todayLines.push({ ...l, id: l.id + "_incl", name: l.label, qty: incluidas, price: 0, fechaKey: today, createdAt: l.createdAt || now, done: !!l.done, readyAt: l.readyAt || null, delivered: !!l.delivered });
+          if (adicionales > 0) todayLines.push({ ...l, id: l.id + "_extra", name: l.label, qty: adicionales, price: 5, fechaKey: today, createdAt: l.createdAt || now, done: !!l.done, readyAt: l.readyAt || null, delivered: !!l.delivered, adicional: true });
           entradasIncluidasRestantes -= incluidas;
         });
-        const olderItems = (t.items || []).filter(i => i.fechaKey && i.fechaKey !== today);
-        t.items = [...olderItems, ...linesToSave];
-        t.status = "ocupada";
-        await persistFirestore();
+
+        btn.textContent = "Enviando comanda...";
+        const committed = await guardarComandaAtomica(localOrder, todayLines, today);
+        committed.tables.forEach(st => { const live = tables.find(x => x.id === st.id); if (live) Object.assign(live, st); });
+        pedidosExternos = committed.pedidosExternos;
+        inventarioCocina = committed.inventarioCocina;
+        platosDisponibles = committed.available.platos;
+        entradasHoy = committed.available.entradas;
+        guarnicionesHoy = committed.available.guarniciones;
         clearDraftLocal(); modalLines = []; editingExistingOrderDK = false; closeComandaModal(); renderAll();
-        showToast(`Enviado a cocina (${t.label})`);
+        showToast(`Comanda confirmada y stock actualizado (${localOrder.label}).`);
       } catch (e) {
-        if (String(e?.message || "").startsWith("STOCK:")) {
-          const [, name, remaining] = String(e.message).split(":");
-          showToast(`No alcanza ${name}. Quedan ${remaining} porciones.`);
+        const message = String(e?.message || "");
+        if (message.startsWith("UNAVAILABLE:")) {
+          const name = message.slice("UNAVAILABLE:".length);
+          showToast(`${name} ya no está disponible. Se actualizó la disponibilidad; retira o reemplaza ese producto.`);
+        } else if (message.startsWith("STOCK:")) {
+          const [, name, remaining] = message.split(":");
+          showToast(`No alcanza ${name}. Quedan ${remaining} porciones. Se actualizó el inventario.`);
+        } else if (message === "STATE_NOT_FOUND") {
+          showToast("No se encontró el estado del salón en Firestore.");
         } else {
-          // Si falla Firestore, revierte en memoria el ajuste de stock no confirmado.
-          stockChanges.slice().reverse().forEach(c => {
-            inventarioCocina[c.tipo][c.name] = c.before;
-            if (c.tipo === "platos" && c.before > 0 && !platosDisponibles.includes(c.name)) platosDisponibles.push(c.name);
-            if (c.tipo === "entradas" && c.before > 0 && !entradasHoy.includes(c.name)) entradasHoy.push(c.name);
-            if (c.tipo === "guarniciones" && c.before > 0 && !guarnicionesHoy.includes(c.name)) guarnicionesHoy.push(c.name);
-          });
           console.error("Error al enviar comanda:", e);
-          showToast("Error al enviar la comanda. Revisa la conexión e inténtalo nuevamente.");
+          showToast("No se pudo confirmar la comanda. Revisa la conexión e inténtalo nuevamente.");
         }
-        renderCocinaDisponibilidad();
+        // La transacción no modifica el documento si falla; el listener refrescará la vista.
       } finally {
-        btn.disabled = false; btn.textContent = prevText;
+        btn.disabled = false;
+        btn.textContent = prevText;
       }
     };
 
