@@ -73,6 +73,21 @@
     .composer-section { background:#fff; border:1px solid #E6DAC8; border-radius:1rem; padding:.85rem; }
     .composer-dish { min-height:72px; text-align:left; }
     .qty-control button { width:28px; height:28px; border-radius:.55rem; background:#EFE6D8; font-weight:800; }
+    .filter-dot { width:10px; height:10px; border-radius:50%; display:inline-block; flex:0 0 auto; }
+    .filter-dot.all { background:#D96B4B; }
+    .filter-dot.libre { background:#7BA38E; }
+    .filter-dot.ocupada { background:#D96B4B; }
+    .filter-dot.por_pagar { background:#D8A438; }
+    .filter-dot.reservada { background:#7C98B8; }
+    .legend-dot { width:13px; height:13px; border-radius:50%; display:inline-block; flex:0 0 auto; }
+    .legend-dot.libre { background:#E3EFE8; border:1px solid #7BA38E; }
+    .legend-dot.ocupada { background:#F9E3DF; border:1px solid #D96B4B; }
+    .legend-dot.por_pagar { background:#FBF0D1; border:1px solid #D8A438; }
+    .legend-dot.reservada { background:#E5ECF5; border:1px solid #7C98B8; }
+    #comandaModal .composer-search-sticky { position:sticky; top:0; z-index:12; background:#FCF9F4; padding-bottom:.65rem; }
+    #comandaModal input, #comandaModal select, #comandaModal textarea { scroll-margin-top:100px; }
+    .ready-pulse { animation:readyPulse 1.8s ease-in-out infinite; }
+    @keyframes readyPulse { 50% { box-shadow:0 0 0 4px rgba(123,163,142,.16); } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
@@ -149,6 +164,10 @@
           <div id="salonStats" class="text-xs font-semibold text-[#6E6053]"></div>
         </div>
 
+        <section id="waiterReadyPanel" class="hidden mb-3 bg-[#FCF9F4] border border-sageBorder rounded-2xl p-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-bold text-sm text-[#244032]">🔔 Pendientes por llevar</h3><span id="waiterReadyCount" class="text-xs rounded-full bg-sageBg px-2 py-1 font-bold">0</span></div>
+          <div id="waiterReadyList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2"></div>
+        </section>
         <div class="lg:grid lg:grid-cols-[240px_1fr_320px] xl:grid-cols-[260px_1fr_340px] gap-5 items-start">
           <aside class="hidden lg:flex flex-col gap-4 bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm sticky top-32">
             <div id="desktopFilters" class="space-y-1.5"></div>
@@ -159,10 +178,10 @@
             <div class="border-t border-[#E6DAC8] pt-3">
               <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-2.5">Leyenda del Salón</div>
               <ul class="space-y-2 text-xs font-medium text-[#4A4038]">
-                <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-sageBg border border-sageBorder"></span> Libre</li>
-                <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-occBg border border-occBorder"></span> Ocupada - Comanda activa</li>
-                <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-amberBg border border-amberBorder"></span> Por Pagar / Cuenta pedida</li>
-                <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-[#E5ECF5] border border-[#7C98B8]"></span> Reservada</li>
+                <li class="flex items-center gap-2.5"><span class="legend-dot libre"></span> Libre</li>
+                <li class="flex items-center gap-2.5"><span class="legend-dot ocupada"></span> Ocupada - Comanda activa</li>
+                <li class="flex items-center gap-2.5"><span class="legend-dot por_pagar"></span> Por Pagar / Cuenta pedida</li>
+                <li class="flex items-center gap-2.5"><span class="legend-dot reservada"></span> Reservada</li>
               </ul>
             </div>
           </aside>
@@ -223,14 +242,15 @@
             <p id="turnoFechaLabel" class="text-xs text-[#7A6B5C]"></p>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="toggleCocinaDisp()" class="admin-only px-3.5 py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] text-xs font-bold">Disponibilidad hoy</button>
-            <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-xs font-bold">Salón</button>
+            <button onclick="toggleCocinaDisp()" class="px-3.5 py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] text-xs font-bold">🍲 Comida</button>
+            <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-xs font-bold">🍽️ Salón</button>
           </div>
         </div>
-        <div id="cocinaDispPanel" class="admin-only hidden bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-4">
-          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Entradas</div><div id="dispEntradasGrid" class="flex flex-wrap gap-2"></div></div>
-          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Guarniciones</div><div id="dispGuarnicionesGrid" class="flex flex-wrap gap-2"></div></div>
-          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Platos y precios</div><div id="dispPlatosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
+        <div id="cocinaDispPanel" class="hidden bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-4">
+          <div class="space-y-2"><div class="text-xs font-bold uppercase text-[#7A6B5C]">🍲 Comida disponible</div><input id="cocinaFoodSearch" oninput="renderCocinaDisponibilidad()" placeholder="Buscar plato, entrada o guarnición..." class="w-full px-3 py-2 rounded-xl border border-[#DDD0BC] bg-white text-sm"/><div class="text-[11px] text-[#7A6B5C]">Marca o desmarca las casillas para publicar lo que habrá hoy.</div></div>
+          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">🥣 Entradas</div><div id="dispEntradasGrid" class="flex flex-wrap gap-2"></div></div>
+          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">🍚 Guarniciones</div><div id="dispGuarnicionesGrid" class="flex flex-wrap gap-2"></div></div>
+          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">🍛 Platos y precios</div><div id="dispPlatosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
         </div>
         <div id="cocinaGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
@@ -265,47 +285,38 @@
 
   <!-- MODAL PRECOMANDA + CARTA -->
   <div id="comandaModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#FCF9F4] w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="bg-charcoal text-cream px-5 py-3.5 flex items-center justify-between">
-        <div><h3 class="font-bold text-base" id="modalTitle">Comanda</h3><p class="text-[11px] text-[#C8B8A2]">Elige platos, entradas y personaliza cada preparación</p></div>
+    <div class="bg-[#FCF9F4] w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden max-h-[94dvh] flex flex-col">
+      <div class="bg-charcoal text-cream px-5 py-3 flex items-center justify-between shrink-0">
+        <div><h3 class="font-bold text-base" id="modalTitle">Comanda</h3></div>
         <button onclick="closeComandaModal()" class="w-8 h-8 rounded-full bg-white/10">✕</button>
       </div>
-      <div id="modalidadBlock" class="px-4 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <div id="modalidadSelectorWrap" class="hidden">
-          <label class="block text-[10px] font-bold uppercase tracking-wide text-[#7A6B5C] mb-1">Modalidad</label>
-          <select id="selModalidadPedido" onchange="actualizarModalidadDK()" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-xs font-bold">
-            <option value="llevar">🛍️ Para llevar (+S/1 por plato)</option>
-            <option value="delivery">🛵 Delivery (+S/1 por plato)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wide text-[#7A6B5C] mb-1">Apodo / Nombre (opcional)</label>
-          <input id="inpApodo" placeholder="Ej. Juan, oficina, cliente..." class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-xs" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] font-bold uppercase tracking-wide text-[#7A6B5C] mb-1">Dirección / Referencia (opcional)</label>
-          <input id="inpDireccion" placeholder="Dirección, referencia o dejar vacío" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-xs" />
-        </div>
-        <div class="sm:col-span-2 flex justify-end">
-          <button onclick="guardarDatosPedidoDK()" class="px-3 py-1.5 rounded-lg border border-[#D4C3AC] bg-white text-[11px] font-bold text-[#5A5048]">💾 Guardar apodo / dirección</button>
-        </div>
+      <div id="modalidadBlock" class="px-4 pt-3 pb-2 shrink-0">
+        <label class="block text-[10px] font-bold uppercase tracking-wide text-[#7A6B5C] mb-1">Modalidad del pedido</label>
+        <select id="selModalidadPedido" onchange="actualizarModalidadDK()" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-xs font-bold">
+          <option value="mesa">🍽️ Consumir en mesa</option>
+          <option value="llevar_bolsa">🛍️ Para llevar en bolsa (+S/1 por plato)</option>
+          <option value="llevar_taper">🥡 Para llevar en táper (+S/2 por plato)</option>
+          <option value="delivery">🛵 Delivery (+S/1 por plato)</option>
+        </select>
+        <details class="mt-2 text-xs text-[#6E6053]"><summary class="cursor-pointer font-semibold">Datos opcionales del cliente / entrega</summary>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2"><input id="inpApodo" placeholder="Apodo / nombre (opcional)" class="w-full p-2 rounded-xl border border-[#DDD0BC] bg-white"/><input id="inpDireccion" placeholder="Dirección / referencia (opcional)" class="w-full p-2 rounded-xl border border-[#DDD0BC] bg-white"/><button onclick="guardarDatosPedidoDK()" class="sm:col-span-2 justify-self-end px-3 py-1.5 rounded-lg border border-[#D4C3AC] bg-white text-[11px] font-bold">💾 Guardar datos</button></div>
+        </details>
       </div>
       <div id="dkPrecomandaView" class="hidden"></div>
-      <div id="dkCartaView" class="p-4 overflow-y-auto flex-1 space-y-3">
-        <div class="flex items-center gap-2">
-          <div class="flex-1 min-w-0"><div class="text-xs font-bold uppercase tracking-wide text-[#7A6B5C] mb-1">🔎 Buscar platos</div><input id="dkSearchCarta" oninput="renderCartaDK()" placeholder="Escribe el nombre del plato..." class="w-full px-3 py-2.5 rounded-xl border border-[#DDD0BC] text-sm bg-white" /></div>
+      <div id="dkCartaView" class="px-4 pb-3 overflow-y-auto flex-1 space-y-3 min-h-0">
+        <div class="composer-search-sticky">
+          <input id="dkSearchCarta" onfocus="focusCartaSearchDK()" oninput="renderCartaDK()" placeholder="🔎 Buscar plato..." class="w-full px-3 py-3 rounded-xl border border-[#DDD0BC] text-sm bg-white shadow-sm" />
         </div>
         <section class="composer-section space-y-2">
-          <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">🍛 Platos disponibles</h4><span class="text-[10px] text-[#7A6B5C]">Toca para agregar</span></div>
-          <div id="dkCartaGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2"></div>
+          <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">🧾 Seleccionados</h4><span id="dkCountSummary" class="text-[10px] text-[#7A6B5C]">0 platos · 0 entradas</span></div>
+          <div id="dkPrecomandaList" class="space-y-2"><div class="text-center text-xs text-[#8C7B6A] py-3">Aún no hay productos seleccionados.</div></div>
         </section>
         <section class="composer-section space-y-2">
-          <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">🥣 Entradas disponibles hoy</h4><span class="text-[10px] text-[#7A6B5C]">Cocina controla disponibilidad</span></div>
+          <div id="dkCartaGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </section>
+        <section class="composer-section space-y-2">
+          <div class="font-bold text-sm">🥣 Entradas</div>
           <div id="dkEntradasGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        </section>
-        <section class="composer-section space-y-2">
-          <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">🧾 Pedido actual</h4><span id="dkCountSummary" class="text-[10px] text-[#7A6B5C]">0 platos · 0 entradas</span></div>
-          <div id="dkPrecomandaList" class="space-y-2"><div class="text-center text-xs text-[#8C7B6A] py-3">Selecciona platos y entradas para comenzar.</div></div>
         </section>
       </div>
       <div class="p-3.5 bg-white border-t border-[#E2D6C5] flex items-center justify-between gap-3">
@@ -323,30 +334,40 @@
         <button onclick="cerrarEditItemDK()" class="font-bold px-2">✕</button>
       </div>
       <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Guarnición</div><div id="dkGuarnicionChips" class="flex flex-wrap gap-2"></div></div>
-      <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Presa</div><div id="dkPresaChips" class="flex flex-wrap gap-2"></div></div>
+      <div id="dkPresaSection"><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Presa</div><div id="dkPresaChips" class="flex flex-wrap gap-2"></div></div>
+      <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Presentación</div><div id="dkPresentacionChips" class="flex flex-wrap gap-2"></div></div>
       <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Sin / retirar</div><div id="dkSinChips" class="flex flex-wrap gap-2"></div></div>
       <div><label class="block text-xs font-bold uppercase text-[#7A6B5C] mb-2">Indicaciones adicionales</label><textarea id="dkItemNote" rows="2" placeholder="Ej. poco picante, bien cocido..." class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-sm"></textarea></div>
       <button onclick="guardarEditItemDK()" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm">Guardar cambios</button>
     </div>
   </div>
 
-  <!-- MODAL COBRO -->
-  <div id="cobroModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-[#FCF9F4] w-full max-w-sm rounded-2xl border border-[#DFD2BE] overflow-hidden">
-      <div class="bg-charcoal text-cream px-5 py-3.5 flex items-center justify-between"><h3 class="font-bold">Cobrar</h3><button onclick="closeCobroModal()">✕</button></div>
-      <div class="p-4 space-y-3">
-        <div class="flex justify-between text-sm"><span>Total</span><strong id="cobroTotalLabel">S/ 0.00</strong></div>
-        <select id="selMetodoPago" onchange="toggleMixtoBlock()" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] text-sm">
-          <option value="Efectivo">Efectivo</option><option value="Yape">Yape</option><option value="POS">POS</option><option value="Mixto">Mixto</option>
+  <!-- MODAL COBRO / TICKET -->
+  <div id="cobroModal" class="hidden fixed inset-0 z-[70] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#FCF9F4] w-full max-w-md rounded-t-3xl sm:rounded-2xl border border-[#DFD2BE] overflow-hidden max-h-[94dvh] flex flex-col">
+      <div class="bg-charcoal text-cream px-5 py-3.5 flex items-center justify-between shrink-0"><h3 class="font-bold">🧾 Cuenta / Cobro</h3><button onclick="closeCobroModal()">✕</button></div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div id="ticketCobroDetalle" class="bg-white border border-dashed border-[#BFAE98] rounded-xl p-3 text-xs space-y-1"></div>
+        <div class="flex justify-between text-base border-t border-[#E2D6C5] pt-2"><span class="font-bold">Total a pagar</span><strong id="cobroTotalLabel" class="text-xl">S/ 0.00</strong></div>
+        <label class="block text-xs font-bold text-[#6E6053]">Forma de pago</label>
+        <select id="selMetodoPago" onchange="toggleMixtoBlock()" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] text-sm bg-white">
+          <option value="Efectivo">💵 Efectivo</option><option value="Yape N°">📱 Yape (número)</option><option value="Yape QR">▦ Yape (QR)</option><option value="POS">💳 POS</option><option value="Mixto">➗ Pago dividido / especificar</option>
         </select>
-        <div id="mixtoBlock" class="hidden grid grid-cols-2 gap-2">
-          <input id="montoYape" type="number" step="0.5" placeholder="Yape" class="p-2 rounded-xl border border-[#DDD0BC] text-sm" />
-          <input id="montoOtro" type="number" step="0.5" placeholder="Efectivo/POS" class="p-2 rounded-xl border border-[#DDD0BC] text-sm" />
+        <button type="button" onclick="toggleEspecificarPagoDK()" class="text-xs font-bold text-terracotta underline">Especificar montos / dividir pago</button>
+        <div id="mixtoBlock" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#F5EFE6] p-3 rounded-xl">
+          <label class="text-xs font-semibold">Yape N° <input id="montoYape" type="number" min="0" step="0.5" placeholder="S/ 0.00" class="mt-1 w-full p-2 rounded-lg border border-[#DDD0BC] bg-white"/></label>
+          <label class="text-xs font-semibold">Yape QR <input id="montoQr" type="number" min="0" step="0.5" placeholder="S/ 0.00" class="mt-1 w-full p-2 rounded-lg border border-[#DDD0BC] bg-white"/></label>
+          <label class="text-xs font-semibold">POS <input id="montoPos" type="number" min="0" step="0.5" placeholder="S/ 0.00" class="mt-1 w-full p-2 rounded-lg border border-[#DDD0BC] bg-white"/></label>
+          <label class="text-xs font-semibold">Efectivo <input id="montoEfectivo" type="number" min="0" step="0.5" placeholder="S/ 0.00" class="mt-1 w-full p-2 rounded-lg border border-[#DDD0BC] bg-white"/></label>
+          <div class="sm:col-span-2 text-xs font-bold flex justify-between"><span>Total especificado</span><span id="pagoEspecificadoTotal">S/ 0.00</span></div>
         </div>
-        <button id="btnConfirmarCobro" onclick="confirmarCobro()" class="w-full py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm disabled:opacity-50">Confirmar Cobro</button>
+        <button id="btnConfirmarCobro" onclick="confirmarCobro()" class="w-full py-3 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm">Confirmar pago</button>
       </div>
     </div>
   </div>
+
+  <!-- MODAL MOVER MESA -->
+  <div id="moverMesaModal" class="hidden fixed inset-0 z-[75] bg-black/50 flex items-center justify-center p-4"><div class="bg-[#FCF9F4] w-full max-w-sm rounded-2xl p-4 space-y-3"><div class="flex justify-between items-center"><h3 class="font-bold">↔️ Mover consumo a otra mesa</h3><button onclick="document.getElementById('moverMesaModal').classList.add('hidden')">✕</button></div><p id="moverMesaInfo" class="text-xs text-[#6E6053]"></p><select id="selMesaDestino" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-sm"></select><button onclick="confirmarMoverMesaDK()" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold">Mover consumo</button></div></div>
 
   <div id="toast" class="fixed top-20 right-4 z-[110] hidden bg-charcoal text-cream px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold"></div>
 
@@ -416,7 +437,8 @@
       { name: "Pescado apanado", tier: 11 }, { name: "Ceviche D' pollo", tier: 11 },
     ];
     const ENTRADAS_ALL = ["Aguadito", "Ceviche", "Papa huancaína", "Sopa D' arroz c/ verduras", "Sopa D' sémola", "Ocopa"];
-    const GUARNICIONES_ALL = ["Frejol", "Yuca", "Lenteja", "Pallares", "Ensalada", "Arroz", "Papa frita"];
+    const GUARNICIONES_ALL = ["Frejol", "Yuca", "Lenteja", "Pallares", "Ensalada", "Arroz", "Papa frita", "Papa sancochada", "Cancha", "Verde"];
+    if (!GUARNICIONES_ALL.includes("Canchocada")) GUARNICIONES_ALL.push("Canchocada");
     const PRESAS_DK = ["Aleatorio", "Pierna", "Pecho", "Entrepierna", "Ala"];
 
     function todayKey() {
@@ -454,7 +476,11 @@
     let tempPresa = "Aleatorio";
     let tempSin = [];
     let tempNota = "";
+    let tempPresentacionDK = "plato";
     let unsubFirestore = null;
+    let editingExistingOrderDK = false;
+    let readyTickerDK = null;
+    let currentPaymentOrderDK = null;
 
     const tables = [
       { id:'16',label:'MESA 16',col:'col-1',pax:4,status:'libre',items:[]},{ id:'15',label:'MESA 15',col:'col-1',pax:2,status:'libre',items:[]},
@@ -564,6 +590,8 @@
       loginScreen.classList.add("hidden");
       appShell.classList.remove("hidden");
       startRealtimeSync();
+      if (readyTickerDK) clearInterval(readyTickerDK);
+      readyTickerDK = setInterval(() => { if(currentRole) renderWaiterReadyDK(); }, 60000);
     }, (err) => {
       console.error("Error observando el estado de autenticación:", err);
       const errEl = document.getElementById("loginError");
@@ -633,13 +661,13 @@
     function precioCombo(name, modalidad) {
       const p = platosCarta.find(x => x.name === name);
       let base = p ? Number(p.tier || 11) : 11;
-      if (modalidad === "llevar" || modalidad === "delivery") base += 1;
+      if (modalidad === "llevar" || modalidad === "llevar_bolsa" || modalidad === "delivery") base += 1;
+      if (modalidad === "llevar_taper") base += 1;
       return roundMoney(base);
     }
     function currentOrderModalidad() {
       const t = findOrder(selectedTableId);
-      if (tables.includes(t)) return "mesa";
-      return document.getElementById("selModalidadPedido")?.value || "llevar";
+      return document.getElementById("selModalidadPedido")?.value || t?.modalidad || (tables.includes(t) ? "mesa" : "llevar_bolsa");
     }
 
     window.selectTable = (id) => { selectedTableId = id; window.selectedTableId = id; renderSalon(); };
@@ -677,13 +705,14 @@
       if (tab === "caja") renderCaja();
     };
     window.toggleCocinaDisp = () => {
-      if (currentRole !== "ADMIN") { showToast("Solo ADMIN puede editar disponibilidad"); return; }
+      if (!['ADMIN','COCINA'].includes(currentRole)) { showToast("No tienes permiso para gestionar comida."); return; }
       document.getElementById("cocinaDispPanel").classList.toggle("hidden");
     };
 
     function tableCardHtml(t, compact = false) {
       const total = getTotal(t);
       const statusMap = { libre: "Libre", ocupada: "Ocupada", por_pagar: "Cuenta pedida", reservada: "Reservada" };
+      const statusText = t.paid ? "Pagada · sigue ocupada" : (statusMap[t.status] || "Libre");
       const matches = (currentFilter === "all" || t.status === currentFilter) &&
         (!searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery));
       let chairs = "";
@@ -704,13 +733,13 @@
           ${chairs}
           <div class="table-card ${size} rounded-xl border-2 flex flex-col items-center justify-center text-center shadow-sm ${t.id === selectedTableId ? "table-selected" : ""}">
             <span class="font-bold text-[11px] sm:text-xs tracking-tight leading-tight">${t.label}</span>
-            <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5 leading-tight flex items-center gap-1"><i class="status-dot ${t.status}"></i>${statusMap[t.status] || "Libre"}</span>
+            <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5 leading-tight flex items-center gap-1"><i class="status-dot ${t.status}"></i>${statusText}</span>
             ${t.status === "libre" ? `<span class="text-[9px] sm:text-[10px] opacity-80">${t.pax} pax</span>` : `<span class="text-[9px] sm:text-[10px] font-bold mt-0.5">${fmt(total)}</span>`}
           </div></button>`;
       }
       return `<button onclick="selectTable('${t.id}')" class="text-left p-3 rounded-2xl border-2 transition status-${t.status} ${t.id === selectedTableId ? "ring-2 ring-charcoal shadow-md" : "shadow-sm"}">
         <div class="flex items-center justify-between gap-1 mb-1"><span class="font-bold text-xs sm:text-sm">${t.label}</span><span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/70">${t.pax} pax</span></div>
-        <div class="text-[10px] sm:text-xs font-semibold opacity-90 flex items-center gap-1.5"><i class="status-dot ${t.status}"></i>${statusMap[t.status] || "Libre"}</div>
+        <div class="text-[10px] sm:text-xs font-semibold opacity-90 flex items-center gap-1.5"><i class="status-dot ${t.status}"></i>${statusText}</div>
         <div class="mt-2 pt-2 border-t border-black/10 flex items-center justify-between gap-1 text-[10px] sm:text-xs font-bold"><span>${t.status === "libre" ? "Disponible" : "En atención"}</span><span>${total > 0 ? fmt(total) : "S/ 0.00"}</span></div>
       </button>`;
     }
@@ -732,9 +761,9 @@
         reservada: tables.filter(t => t.status === "reservada").length
       };
       const desk = document.getElementById("desktopFilters");
-      if (desk) desk.innerHTML = filters.map(f => `<button onclick="setFilter('${f.k}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${currentFilter === f.k ? "bg-[#EFE4D3] font-bold" : "hover:bg-[#F5EFE6]"}"><span>${f.l}</span><span class="text-xs px-2 py-0.5 rounded-full bg-[#EFE6D8]">${counts[f.k]}</span></button>`).join("");
+      if (desk) desk.innerHTML = filters.map(f => `<button onclick="setFilter('${f.k}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${currentFilter === f.k ? "bg-[#EFE4D3] font-bold" : "hover:bg-[#F5EFE6]"}"><span class="flex items-center gap-2.5"><i class="filter-dot ${f.k}"></i>${f.l}</span><span class="text-xs px-2 py-0.5 rounded-full bg-[#EFE6D8]">${counts[f.k]}</span></button>`).join("");
       const mobileFilters = document.getElementById("mobileFilterPills");
-      if (mobileFilters) mobileFilters.innerHTML = filters.map(f => `<button onclick="setFilter('${f.k}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${currentFilter === f.k ? "bg-terracotta text-white border-terracotta" : "bg-white border-[#DDD0BC]"}">${f.l} (${counts[f.k]})</button>`).join("");
+      if (mobileFilters) mobileFilters.innerHTML = filters.map(f => `<button onclick="setFilter('${f.k}')" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border ${currentFilter === f.k ? "bg-terracotta text-white border-terracotta" : "bg-white border-[#DDD0BC]"}"><i class="filter-dot ${f.k}"></i>${f.l} (${counts[f.k]})</button>`).join("");
 
       const filtered = tables.filter(t =>
         (currentFilter === "all" || t.status === currentFilter) &&
@@ -756,17 +785,20 @@
       document.getElementById("salonStats").textContent = `🔴 Ocupadas: ${counts.ocupada}  ·  🟡 Por pagar: ${counts.por_pagar}  ·  🟢 Libres: ${counts.libre}  ·  🔵 Reservadas: ${counts.reservada}`;
       const badgeMesas = document.getElementById("badgeMesasDesk"); if (badgeMesas) badgeMesas.textContent = `${counts.ocupada + counts.por_pagar}/${counts.all}`;
 
+      renderWaiterReadyDK();
       const t = findOrder(selectedTableId) || tables[0];
       const total = getTotal(t);
       const isAdmin = currentRole === "ADMIN";
-      const itemsHtml = (t.items || []).map(i => `<div class="py-1.5 border-b border-[#EFE6D8] text-xs"><div class="flex justify-between font-bold"><span>${i.qty}x ${i.name || i.label || "Ítem"}</span><span>${fmt(i.qty * i.price)}</span></div>${i.guarniciones?.length ? `<div class="text-[11px] text-[#7A6B5C]">${i.guarniciones.join(", ")}${i.presa ? " · " + i.presa : ""}</div>` : ""}</div>`).join("") || '<div class="text-xs text-[#8C7B6A] py-3 text-center">Sin consumo.</div>';
+      const itemsHtml = (t.items || []).map(i => `<div class="py-1.5 border-b border-[#EFE6D8] text-xs"><div class="flex justify-between font-bold"><span>${i.qty}x ${i.name || i.label || "Ítem"}</span><span>${fmt(i.qty * i.price)}</span></div>${i.guarniciones?.length ? `<div class="text-[11px] text-[#7A6B5C]">${i.guarniciones.join(", ")}${i.presa ? " · " + i.presa : ""}</div>` : ""}${i.presentacion === "taper" ? `<div class="text-[10px] text-[#8A6416]">🥡 Táper</div>` : ""}</div>`).join("") || '<div class="text-xs text-[#8C7B6A] py-3 text-center">Sin consumo.</div>';
       document.getElementById("desktopDetailPanel").innerHTML = `
         <div class="text-xs text-[#7A6B5C] font-medium">Mesa Seleccionada</div>
         <div class="font-bold text-2xl mb-1">${escapeHtml(t.label)}</div>
         <div class="text-xs text-[#7A6B5C] mb-2">${t.status === "libre" ? "Libre" : (t.status === "por_pagar" ? "Por Pagar" : (t.status === "reservada" ? "Reservada" : "Ocupada"))} · ${t.pax} pax</div>
         ${t.apodo ? `<div class="text-xs text-[#6E6053] mb-1">👤 ${escapeHtml(t.apodo)}</div>` : ""}${t.direccion ? `<div class="text-xs text-[#6E6053] mb-3">📍 ${escapeHtml(t.direccion)}</div>` : ""}
         <button onclick="openComandaModal('${t.id}')" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm mb-2">+ Nueva Comanda / Agregar</button>
-        ${total > 0 && isAdmin ? `<button onclick="abrirCobro('${t.id}')" class="w-full py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm mb-3">Cobrar / Liberar Mesa</button>` : ""}
+        ${total > 0 && !t.paid ? `<button onclick="abrirCobro('${t.id}')" class="w-full py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm mb-2">💳 Cobrar</button>` : ""}
+        ${t.paid && tables.includes(t) ? `<div class="rounded-xl bg-sageBg p-2 text-xs font-bold text-[#244032] mb-2">✓ Cuenta pagada · mesa aún ocupada</div><button onclick="liberarMesaDK('${t.id}')" class="w-full py-2 rounded-xl bg-terracotta text-white font-bold text-sm mb-2">Liberar mesa</button>` : ""}
+        ${tables.includes(t) && t.status !== "libre" ? `<button onclick="abrirMoverMesaDK('${t.id}')" class="w-full py-2 rounded-xl border border-[#D4C3AC] bg-white text-xs font-bold mb-3">↔️ Mover mesa</button>` : ""}
         <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-2 mt-3">Consumo Actual</div>
         <div>${itemsHtml}</div>
         <div class="mt-3 pt-3 border-t-2 border-[#E2D6C5] flex items-center justify-between"><span class="font-bold text-sm">Total</span><span class="font-bold text-xl">${fmt(total)}</span></div>`;
@@ -774,7 +806,9 @@
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0"><div class="font-bold text-sm truncate">${t.label} <span class="text-[10px] font-semibold text-[#7A6B5C]">· ${t.status === "libre" ? "Libre" : (t.status === "por_pagar" ? "Por pagar" : (t.status === "reservada" ? "Reservada" : "Ocupada"))}</span></div><div class="text-xs text-[#7A6B5C]">${fmt(total)} · ${t.pax} pax</div></div>
           <div class="flex gap-1.5 shrink-0"><button onclick="openComandaModal('${t.id}')" class="px-3 py-2.5 rounded-xl bg-terracotta text-white font-bold text-xs">＋ Comanda</button>
-          ${total > 0 && isAdmin ? `<button onclick="abrirCobro('${t.id}')" class="px-3 py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-xs">Cobrar</button>` : ""}</div>
+          ${total > 0 && !t.paid ? `<button onclick="abrirCobro('${t.id}')" class="px-3 py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-xs">Cobrar</button>` : ""}
+          ${t.paid && tables.includes(t) ? `<button onclick="liberarMesaDK('${t.id}')" class="px-3 py-2.5 rounded-xl bg-[#1E1B1A] text-white font-bold text-xs">Liberar</button>` : ""}
+          ${tables.includes(t) && t.status !== "libre" ? `<button onclick="abrirMoverMesaDK('${t.id}')" class="px-2.5 py-2.5 rounded-xl border border-[#D4C3AC] bg-white text-[#5A5048] font-bold text-xs">Mover</button>` : ""}</div>
         </div>`;
       const today = todayKey();
       const act = [...tables, ...pedidosExternos].filter(x => (x.items || []).some(i => !i.fechaKey || i.fechaKey === today)).length;
@@ -785,15 +819,7 @@
         function renderCocina() {
       const today = todayKey();
       document.getElementById("turnoFechaLabel").textContent = `Turno hoy: ${today}`;
-      document.getElementById("dispEntradasGrid").innerHTML = ENTRADAS_ALL.map(e => `<button onclick="toggleDisp('entrada','${e.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${entradasHoy.includes(e) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC] opacity-50"}">${e}</button>`).join("");
-      document.getElementById("dispGuarnicionesGrid").innerHTML = GUARNICIONES_ALL.map(g => `<button onclick="toggleDisp('guarnicion','${g}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${guarnicionesHoy.includes(g) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC] opacity-50"}">${g}</button>`).join("");
-      document.getElementById("dispPlatosGrid").innerHTML = platosCarta.map((p, idx) => {
-        const on = platosDisponibles.includes(p.name);
-        return `<div class="p-2 rounded-xl border flex items-center justify-between gap-2 text-xs ${on ? "bg-sageBg border-sageBorder" : "bg-white border-[#DDD0BC] opacity-60"}">
-          <button onclick="toggleDisp('plato','${p.name.replace(/'/g,"\\'")}')" class="font-semibold text-left truncate flex-1">${p.name}</button>
-          <input type="number" min="1" step="0.5" value="${p.tier}" onchange="updatePrecioPlato(${idx}, this.value)" class="w-16 px-1.5 py-1 rounded border bg-white text-right font-bold" />
-        </div>`;
-      }).join("");
+      renderCocinaDisponibilidad();
 
       const list = [...tables, ...pedidosExternos].filter(t => (t.items || []).some(i => (!i.fechaKey || i.fechaKey === today) && !i.done));
       document.getElementById("cocinaGrid").innerHTML = list.map(t => `
@@ -806,6 +832,7 @@
               <div>
                 <div class="font-bold">${i.qty}x ${i.name || i.label || "Ítem"}</div>
                 ${i.guarniciones?.length ? `<div class="text-[#7A6B5C]">${i.guarniciones.join(", ")}${i.presa ? " · " + i.presa : ""}</div>` : ""}
+                ${i.presentacion === "taper" ? `<div class="text-[#8A6416] font-semibold">🥡 En táper (+S/1)</div>` : ""}
                 ${i.sin?.length ? `<div class="text-[#9A4A36]">Sin: ${i.sin.join(", ")}</div>` : ""}
                 ${i.nota ? `<div class="text-[#9A4A36] font-semibold">Nota: ${escapeHtml(i.nota)}</div>` : ""}
                 ${i.adicional ? `<div class="text-[#8A6416] font-semibold">Entrada adicional · S/ 5.00</div>` : ""}
@@ -815,8 +842,15 @@
         </div>`).join("") || '<div class="text-sm text-[#7A6B5C]">Sin comandas pendientes hoy.</div>';
     }
 
+    window.renderCocinaDisponibilidad = () => {
+      const q=(document.getElementById("cocinaFoodSearch")?.value||"").trim().toLowerCase();
+      document.getElementById("dispEntradasGrid").innerHTML=ENTRADAS_ALL.filter(e=>e.toLowerCase().includes(q)).map(e=>`<label class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold ${entradasHoy.includes(e)?"bg-sageBg border-sageBorder":"bg-white border-[#DDD0BC] opacity-70"}"><input type="checkbox" ${entradasHoy.includes(e)?"checked":""} onchange="toggleDisp('entrada','${e.replace(/'/g,"\\'")}')">${escapeHtml(e)}</label>`).join("");
+      document.getElementById("dispGuarnicionesGrid").innerHTML=GUARNICIONES_ALL.filter(g=>g.toLowerCase().includes(q)).map(g=>`<label class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold ${guarnicionesHoy.includes(g)?"bg-sageBg border-sageBorder":"bg-white border-[#DDD0BC] opacity-70"}"><input type="checkbox" ${guarnicionesHoy.includes(g)?"checked":""} onchange="toggleDisp('guarnicion','${g.replace(/'/g,"\\'")}')">${escapeHtml(g)}</label>`).join("");
+      document.getElementById("dispPlatosGrid").innerHTML=platosCarta.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{const idx=platosCarta.indexOf(p),on=platosDisponibles.includes(p.name);return `<div class="p-2 rounded-xl border flex items-center gap-2 text-xs ${on?"bg-sageBg border-sageBorder":"bg-white border-[#DDD0BC] opacity-70"}"><label class="flex items-center gap-2 min-w-0 flex-1"><input type="checkbox" ${on?"checked":""} onchange="toggleDisp('plato','${p.name.replace(/'/g,"\\'")}')"><span class="font-semibold">${escapeHtml(p.name)}</span></label>${currentRole === "ADMIN" ? `<input type="number" min="1" step="0.5" value="${p.tier}" onchange="updatePrecioPlato(${idx},this.value)" class="w-16 px-1.5 py-1 rounded border bg-white text-right font-bold"/>` : `<span class="text-[10px] font-bold text-[#6E6053]">${fmt(p.tier)}</span>`}</div>`;}).join("");
+    };
+
     window.toggleDisp = async (tipo, val) => {
-      if (currentRole !== "ADMIN") return;
+      if (!['ADMIN','COCINA'].includes(currentRole)) return;
       if (tipo === "entrada") entradasHoy = entradasHoy.includes(val) ? entradasHoy.filter(x => x !== val) : [...entradasHoy, val];
       if (tipo === "guarnicion") guarnicionesHoy = guarnicionesHoy.includes(val) ? guarnicionesHoy.filter(x => x !== val) : [...guarnicionesHoy, val];
       if (tipo === "plato") platosDisponibles = platosDisponibles.includes(val) ? platosDisponibles.filter(x => x !== val) : [...platosDisponibles, val];
@@ -832,13 +866,15 @@
       const it = t?.items?.find(x => x.id === itemId);
       if (!it) return;
       it.done = true;
-      await persistFirestore(); renderCocina();
+      it.readyAt = new Date().toISOString();
+      it.delivered = false;
+      await persistFirestore(); renderAll();
     };
 
     window.nuevoPedidoExterno = () => {
       ultimoIdExterno += 1;
       const id = "EXT-" + ultimoIdExterno;
-      pedidosExternos.push({ id, fechaKey: todayKey(), label: "Pedido #" + ultimoIdExterno, modalidad: "llevar", apodo: "", direccion: "", status: "ocupada", items: [] });
+      pedidosExternos.push({ id, fechaKey: todayKey(), label: "Pedido #" + ultimoIdExterno, modalidad: "llevar_bolsa", apodo: "", direccion: "", status: "ocupada", items: [], paid: false });
       openComandaModal(id);
     };
 
@@ -846,14 +882,19 @@
       if (!id) { showToast("Selecciona una mesa o crea un pedido externo."); return; }
       selectedTableId = id;
       window.selectedTableId = id;
-      loadDraftLocal();
       const t = findOrder(id);
       if (!t) { showToast("No se encontró el pedido seleccionado."); return; }
-      const esMesa = tables.includes(t);
+      editingExistingOrderDK = (t.items || []).some(i => !i.fechaKey || i.fechaKey === todayKey());
+      // Al abrir una comanda existente, cargar lo ya enviado para permitir editarlo sin duplicarlo.
+      const existingToday = (t.items || []).filter(i => !i.fechaKey || i.fechaKey === todayKey());
+      if (existingToday.length) {
+        modalLines = existingToday.map(i => ({ ...i, label: i.name || i.label, tipo: (ENTRADAS_ALL.includes(i.name || i.label) ? "entrada" : "plato"), qty: Number(i.qty || 1), price: Number(i.price || 0), guarniciones: i.guarniciones || [], presa: i.presa || "Aleatorio", sin: i.sin || [], nota: i.nota || "" }));
+      } else { loadDraftLocal(); }
+      let modality = t.modalidad || (tables.includes(t) ? "mesa" : "llevar_bolsa");
+      if (modality === "llevar") modality = "llevar_bolsa";
       document.getElementById("modalTitle").textContent = `Comanda · ${t.label}`;
-      document.getElementById("modalidadBlock").classList.remove("hidden");
-      document.getElementById("modalidadSelectorWrap").classList.toggle("hidden", esMesa);
-      document.getElementById("selModalidadPedido").value = t.modalidad || "llevar";
+      document.getElementById("btnEnviarComanda").textContent = editingExistingOrderDK ? "Guardar cambios y actualizar cocina" : "Enviar a Cocina";
+      document.getElementById("selModalidadPedido").value = modality;
       document.getElementById("inpApodo").value = t.apodo || "";
       document.getElementById("inpDireccion").value = t.direccion || "";
       document.getElementById("dkPrecomandaView").classList.add("hidden");
@@ -866,11 +907,12 @@
     window.abrirCartaDK = () => { document.getElementById("dkPrecomandaView").classList.add("hidden"); document.getElementById("dkCartaView").classList.remove("hidden"); renderCartaDK(); renderPrecomandaDK(); };
     window.volverPrecomandaDK = () => { document.getElementById("dkPrecomandaView").classList.add("hidden"); document.getElementById("dkCartaView").classList.remove("hidden"); renderCartaDK(); renderPrecomandaDK(); };
     window.toggleSoloEntradasDK = () => { document.getElementById("dkEntradasGrid")?.scrollIntoView({ behavior: "smooth", block: "center" }); };
+    window.focusCartaSearchDK = () => { setTimeout(() => document.getElementById("dkSearchCarta")?.scrollIntoView({behavior:"smooth", block:"start"}), 250); };
     window.actualizarModalidadDK = () => {
       const t = findOrder(selectedTableId);
-      if (t && !tables.includes(t)) t.modalidad = document.getElementById("selModalidadPedido").value;
+      if (t) t.modalidad = document.getElementById("selModalidadPedido").value;
       // Recalcular el precio de los platos añadidos para la modalidad elegida.
-      modalLines.forEach(line => { if (line.tipo === "plato") line.price = precioCombo(line.label, currentOrderModalidad()); });
+      modalLines.forEach(line => { if (line.tipo === "plato") line.price = roundMoney(precioCombo(line.label, currentOrderModalidad()) + (line.presentacion === "taper" && currentOrderModalidad() !== "llevar_taper" ? 1 : 0)); });
       saveDraftLocal(); renderCartaDK(); renderPrecomandaDK();
     };
 
@@ -878,13 +920,13 @@
       const q = document.getElementById("dkSearchCarta").value.trim().toLowerCase();
       const grid = document.getElementById("dkCartaGrid");
       const mod = currentOrderModalidad();
-      const arr = platosCarta.filter(p => platosDisponibles.includes(p.name) && p.name.toLowerCase().includes(q));
+      const arr = q ? platosCarta.filter(p => platosDisponibles.includes(p.name) && p.name.toLowerCase().includes(q)) : [];
       grid.innerHTML = arr.map(p => {
         const count = modalLines.filter(l => l.tipo === "plato" && l.label === p.name).reduce((n,l) => n + l.qty, 0);
         return `<button onclick="addLineaDK('${p.name.replace(/'/g,"\\'")}',${precioCombo(p.name, mod)},'plato')" class="composer-dish p-3 rounded-xl bg-[#FCF9F4] border border-[#E6DAC8] hover:border-terracotta hover:shadow-sm flex flex-col justify-between gap-2">
           <span class="font-bold text-sm leading-snug">${p.name}</span><span class="flex items-center justify-between gap-2"><b class="text-xs text-terracotta">${fmt(precioCombo(p.name, mod))}</b>${count ? `<i class="not-italic text-[10px] font-bold rounded-full bg-terracotta text-white px-2 py-1">${count} en pedido</i>` : `<i class="not-italic text-[10px] text-[#7A6B5C]">＋ Agregar</i>`}</span>
         </button>`;
-      }).join("") || '<div class="col-span-full text-center text-xs py-4 text-[#7A6B5C]">No hay platos disponibles que coincidan con la búsqueda.</div>';
+      }).join("") || (q ? '<div class="col-span-full text-center text-xs py-3 text-[#7A6B5C]">No hay coincidencias.</div>' : '');
 
       const entryGrid = document.getElementById("dkEntradasGrid");
       entryGrid.innerHTML = entradasHoy.map(e => {
@@ -895,10 +937,10 @@
 
     window.addLineaDK = (label, price, tipo) => {
       if (tipo === "entrada") { window.cambiarEntradaDK(label, 1); return; }
-      const defG = guarnicionesHoy.includes("Frejol") ? ["Frejol"] : (guarnicionesHoy[0] ? [guarnicionesHoy[0]] : []);
+      const defG = label.toLowerCase().includes("cabrito") ? ["Frejol", "Arroz", "Ensalada"].filter(g => guarnicionesHoy.includes(g)) : (guarnicionesHoy.includes("Frejol") ? ["Frejol"] : (guarnicionesHoy[0] ? [guarnicionesHoy[0]] : []));
       const existing = modalLines.find(l => l.tipo === "plato" && l.label === label && !l.nota && !(l.sin?.length) && (l.presa || "Aleatorio") === "Aleatorio" && JSON.stringify(l.guarniciones || []) === JSON.stringify(defG));
       if (existing) existing.qty += 1;
-      else modalLines.push({ id: "it_" + (lineSeq++) + "_" + Date.now(), label, name: label, tipo, qty: 1, price: roundMoney(price), guarniciones: tipo === "plato" ? defG : [], presa: tipo === "plato" ? "Aleatorio" : "", sin: [], nota: "", done: false });
+      else modalLines.push({ id: "it_" + (lineSeq++) + "_" + Date.now(), label, name: label, tipo, qty: 1, price: roundMoney(price), guarniciones: tipo === "plato" ? defG : [], presa: tipo === "plato" ? "Aleatorio" : "", sin: [], nota: "", presentacion: "plato", done: false });
       saveDraftLocal(); renderCartaDK(); renderPrecomandaDK();
     };
     window.cambiarEntradaDK = (label, delta) => {
@@ -934,7 +976,7 @@
         <div class="p-2.5 rounded-xl bg-[#FCF9F4] border border-[#E6DAC8] flex items-center justify-between gap-2">
           <button onclick="${l.tipo === "plato" ? `abrirEditItemDK(${i})` : ""}" class="text-left flex-1 min-w-0 ${l.tipo === "plato" ? "cursor-pointer" : "cursor-default"}">
             <div class="font-bold text-sm">${l.label}</div>
-            ${l.tipo === "plato" ? `<div class="text-[10px] text-[#7A6B5C]">${(l.guarniciones||[]).join(", ") || "Sin guarnición"}${l.presa ? " · " + l.presa : ""}${l.sin?.length ? " · Sin: " + l.sin.join(", ") : ""}${l.nota ? " · " + escapeHtml(l.nota) : ""}</div><div class="text-[10px] text-terracotta font-semibold">Toca el plato para personalizar · ${fmt(l.price)} c/u</div>` : '<div class="text-[10px] text-[#244032]">Entrada</div>'}
+            ${l.tipo === "plato" ? `<div class="text-[10px] text-[#7A6B5C]">${(l.guarniciones||[]).join(", ") || "Sin guarnición"}${l.presa ? " · " + l.presa : ""}${l.presentacion === "taper" ? " · Táper" : ""}${l.sin?.length ? " · Sin: " + l.sin.join(", ") : ""}${l.nota ? " · " + escapeHtml(l.nota) : ""}</div><div class="text-[10px] text-terracotta font-semibold">Toca el plato para personalizar · ${fmt(l.price)} c/u</div>` : '<div class="text-[10px] text-[#244032]">Entrada</div>'}
           </button>
           <div class="qty-control flex items-center gap-1.5 shrink-0"><button onclick="${l.tipo === "entrada" ? `cambiarEntradaDK('${l.label.replace(/'/g,"\\'")}',-1)` : `cambiarQtyDK(${i},-1)}`}">−</button><span class="w-5 text-center text-sm font-bold">${l.qty}</span><button onclick="${l.tipo === "entrada" ? `cambiarEntradaDK('${l.label.replace(/'/g,"\\'")}',1)` : `cambiarQtyDK(${i},1)}`}">＋</button><button onclick="quitarLineaDK(${i})" class="ml-1 w-7 h-7 rounded-lg bg-occBg text-[#9A4A36] font-bold" aria-label="Quitar">×</button></div>
           ${l.tipo === "plato" ? `<span class="text-xs font-bold w-16 text-right">${fmt(l.qty*l.price)}</span>` : ""}
@@ -944,9 +986,10 @@
     window.quitarLineaDK = (i) => { if (!modalLines[i]) return; modalLines.splice(i, 1); saveDraftLocal(); renderCartaDK(); renderPrecomandaDK(); };
 
     window.abrirEditItemDK = (i) => {
-      editIdxDK = i; tempGuarnicion = [...(modalLines[i].guarniciones || [])]; tempPresa = modalLines[i].presa || "Aleatorio";
+      editIdxDK = i; tempGuarnicion = [...(modalLines[i].guarniciones || [])]; tempPresa = modalLines[i].presa || "Aleatorio"; tempPresentacionDK = modalLines[i].presentacion || "plato";
       tempSin = [...(modalLines[i].sin || [])]; tempNota = modalLines[i].nota || "";
       document.getElementById("dkEditTitle").textContent = modalLines[i].label;
+      document.getElementById("dkPresaSection").classList.toggle("hidden", !modalLines[i].label.toLowerCase().includes("frejolada d' pato"));
       document.getElementById("dkItemNote").value = tempNota;
       renderEditChipsDK(); document.getElementById("dkEditItemModal").classList.remove("hidden");
     };
@@ -954,15 +997,19 @@
     window.toggleGuarnicionDK = (g) => { tempGuarnicion = tempGuarnicion.includes(g) ? tempGuarnicion.filter(x => x !== g) : [...tempGuarnicion, g]; tempSin = tempSin.filter(x => x !== g); renderEditChipsDK(); };
     window.toggleSinDK = (g) => { tempSin = tempSin.includes(g) ? tempSin.filter(x => x !== g) : [...tempSin, g]; if (tempSin.includes(g)) tempGuarnicion = tempGuarnicion.filter(x => x !== g); renderEditChipsDK(); };
     window.selectPresaDK = (p) => { tempPresa = p; renderEditChipsDK(); };
+    window.selectPresentacionDK = (p) => { tempPresentacionDK = p; renderEditChipsDK(); };
     function renderEditChipsDK() {
       document.getElementById("dkGuarnicionChips").innerHTML = guarnicionesHoy.map(g => `<button onclick="toggleGuarnicionDK('${g.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempGuarnicion.includes(g) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC]"}">${g}</button>`).join("") || '<span class="text-xs text-[#7A6B5C]">Sin guarniciones habilitadas.</span>';
       document.getElementById("dkPresaChips").innerHTML = PRESAS_DK.map(p => `<button onclick="selectPresaDK('${p}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempPresa === p ? "bg-terracotta border-terracotta text-white" : "bg-white border-[#DDD0BC]"}">${p}</button>`).join("");
+      document.getElementById("dkPresentacionChips").innerHTML = ["plato","taper"].map(p => `<button onclick="selectPresentacionDK('${p}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempPresentacionDK === p ? "bg-terracotta border-terracotta text-white" : "bg-white border-[#DDD0BC]"}">${p === "plato" ? "🍽️ Plato" : "🥡 Táper (+S/1)"}</button>`).join("");
       document.getElementById("dkSinChips").innerHTML = guarnicionesHoy.map(g => `<button onclick="toggleSinDK('${g.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempSin.includes(g) ? "bg-occBg border-occBorder text-[#6B2A19]" : "bg-white border-[#DDD0BC]"}">Sin ${g}</button>`).join("");
     }
     window.guardarEditItemDK = () => {
       if (editIdxDK !== null && modalLines[editIdxDK]) {
         modalLines[editIdxDK].guarniciones = [...tempGuarnicion]; modalLines[editIdxDK].presa = tempPresa;
         modalLines[editIdxDK].sin = [...tempSin]; modalLines[editIdxDK].nota = document.getElementById("dkItemNote").value.trim();
+        modalLines[editIdxDK].presentacion = tempPresentacionDK;
+        modalLines[editIdxDK].price = roundMoney(precioCombo(modalLines[editIdxDK].label, currentOrderModalidad()) + (tempPresentacionDK === "taper" && currentOrderModalidad() !== "llevar_taper" ? 1 : 0));
         saveDraftLocal();
       }
       cerrarEditItemDK(); renderCartaDK(); renderPrecomandaDK();
@@ -1011,12 +1058,13 @@
         // Apodo y dirección son opcionales y editables para mesas, llevar y delivery.
         t.apodo = document.getElementById("inpApodo").value.trim();
         t.direccion = document.getElementById("inpDireccion").value.trim();
+        t.modalidad = document.getElementById("selModalidadPedido").value;
         if (!tables.includes(t)) {
-          t.modalidad = document.getElementById("selModalidadPedido").value;
           t.fechaKey = today;
           const tipo = t.modalidad === "delivery" ? "Delivery" : "Llevar";
           t.label = `${tipo}${t.apodo ? " · " + t.apodo : " #" + String(t.id).replace("EXT-", "")}`;
         }
+        t.paid = false; t.payment = null;
         // Las entradas que acompañan a un plato no tienen recargo; las excedentes se guardan a S/5.
         let entradasIncluidasRestantes = platos;
         const linesToSave = [];
@@ -1031,11 +1079,11 @@
           if (adicionales > 0) linesToSave.push({ ...l, id: l.id + "_extra", name: l.label, qty: adicionales, price: 5, fechaKey: today, done: false, adicional: true });
           entradasIncluidasRestantes -= incluidas;
         });
-        t.items = t.items || [];
-        t.items.push(...linesToSave);
+        const olderItems = (t.items || []).filter(i => i.fechaKey && i.fechaKey !== today);
+        t.items = [...olderItems, ...linesToSave];
         t.status = "ocupada";
         await persistFirestore();
-        clearDraftLocal(); modalLines = []; closeComandaModal(); renderAll();
+        clearDraftLocal(); modalLines = []; editingExistingOrderDK = false; closeComandaModal(); renderAll();
         showToast(`Enviado a cocina (${t.label})`);
       } catch (e) {
         console.error("Error al enviar comanda:", e);
@@ -1046,44 +1094,94 @@
     };
 
     window.abrirCobro = (id) => {
-      if (currentRole !== "ADMIN") return;
+      if (!['ADMIN','MESERO'].includes(currentRole)) return;
       const t = findOrder(id);
-      if (!t || getTotal(t) <= 0) return;
-      idParaCobrar = id;
+      if (!t || t.paid || getTotal(t) <= 0) return;
+      idParaCobrar = id; currentPaymentOrderDK = t;
       document.getElementById("cobroTotalLabel").textContent = fmt(getTotal(t));
+      document.getElementById("ticketCobroDetalle").innerHTML = `<div class="text-center font-serif italic text-base">D' Katty</div><div class="text-center text-[10px] text-[#7A6B5C]">TICKET DE CONSUMO</div><div class="border-t border-dashed my-2"></div><div><b>${escapeHtml(t.label)}</b></div>${(t.items||[]).filter(i=>!i.fechaKey||i.fechaKey===todayKey()).map(i=>`<div class="flex justify-between gap-2"><span>${i.qty} × ${escapeHtml(i.name||i.label||'Ítem')}</span><b>${fmt(i.qty*i.price)}</b></div>`).join('')}<div class="border-t border-dashed mt-2 pt-2 flex justify-between font-bold"><span>TOTAL</span><span>${fmt(getTotal(t))}</span></div>`;
+      document.getElementById("selMetodoPago").value = "Efectivo";
+      ["montoYape","montoQr","montoPos","montoEfectivo"].forEach(id=>document.getElementById(id).value="");
+      document.getElementById("mixtoBlock").classList.add("hidden");
       document.getElementById("cobroModal").classList.remove("hidden");
     };
     window.closeCobroModal = () => document.getElementById("cobroModal").classList.add("hidden");
-    window.toggleMixtoBlock = () => document.getElementById("mixtoBlock").classList.toggle("hidden", document.getElementById("selMetodoPago").value !== "Mixto");
+    window.toggleEspecificarPagoDK = () => { const block=document.getElementById("mixtoBlock"); block.classList.toggle("hidden"); if(!block.classList.contains("hidden")){document.getElementById("selMetodoPago").value="Mixto"; actualizarTotalPagoDK();} };
+    window.toggleMixtoBlock = () => { const mixed=document.getElementById("selMetodoPago").value==="Mixto"; document.getElementById("mixtoBlock").classList.toggle("hidden",!mixed); if(mixed) actualizarTotalPagoDK(); };
+    window.actualizarTotalPagoDK = () => {
+      const sum=["montoYape","montoQr","montoPos","montoEfectivo"].reduce((a,id)=>a+Number(document.getElementById(id).value||0),0);
+      document.getElementById("pagoEspecificadoTotal").textContent=fmt(sum);
+    };
+    ["montoYape","montoQr","montoPos","montoEfectivo"].forEach(id=>document.getElementById(id).addEventListener("input",()=>window.actualizarTotalPagoDK()));
 
     window.confirmarCobro = async () => {
-      if (currentRole !== "ADMIN") return;
+      if (!['ADMIN','MESERO'].includes(currentRole)) return;
       const btn = document.getElementById("btnConfirmarCobro");
       if (btn.disabled) return;
-      btn.disabled = true; const prevText = btn.textContent; btn.textContent = "Enviando...";
+      btn.disabled = true; const prevText = btn.textContent; btn.textContent = "Registrando pago...";
       try {
         const t = findOrder(idParaCobrar);
-        if (!t) return;
+        if (!t || t.paid) throw new Error("El pedido ya fue pagado o no existe.");
         const total = getTotal(t);
         const metodo = document.getElementById("selMetodoPago").value;
-        salesHistory.unshift({ fechaKey: todayKey(), table: t.label, total, method: metodo, time: new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }) });
-        if (salesHistory.length > 35) salesHistory.length = 35;
-        if (tables.includes(t)) { t.status = "libre"; t.items = []; }
-        else pedidosExternos = pedidosExternos.filter(x => x.id !== t.id);
-        await persistFirestore();
-        closeCobroModal(); renderAll(); showToast(`Cobrado ${t.label}`);
-      } catch (e) {
-        showToast("Error al cobrar. Reintenta.");
-      } finally {
-        btn.disabled = false; btn.textContent = prevText;
-      }
+        let breakdown = {};
+        if (metodo === "Mixto") {
+          breakdown = { yapeNumero:Number(document.getElementById("montoYape").value||0), yapeQr:Number(document.getElementById("montoQr").value||0), pos:Number(document.getElementById("montoPos").value||0), efectivo:Number(document.getElementById("montoEfectivo").value||0) };
+          const paidSum=roundMoney(Object.values(breakdown).reduce((a,b)=>a+b,0));
+          if (paidSum !== total) { showToast(`Los montos (${fmt(paidSum)}) deben sumar ${fmt(total)}.`); return; }
+        } else {
+          breakdown[metodo] = total;
+        }
+        const sale = { fechaKey:todayKey(), table:t.label, total, method:metodo, breakdown, time:new Date().toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"}), orderId:t.id };
+        salesHistory.unshift(sale); if(salesHistory.length>35) salesHistory.length=35;
+        t.paid = true; t.paidAt = new Date().toISOString(); t.payment = { method:metodo, breakdown, total, paidAt:t.paidAt };
+        if (tables.includes(t)) t.status = "ocupada";
+        await persistFirestore(); closeCobroModal(); renderAll(); showToast(`Pago registrado · ${fmt(total)}. La mesa sigue ocupada hasta liberarla.`);
+      } catch (e) { console.error("Error al registrar pago:",e); showToast(e.message || "Error al cobrar. Reintenta."); }
+      finally { btn.disabled=false; btn.textContent=prevText; }
     };
+
+    window.liberarMesaDK = async (id) => {
+      const t=findOrder(id); if(!t || !tables.includes(t) || !t.paid) return;
+      if(!confirm(`¿Liberar ${t.label}? Confirma que los clientes ya se retiraron.`)) return;
+      t.status="libre"; t.items=[]; t.paid=false; t.payment=null; t.paidAt=null; t.apodo=""; t.direccion="";
+      await persistFirestore(); renderAll(); showToast(`${t.label} está libre.`);
+    };
+    window.abrirMoverMesaDK = (id) => {
+      const from=findOrder(id); if(!from || !tables.includes(from)) return;
+      const options=tables.filter(t=>t.id!==id && t.status==="libre");
+      if(!options.length){showToast("No hay mesas libres para mover el consumo.");return;}
+      document.getElementById("moverMesaInfo").textContent=`Mover consumo de ${from.label}.`;
+      document.getElementById("selMesaDestino").innerHTML=options.map(t=>`<option value="${t.id}">${t.label}</option>`).join("");
+      window._moveFromIdDK=id; document.getElementById("moverMesaModal").classList.remove("hidden");
+    };
+    window.confirmarMoverMesaDK = async () => {
+      const from=findOrder(window._moveFromIdDK), to=findOrder(document.getElementById("selMesaDestino").value);
+      if(!from || !to || !tables.includes(to) || to.status!=="libre") return;
+      Object.assign(to,{status:from.status,items:from.items||[],pax:from.pax,apodo:from.apodo||"",direccion:from.direccion||"",paid:!!from.paid,payment:from.payment||null,paidAt:from.paidAt||null,modalidad:from.modalidad||"mesa"});
+      Object.assign(from,{status:"libre",items:[],paid:false,payment:null,paidAt:null,apodo:"",direccion:""});
+      selectedTableId=to.id; window.selectedTableId=to.id;
+      await persistFirestore(); document.getElementById("moverMesaModal").classList.add("hidden"); renderAll(); showToast(`Consumo movido a ${to.label}.`);
+    };
+
+    function renderWaiterReadyDK() {
+      const panel=document.getElementById("waiterReadyPanel"); if(!panel) return;
+      const ready=[];
+      [...tables,...pedidosExternos].forEach(t=>(t.items||[]).forEach(i=>{if(i.done&&!i.delivered&&(!i.fechaKey||i.fechaKey===todayKey())) ready.push({t,i});}));
+      panel.classList.toggle("hidden",!ready.length);
+      document.getElementById("waiterReadyCount").textContent=ready.length;
+      document.getElementById("waiterReadyList").innerHTML=ready.map(({t,i})=>{
+        const elapsed=i.readyAt?Math.max(0,Math.floor((Date.now()-new Date(i.readyAt).getTime())/60000)):0;
+        return `<div class="ready-pulse flex items-center justify-between gap-2 rounded-xl border border-sageBorder bg-sageBg p-2.5"><div class="min-w-0"><div class="font-bold text-xs">${escapeHtml(t.label)}</div><div class="text-xs">${i.qty}× ${escapeHtml(i.name||i.label||'Plato')}</div><div class="text-[10px] text-[#587363]">Listo hace ${elapsed} min</div></div><button onclick="marcarEntregadoDK('${t.id}','${i.id}')" class="shrink-0 px-3 py-2 rounded-lg bg-white border border-sageBorder text-xs font-bold text-[#244032]">✓ Entregado</button></div>`;
+      }).join("");
+    }
+    window.marcarEntregadoDK = async (orderId,itemId) => { const t=findOrder(orderId), i=t?.items?.find(x=>x.id===itemId); if(!i)return; i.delivered=true; i.deliveredAt=new Date().toISOString(); await persistFirestore(); renderAll(); showToast("Pedido marcado como entregado."); };
 
     function renderCaja() {
       if (currentRole !== "ADMIN") return;
       const today = todayKey();
       const todaySales = salesHistory.filter(s => s.fechaKey === today).slice(0, 35);
-      const pend = [...tables, ...pedidosExternos].filter(t => getTotal(t) > 0);
+      const pend = [...tables, ...pedidosExternos].filter(t => getTotal(t) > 0 && !t.paid);
       const cobrado = roundMoney(todaySales.reduce((a, s) => a + Number(s.total || 0), 0));
       const porCobrar = roundMoney(pend.reduce((a, t) => a + getTotal(t), 0));
       document.getElementById("cajaKpis").innerHTML = `
@@ -1092,7 +1190,7 @@
         <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3"><div class="text-xs text-[#7A6B5C]">Pendientes</div><div class="text-lg font-bold">${pend.length}</div></div>
         <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3"><div class="text-xs text-[#7A6B5C]">Tickets hoy</div><div class="text-lg font-bold">${todaySales.length}</div></div>`;
       document.getElementById("cajaPendingList").innerHTML = pend.map(t => `<div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-[#E6DAC8] text-xs"><strong>${t.label}</strong><div class="flex gap-2 items-center"><span>${fmt(getTotal(t))}</span><button onclick="abrirCobro('${t.id}')" class="px-2.5 py-1 rounded-lg bg-sageBg border border-sageBorder font-bold">Cobrar</button></div></div>`).join("") || '<div class="text-xs text-[#7A6B5C]">Sin pendientes.</div>';
-      document.getElementById("cajaHistoryList").innerHTML = todaySales.map(s => `<div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-[#E6DAC8] text-xs"><div><strong>${s.table}</strong> · ${s.time} · ${s.method}</div><strong>${fmt(s.total)}</strong></div>`).join("") || '<div class="text-xs text-[#7A6B5C]">Sin ventas hoy.</div>';
+      document.getElementById("cajaHistoryList").innerHTML = todaySales.map(s => `<div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-[#E6DAC8] text-xs"><div><strong>${escapeHtml(s.table)}</strong> · ${s.time} · ${escapeHtml(s.method)}</div><strong>${fmt(s.total)}</strong></div>`).join("") || '<div class="text-xs text-[#7A6B5C]">Sin ventas hoy.</div>';
     }
 
     function renderAll() { renderSalon(); renderCocina(); renderCaja(); }
