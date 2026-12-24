@@ -4,564 +4,266 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>D' Katty - Sistema de Comandas & Mesas</title>
-  <meta name="claude:search" content="Sistema de comandas para el restaurante D' Katty: plano de 19 mesas, pedidos para llevar y delivery, menú con entradas y platos a S/11, S/13 o S/17, marcianos, platos disponibles del día, cocina y caja con cobro por Efectivo, Yape, POS o mixto. Estética cálida en tonos carbón, crema y terracota." />
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Playfair Display para el toque artesanal del logo -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-  <!-- Tailwind Config para la paleta personalizada -->
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            charcoal: '#1E1B1A',
-            cream: '#F7F1E8',
-            wood: '#E9D8C0',
-            woodDark: '#D2BC9E',
-            terracotta: '#D96B4B',
-            terracottaDark: '#C1583A',
-            sageBg: '#E3EFE8',
-            sageBorder: '#7BA38E',
-            occBg: '#F9E3DF',
-            occBorder: '#D96B4B',
-            amberBg: '#FBF0D1',
-            amberBorder: '#D8A438',
-            resBg: '#E3EAF2',
-            resBorder: '#7A95B5',
+            charcoal: '#1E1B1A', cream: '#F7F1E8', wood: '#E9D8C0',
+            terracotta: '#D96B4B', terracottaDark: '#C1583A',
+            sageBg: '#E3EFE8', sageBorder: '#7BA38E',
+            occBg: '#F9E3DF', occBorder: '#D96B4B',
+            amberBg: '#FBF0D1', amberBorder: '#D8A438',
           },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Playfair Display', 'serif'],
-          }
+          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] }
         }
       }
     }
   </script>
   <style>
-    body {
-      background-color: #F7F1E8;
-      color: #1E1B1A;
-      font-family: 'Inter', sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* Superficie del salón con textura suave de madera clara */
-    .salon-floor {
-      background-color: #E9D8C0;
-      background-image:
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 255, 255, 0.14) 0px,
-          rgba(255, 255, 255, 0.14) 1px,
-          transparent 1px,
-          transparent 36px
-        ),
-        linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(210,188,158,0.25) 100%);
-      border: 2px solid #C6AD8C;
-      box-shadow: inset 0 2px 12px rgba(30, 27, 26, 0.06);
-    }
-
-    /* Sillas alrededor de las mesas */
-    .table-wrapper {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .chair {
-      position: absolute;
-      border-radius: 6px;
-      border-width: 1.5px;
-      border-style: solid;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-    .chair-side-l { width: 9px; height: 22px; left: -11px; }
-    .chair-side-r { width: 9px; height: 22px; right: -11px; }
-    .chair-top { width: 22px; height: 9px; top: -11px; }
-    .chair-bottom { width: 22px; height: 9px; bottom: -11px; }
-
-    /* Estados de mesa */
+    body { background-color: #F7F1E8; color: #1E1B1A; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .salon-floor { background-color: #E9D8C0; border: 2px solid #C6AD8C; }
     .status-libre { background-color: #E3EFE8; border-color: #7BA38E; color: #244032; }
-    .status-libre .chair { background-color: #D2E5DA; border-color: #7BA38E; }
-
     .status-ocupada { background-color: #F9E3DF; border-color: #D96B4B; color: #6B2A19; }
-    .status-ocupada .chair { background-color: #F2CFC8; border-color: #D96B4B; }
-
     .status-por_pagar { background-color: #FBF0D1; border-color: #D8A438; color: #6B4D0E; }
-    .status-por_pagar .chair { background-color: #F5E1A8; border-color: #D8A438; }
-
-    .status-reservada { background-color: #E3EAF2; border-color: #7A95B5; color: #2A3F59; }
-    .status-reservada .chair { background-color: #CFDCEB; border-color: #7A95B5; }
-
-    .table-card {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
-    }
-    .table-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(30, 27, 26, 0.12);
-    }
-    .table-selected {
-      box-shadow: 0 0 0 3px #1E1B1A, 0 10px 22px rgba(30, 27, 26, 0.18) !important;
-      transform: scale(1.03);
-      z-index: 10;
-    }
-    .table-dimmed {
-      opacity: 0.28;
-      filter: grayscale(40%);
-    }
-
-    /* Scrollbar discreta para filtros móviles */
+    .table-selected { box-shadow: 0 0 0 3px #1E1B1A; transform: scale(1.03); z-index: 10; }
+    .table-dimmed { opacity: .3; filter: grayscale(40%); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Animación suave para el modal */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .animate-fadeUp { animation: fadeUp 0.22s ease-out forwards; }
+    .admin-only.role-hidden { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
 
-  <!-- ========================================== -->
-  <!-- HEADER OSCURO CARBÓN (#1E1B1A)             -->
-  <!-- ========================================== -->
-  <header class="bg-charcoal text-cream sticky top-0 z-40 shadow-md">
-    <div class="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 lg:h-[70px] flex items-center justify-between gap-3">
-      <!-- Logo D' Katty -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 lg:w-11 lg:h-11 rounded-full border-2 border-[#D4B483] bg-[#2A2523] flex items-center justify-center shrink-0">
-          <!-- Ícono SVG tenedor y cuchillo -->
-          <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#E6CFA8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
-            <path d="M7 2v20"/>
-            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
-          </svg>
-        </div>
-        <div class="leading-tight truncate">
-          <div class="font-serif italic text-xl lg:text-2xl text-[#F7F1E8] tracking-wide">D' Katty</div>
-          <div class="text-[9px] lg:text-[10px] tracking-[0.16em] text-[#C8B8A2] uppercase font-medium">Sistema de Comandas & Mesas</div>
-        </div>
-        <!-- Badge verde En Servicio -->
-        <div class="hidden sm:flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full bg-[#24382D] border border-[#3E6B52] text-[#A9E0BE] text-xs font-medium shrink-0">
-          <span class="w-2 h-2 rounded-full bg-[#59C284] animate-pulse"></span>
-          En Servicio / Abierto
-        </div>
+  <!-- PANTALLA DE LOGIN OBLIGATORIA -->
+  <div id="loginScreen" class="fixed inset-0 z-[100] bg-charcoal flex items-center justify-center p-4">
+    <form id="loginForm" class="w-full max-w-sm bg-[#FCF9F4] rounded-2xl border border-[#DFD2BE] p-6 shadow-2xl space-y-4">
+      <div class="text-center">
+        <div class="font-serif italic text-3xl text-charcoal">D' Katty</div>
+        <div class="text-xs text-[#7A6B5C] uppercase tracking-widest mt-1">Acceso al Sistema</div>
       </div>
+      <div>
+        <label class="block text-xs font-bold text-[#5A5048] mb-1">Usuario</label>
+        <input id="loginUser" required autocomplete="username" placeholder="Admihk, Cocimix o Meser@" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD0BC] bg-white text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-[#5A5048] mb-1">Contraseña</label>
+        <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD0BC] bg-white text-sm" />
+      </div>
+      <div id="loginError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5"></div>
+      <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-bold text-sm">
+        Iniciar Sesión
+      </button>
+    </form>
+  </div>
 
-      <!-- Usuario y acciones rápidas -->
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full bg-[#24382D] border border-[#3E6B52] text-[#A9E0BE] text-[10px] font-medium">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#59C284]"></span>
-          Abierto
-        </div>
-        <div class="flex items-center gap-2.5 bg-[#2A2624] pl-1.5 pr-3 py-1 rounded-full border border-[#3B3532]">
-          <div class="w-7 h-7 lg:w-8 lg:h-8 rounded-full bg-[#E9D8C0] text-charcoal flex items-center justify-center font-bold text-xs">
-            MA
-          </div>
-          <div class="hidden sm:block leading-tight">
-            <div class="text-xs font-semibold text-cream">Mesero / Admin</div>
-            <div id="clockDisplay" class="text-[10px] text-[#B8A99A]">Turno Salón</div>
+  <!-- APP PRINCIPAL -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+    <header class="bg-charcoal text-cream sticky top-0 z-40 shadow-md">
+      <div class="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full border-2 border-[#D4B483] bg-[#2A2523] flex items-center justify-center font-serif italic text-lg text-[#E6CFA8]">DK</div>
+          <div class="leading-tight truncate">
+            <div class="font-serif italic text-xl text-[#F7F1E8]">D' Katty</div>
+            <div id="syncBadge" class="text-[10px] tracking-[0.14em] text-[#A9E0BE] uppercase">Conectando...</div>
           </div>
         </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ========================================== -->
-  <!-- SUB-BARRA DE NAVEGACIÓN (DESKTOP)          -->
-  <!-- ========================================== -->
-  <nav class="hidden lg:block bg-[#FCF9F4] border-b border-[#E2D6C5] sticky top-[70px] z-30">
-    <div class="max-w-[1600px] mx-auto px-6 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="font-bold text-base text-charcoal mr-3">Mesas (19)</span>
-        <button onclick="switchTab('salon')" id="nav-desk-salon" class="desk-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition bg-terracotta text-white shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          Salón / Mesas
-        </button>
-        <button onclick="openComandaModalForSelected()" class="px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8] flex items-center gap-2 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-          Tomar Comanda
-        </button>
-        <button onclick="nuevoPedidoExterno()" class="px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8] flex items-center gap-2 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-          Llevar / Delivery
-        </button>
-        <button onclick="switchTab('cocina')" id="nav-desk-cocina" class="desk-tab px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8] flex items-center gap-2 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
-          Pedidos en Cocina
-          <span id="badgeCocinaDesk" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta/15 text-terracotta">0</span>
-        </button>
-        <button onclick="switchTab('caja')" id="nav-desk-caja" class="desk-tab px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8] flex items-center gap-2 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-          Caja / Facturación
-        </button>
-      </div>
-      <div id="topStats" class="text-sm font-medium text-[#5A5048]">
-        Cargando estado...
-      </div>
-    </div>
-  </nav>
-
-  <!-- ========================================== -->
-  <!-- CONTENIDO PRINCIPAL                        -->
-  <!-- ========================================== -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto pb-28 lg:pb-6">
-
-    <!-- VISTA 1: SALÓN / MESAS -->
-    <section id="view-salon" class="h-full">
-      <!-- Controles superiores para Celular / Tablet -->
-      <div class="lg:hidden px-4 pt-3 pb-2 space-y-2.5 bg-[#FCF9F4] border-b border-[#E2D6C5]">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <h1 class="font-bold text-lg text-charcoal">Mesas (19)</h1>
-            <span id="mobileStatsBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EFE4D3] text-[#6B5439]">0/19 Ocup.</span>
-          </div>
-          <button onclick="toggleMobileViewMode()" id="btnToggleViewMode" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-[#D4C3AC] bg-white text-charcoal shadow-sm active:scale-95 transition">
-            <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-            <span id="toggleViewLabel">Ver Lista</span>
-          </button>
+        <div class="flex items-center gap-2">
+          <span id="userRoleBadge" class="text-xs px-2.5 py-1 rounded-full bg-[#2A2624] border border-[#3B3532] text-[#E9D8C0] font-semibold"></span>
+          <button onclick="logoutDK()" class="text-xs px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-semibold">Cerrar Sesión</button>
         </div>
-        <button onclick="nuevoPedidoExterno()" class="w-full flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border border-[#D4C3AC] bg-white text-charcoal shadow-sm active:scale-95 transition">
-          + Pedido para Llevar / Delivery
-        </button>
-        <!-- Buscador móvil -->
-        <div class="relative">
-          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9A8A78]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" oninput="handleSearch(this.value)" placeholder="Buscar mesa (ej. AB, 4, 16)..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
-        </div>
-        <!-- Filtros deslizables -->
-        <div id="mobileFilterPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
+    </header>
 
-      <!-- Grid Principal Desktop: Sidebar Izq | Plano Centro | Panel Der -->
-      <div class="lg:grid lg:grid-cols-[240px_1fr_320px] xl:grid-cols-[260px_1fr_340px] lg:gap-5 p-3 lg:p-5 items-start">
+    <nav class="hidden lg:block bg-[#FCF9F4] border-b border-[#E2D6C5] sticky top-16 z-30">
+      <div class="max-w-[1600px] mx-auto px-6 h-14 flex items-center gap-2">
+        <button onclick="switchTab('salon')" id="nav-desk-salon" class="desk-tab px-4 py-2 rounded-xl text-sm font-semibold bg-terracotta text-white">Salón (19)</button>
+        <button onclick="openComandaModal(selectedTableId)" class="px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8]">Tomar Comanda</button>
+        <button onclick="nuevoPedidoExterno()" class="px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8]">+ Llevar / Delivery</button>
+        <button onclick="switchTab('cocina')" id="nav-desk-cocina" class="desk-tab px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8]">
+          Cocina <span id="badgeCocinaDesk" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta/15 text-terracotta">0</span>
+        </button>
+        <button onclick="switchTab('caja')" id="nav-desk-caja" class="desk-tab admin-only px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8]">Caja</button>
+      </div>
+    </nav>
 
-        <!-- SIDEBAR IZQUIERDA (Solo Desktop) -->
-        <aside class="hidden lg:flex flex-col gap-4 bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm sticky top-[146px]">
-          <div id="desktopFilters" class="space-y-1.5"></div>
-
-          <div class="relative pt-1">
-            <svg class="w-4 h-4 absolute left-3 top-[18px] text-[#9A8A78]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="desktopSearchInput" oninput="handleSearch(this.value)" placeholder="Buscar mesa..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
-          </div>
-
-          <div class="border-t border-[#E6DAC8] pt-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-2.5">Leyenda del Salón</div>
-            <ul class="space-y-2 text-xs font-medium text-[#4A4038]">
-              <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-sageBg border border-sageBorder"></span> Libre</li>
-              <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-occBg border border-occBorder"></span> Ocupada - Comanda activa</li>
-              <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-amberBg border border-amberBorder"></span> Por Pagar / Cuenta pedida</li>
-              <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-resBg border border-resBorder"></span> Reservada</li>
-            </ul>
-          </div>
-        </aside>
-
-        <!-- ZONA CENTRAL: PLANO DEL SALÓN (MAPA) O LISTA MÓVIL -->
-        <div class="w-full">
-          <!-- Vista Mapa -->
-          <div id="mapContainer" class="salon-floor rounded-2xl p-3 sm:p-5 lg:p-6 overflow-x-auto">
+    <main class="flex-1 max-w-[1600px] w-full mx-auto pb-28 lg:pb-6">
+      <section id="view-salon" class="p-3 lg:p-5">
+        <div class="lg:hidden flex items-center gap-2 mb-3">
+          <input oninput="handleSearch(this.value)" placeholder="Buscar mesa (AB, 4, 16)..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white" />
+          <button onclick="nuevoPedidoExterno()" class="px-3 py-2 rounded-xl bg-terracotta text-white text-xs font-bold">+ Externo</button>
+        </div>
+        <div id="mobileFilterPills" class="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar mb-3"></div>
+        <div class="lg:grid lg:grid-cols-[230px_1fr_320px] gap-5 items-start">
+          <aside class="hidden lg:block bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-3 sticky top-32">
+            <input oninput="handleSearch(this.value)" placeholder="Buscar mesa..." class="w-full px-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white" />
+            <div id="desktopFilters" class="space-y-1"></div>
+          </aside>
+          <div class="salon-floor rounded-2xl p-3 sm:p-5 overflow-x-auto">
             <div class="min-w-[330px] sm:min-w-[540px] flex flex-col gap-4">
-              <!-- Zonas superiores: BARRA / CAJA y COCINA -->
-              <div class="grid grid-cols-12 items-center gap-2 pb-1 border-b border-[#C6AD8C]/70">
-                <div class="col-span-3 hidden sm:block"></div>
-                <div class="col-span-8 sm:col-span-5 text-center py-1.5 px-3 rounded-xl bg-[#DFCBB0] border border-[#BFA480] text-[#5C452C] text-[11px] sm:text-xs font-bold tracking-wider uppercase shadow-sm">
-                  Barra / Caja
-                </div>
-                <div class="col-span-4 sm:col-span-4 flex justify-end">
-                  <div class="py-1.5 px-3 sm:px-5 rounded-xl bg-[#D5BE9F] border border-[#B69973] text-[#543E27] text-[11px] sm:text-xs font-bold tracking-wider uppercase shadow-sm">
-                    Cocina
-                  </div>
-                </div>
+              <div class="flex items-center justify-between border-b border-[#C6AD8C]/70 pb-2 text-xs font-bold uppercase text-[#5C452C]">
+                <span>Barra / Caja</span><span>Cocina</span>
               </div>
-
-              <!-- 4 COLUMNAS EXACTAS DEL PLANO DE D' KATTY -->
               <div class="grid grid-cols-4 gap-3 sm:gap-5 items-start py-2">
-                <!-- Columna 1 (izquierda): 16, 15, 14, 13 -->
-                <div id="col-1" class="flex flex-col items-center gap-4 sm:gap-5"></div>
-                <!-- Columna 2 (centro-izquierda): D, C, AB (grande) -->
-                <div id="col-2" class="flex flex-col items-center gap-4 sm:gap-5 pt-2 sm:pt-3"></div>
-                <!-- Columna 3 (centro-derecha): 12, 11, 10, 9 -->
-                <div id="col-3" class="flex flex-col items-center gap-4 sm:gap-5 pt-3 sm:pt-6"></div>
-                <!-- Columna 4 (derecha): 8, 7, 6, 5, 4 -->
-                <div id="col-4" class="flex flex-col items-center gap-3.5 sm:gap-4"></div>
+                <div id="col-1" class="flex flex-col items-center gap-4"></div>
+                <div id="col-2" class="flex flex-col items-center gap-4 pt-2"></div>
+                <div id="col-3" class="flex flex-col items-center gap-4 pt-4"></div>
+                <div id="col-4" class="flex flex-col items-center gap-3.5"></div>
               </div>
-
-              <!-- Fila inferior: ENTRADA / RECEPCIÓN + Mesas 3, 2, 1 -->
-              <div class="pt-3 border-t border-[#C6AD8C]/70 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="self-start sm:self-end text-left py-1.5 px-3 rounded-lg bg-[#E4D1B6]/80 border border-dashed border-[#B69973] text-[#5C452C] text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
-                  Entrada / Recepción
-                </div>
-                <div id="row-bottom" class="flex items-center justify-center gap-4 sm:gap-6 flex-wrap pr-0 sm:pr-12"></div>
+              <div class="pt-3 border-t border-[#C6AD8C]/70 flex items-center justify-between gap-4">
+                <span class="text-[11px] font-bold uppercase text-[#5C452C]">Entrada / Recepción</span>
+                <div id="row-bottom" class="flex items-center gap-4 flex-wrap"></div>
               </div>
             </div>
           </div>
-
-          <!-- Vista Lista (Cuadrícula cómoda para celular) -->
-          <div id="listContainer" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-3 mt-1"></div>
+          <aside id="desktopDetailPanel" class="hidden lg:block bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-5 sticky top-32"></aside>
         </div>
+      </section>
 
-        <!-- PANEL DERECHO: DETALLE DE MESA SELECCIONADA (Desktop) -->
-        <aside id="desktopDetailPanel" class="hidden lg:block bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-5 shadow-sm sticky top-[146px]">
-          <!-- Se renderiza dinámicamente -->
-        </aside>
-      </div>
-    </section>
-
-    <!-- VISTA 2: PEDIDOS EN COCINA -->
-    <section id="view-cocina" class="hidden px-4 lg:px-6 pt-4 lg:pt-6">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h2 class="text-xl lg:text-2xl font-bold text-charcoal">Pedidos en Cocina</h2>
-          <p class="text-sm text-[#6E6053]">Comandas activas enviadas desde el salón</p>
+      <section id="view-cocina" class="hidden px-4 lg:px-6 pt-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold">Cocina</h2>
+            <p id="turnoFechaLabel" class="text-xs text-[#7A6B5C]"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleCocinaDisp()" class="admin-only px-3.5 py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] text-xs font-bold">Disponibilidad hoy</button>
+            <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-xs font-bold">Salón</button>
+          </div>
         </div>
-        <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-sm font-semibold hover:bg-[#EFE6D8] transition">
-          Volver al Salón
-        </button>
-      </div>
-      <div class="mb-5 bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4">
-        <div class="font-bold text-sm mb-2.5 text-charcoal">Platos disponibles hoy</div>
-        <div id="disponibilidadGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
-      </div>
-      <div id="cocinaGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- VISTA 3: CAJA / FACTURACIÓN -->
-    <section id="view-caja" class="hidden px-4 lg:px-6 pt-4 lg:pt-6">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h2 class="text-xl lg:text-2xl font-bold text-charcoal">Caja / Facturación</h2>
-          <p class="text-sm text-[#6E6053]">Resumen de cuentas por pagar y ventas del turno</p>
+        <div id="cocinaDispPanel" class="admin-only hidden bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-4">
+          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Entradas</div><div id="dispEntradasGrid" class="flex flex-wrap gap-2"></div></div>
+          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Guarniciones</div><div id="dispGuarnicionesGrid" class="flex flex-wrap gap-2"></div></div>
+          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Platos y precios</div><div id="dispPlatosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
         </div>
-        <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-sm font-semibold hover:bg-[#EFE6D8] transition">
-          Volver al Salón
-        </button>
-      </div>
+        <div id="cocinaGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
 
-      <!-- KPIs -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6" id="cajaKpis"></div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 lg:p-5 shadow-sm">
-          <h3 class="font-bold text-base mb-3 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-amberBorder"></span>
-            Mesas Por Pagar / Ocupadas
-          </h3>
-          <div id="cajaPendingList" class="space-y-3"></div>
+      <section id="view-caja" class="admin-only hidden px-4 lg:px-6 pt-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold">Caja del Día</h2>
+          <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-xs font-bold">Salón</button>
         </div>
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 lg:p-5 shadow-sm">
-          <h3 class="font-bold text-base mb-3 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-sageBorder"></span>
-            Últimas Ventas Cobradas
-          </h3>
-          <div id="cajaHistoryList" class="space-y-2.5"></div>
+        <div id="cajaKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-2">
+            <h3 class="font-bold text-sm">Por cobrar (hoy)</h3>
+            <div id="cajaPendingList" class="space-y-2"></div>
+          </div>
+          <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-2">
+            <h3 class="font-bold text-sm">Historial de hoy (máx. 35)</h3>
+            <div id="cajaHistoryList" class="space-y-2"></div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-  </main>
-
-  <!-- ========================================== -->
-  <!-- BOTTOM SHEET MÓVIL (MESA SELECCIONADA)     -->
-  <!-- ========================================== -->
-  <div id="mobileBottomSheet" class="lg:hidden fixed bottom-[62px] left-0 right-0 z-30 bg-white border-t border-[#DFD2BE] rounded-t-2xl shadow-[0_-6px_24px_rgba(30,27,26,0.12)] px-4 pt-2.5 pb-3 transition-transform duration-200">
-    <!-- Indicador de arrastre -->
-    <div class="w-10 h-1 bg-[#D8CAB6] rounded-full mx-auto mb-2"></div>
-    <div id="mobileSheetContent"></div>
+    <div id="mobileBottomSheet" class="lg:hidden fixed bottom-[60px] left-0 right-0 z-30 bg-white border-t border-[#DFD2BE] rounded-t-2xl px-4 py-2.5 shadow-lg"></div>
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-charcoal text-[#C9BAA6] h-[60px] grid grid-cols-4 items-center text-[11px]">
+      <button onclick="switchTab('salon')" class="flex flex-col items-center">Salón</button>
+      <button onclick="openComandaModal(selectedTableId)" class="flex flex-col items-center text-terracotta font-bold">Comanda</button>
+      <button onclick="switchTab('cocina')" class="flex flex-col items-center">Cocina (<span id="badgeCocinaMob">0</span>)</button>
+      <button onclick="switchTab('caja')" class="admin-only flex flex-col items-center">Caja</button>
+    </nav>
   </div>
 
-  <!-- ========================================== -->
-  <!-- BARRA DE NAVEGACIÓN INFERIOR (MÓVIL)       -->
-  <!-- ========================================== -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-charcoal text-[#C9BAA6] h-[62px] border-t border-[#332E2B] grid grid-cols-4 items-center">
-    <button onclick="switchTab('salon')" id="nav-mob-salon" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-terracotta font-semibold text-[11px]">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      Salón
-    </button>
-    <button onclick="openComandaModalForSelected()" class="flex flex-col items-center justify-center gap-0.5 text-[11px] hover:text-cream">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-      Comanda
-    </button>
-    <button onclick="switchTab('cocina')" id="nav-mob-cocina" class="mob-tab relative flex flex-col items-center justify-center gap-0.5 text-[11px] hover:text-cream">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
-      Cocina
-      <span id="badgeCocinaMob" class="absolute top-0 right-5 w-4 h-4 rounded-full bg-terracotta text-white text-[9px] font-bold flex items-center justify-center">0</span>
-    </button>
-    <button onclick="switchTab('caja')" id="nav-mob-caja" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[11px] hover:text-cream">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      Caja
-    </button>
-  </nav>
-
-  <!-- ========================================== -->
-  <!-- MODAL: NUEVA COMANDA / AGREGAR PLATOS      -->
-  <!-- ========================================== -->
-  <div id="comandaModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#FCF9F4] w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden animate-fadeUp max-h-[90vh] flex flex-col">
-      <!-- Header modal -->
-      <div class="bg-charcoal text-cream px-5 py-4 flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-lg" id="modalTitle">Nueva Comanda - Mesa AB</h3>
-          <p class="text-xs text-[#C8B8A2]">Selecciona platos y bebidas para añadir al pedido</p>
-        </div>
-        <button onclick="closeComandaModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-cream">
-          ✕
-        </button>
+  <!-- MODAL PRECOMANDA + CARTA -->
+  <div id="comandaModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#FCF9F4] w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-charcoal text-cream px-5 py-3.5 flex items-center justify-between">
+        <div><h3 class="font-bold text-base" id="modalTitle">Precomanda</h3><p class="text-[11px] text-[#C8B8A2]">Toca un plato para guarnición o presa</p></div>
+        <button onclick="closeComandaModal()" class="w-8 h-8 rounded-full bg-white/10">✕</button>
       </div>
-
-      <!-- Contenido del pedido -->
-      <div class="p-4 overflow-y-auto flex-1 space-y-3 text-sm">
-        <div id="modalidadBlock" class="hidden space-y-2 p-3 rounded-xl bg-white border border-[#E6DAC8]">
-          <label class="text-xs font-bold uppercase text-[#7A6B5C]">Modalidad</label>
-          <select id="selModalidadPedido" onchange="renderModalLines()" class="w-full p-2 rounded-xl border border-[#DDD0BC] text-sm">
-            <option value="llevar">Para llevar</option>
-            <option value="delivery">Delivery</option>
-          </select>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="inpApodo" placeholder="Apodo (opcional)" class="p-2 rounded-xl border border-[#DDD0BC] text-sm" />
-            <input id="inpDireccion" placeholder="Dirección (opcional)" class="p-2 rounded-xl border border-[#DDD0BC] text-sm" />
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-white border border-[#E6DAC8] space-y-2">
-          <div class="font-bold text-charcoal">Menú (entrada + plato)</div>
-          <select id="selEntrada" class="w-full p-2 rounded-xl border border-[#DDD0BC]"></select>
-          <select id="selPlato" class="w-full p-2 rounded-xl border border-[#DDD0BC]"></select>
-          <div class="flex items-center gap-2">
-            <input id="qtyCombo" type="number" min="1" value="1" class="w-16 p-2 rounded-xl border border-[#DDD0BC]" />
-            <button onclick="addComboLine()" class="flex-1 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-bold transition">Agregar menú</button>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-white border border-[#E6DAC8] space-y-2">
-          <div class="font-bold text-charcoal">Segundo (solo plato, sin entrada)</div>
-          <select id="selPlatoSegundo" class="w-full p-2 rounded-xl border border-[#DDD0BC]"></select>
-          <div class="flex items-center gap-2">
-            <input id="qtySegundo" type="number" min="1" value="1" class="w-16 p-2 rounded-xl border border-[#DDD0BC]" />
-            <button onclick="addSegundoLine()" class="flex-1 py-2 rounded-xl bg-[#EFE6D8] hover:bg-[#E2D3BC] text-charcoal font-bold transition">Agregar segundo</button>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-white border border-[#E6DAC8] space-y-2">
-          <div class="font-bold text-charcoal">Adicional (S/ 5.00)</div>
-          <div class="flex items-center gap-2">
-            <input id="txtAdicional" placeholder="Ej. porción extra de arroz" class="flex-1 p-2 rounded-xl border border-[#DDD0BC]" />
-            <input id="qtyAdicional" type="number" min="1" value="1" class="w-16 p-2 rounded-xl border border-[#DDD0BC]" />
-          </div>
-          <button onclick="addAdicionalLine()" class="w-full py-2 rounded-xl bg-[#EFE6D8] hover:bg-[#E2D3BC] text-charcoal font-bold transition">Agregar adicional</button>
-        </div>
-
-        <div class="p-3 rounded-xl bg-white border border-[#E6DAC8] space-y-2">
-          <div class="font-bold text-charcoal">Plato personalizado (combinación especial)</div>
-          <input id="txtPersonalizado" placeholder="Ej. puro con presa de cuy" class="w-full p-2 rounded-xl border border-[#DDD0BC]" />
-          <div class="flex items-center gap-2">
-            <input id="qtyPersonalizado" type="number" min="1" value="1" class="w-16 p-2 rounded-xl border border-[#DDD0BC]" />
-            <input id="precioPersonalizado" type="number" min="0" step="0.5" placeholder="Precio S/" class="flex-1 p-2 rounded-xl border border-[#DDD0BC]" />
-          </div>
-          <button onclick="addPersonalizadoLine()" class="w-full py-2 rounded-xl bg-[#EFE6D8] hover:bg-[#E2D3BC] text-charcoal font-bold transition">Agregar personalizado</button>
-        </div>
-
-        <div class="p-3 rounded-xl bg-white border border-[#E6DAC8] space-y-2">
-          <div class="font-bold text-charcoal">Marciano (S/ 1.00)</div>
-          <div class="flex items-center gap-2">
-            <select id="selMarciano" class="flex-1 p-2 rounded-xl border border-[#DDD0BC]"></select>
-            <input id="qtyMarciano" type="number" min="1" value="1" class="w-16 p-2 rounded-xl border border-[#DDD0BC]" />
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="addMarcianoLine()" class="flex-1 py-2 rounded-xl bg-[#EFE6D8] hover:bg-[#E2D3BC] text-charcoal font-bold transition">Agregar marciano</button>
-            <button onclick="addTapperLine()" class="flex-1 py-2 rounded-xl bg-[#EFE6D8] hover:bg-[#E2D3BC] text-charcoal font-bold transition">+ Tapper (S/1)</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-1.5">Pedido actual</div>
-          <div id="modalLinesList" class="space-y-1"></div>
-        </div>
+      <div id="modalidadBlock" class="hidden px-4 pt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <select id="selModalidadPedido" onchange="renderPrecomandaDK()" class="p-2 rounded-xl border border-[#DDD0BC] bg-white text-xs font-bold">
+          <option value="llevar">Para llevar (+S/1)</option>
+          <option value="delivery">Delivery (+S/1)</option>
+        </select>
+        <input id="inpApodo" placeholder="Apodo (opcional)" class="p-2 rounded-xl border border-[#DDD0BC] bg-white text-xs" />
+        <input id="inpDireccion" placeholder="Dirección (opcional)" class="p-2 rounded-xl border border-[#DDD0BC] bg-white text-xs" />
       </div>
-
-      <!-- Footer modal -->
-      <div class="p-4 bg-white border-t border-[#E2D6C5] flex items-center justify-between gap-3">
-        <div>
-          <div class="text-xs text-[#7A6B5C]">Subtotal a agregar</div>
-          <div id="modalSubtotal" class="text-lg font-bold text-charcoal">S/ 0.00</div>
-        </div>
+      <div id="dkPrecomandaView" class="p-4 overflow-y-auto flex-1 space-y-2.5">
+        <div id="dkPrecomandaList" class="space-y-2"></div>
+        <button onclick="abrirCartaDK()" class="w-full py-3 rounded-xl border-2 border-dashed border-terracotta/50 text-terracotta font-bold text-sm">+ Agregar</button>
+      </div>
+      <div id="dkCartaView" class="hidden p-4 overflow-y-auto flex-1 space-y-3">
         <div class="flex items-center gap-2">
-          <button onclick="closeComandaModal()" class="px-4 py-2.5 rounded-xl border border-[#D4C3AC] text-sm font-semibold text-[#5A5048] hover:bg-[#F5EFE6]">
-            Cancelar
-          </button>
-          <button onclick="confirmarComanda()" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-bold shadow-sm transition active:scale-95">
-            Enviar a Cocina
-          </button>
+          <button onclick="volverPrecomandaDK()" class="px-3 py-2 rounded-xl bg-white border border-[#DDD0BC] text-xs font-bold">← Volver</button>
+          <input id="dkSearchCarta" oninput="renderCartaDK()" placeholder="Buscar plato o entrada..." class="flex-1 px-3 py-2 rounded-xl border border-[#DDD0BC] text-sm bg-white" />
         </div>
+        <button onclick="toggleSoloEntradasDK()" id="btnFiltroEntradaDK" class="w-full py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm">Entrada (ver disponibles de hoy)</button>
+        <div id="dkCartaGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+      <div class="p-3.5 bg-white border-t border-[#E2D6C5] flex items-center justify-between gap-3">
+        <div><div class="text-[11px] text-[#7A6B5C]">Subtotal</div><div id="modalSubtotal" class="text-lg font-bold text-charcoal">S/ 0.00</div></div>
+        <button id="btnEnviarComanda" onclick="confirmarComanda()" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-bold disabled:opacity-50">Enviar a Cocina</button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL: VER PEDIDO DETALLADO (MÓVIL)        -->
-  <!-- ========================================== -->
-  <div id="orderDetailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#FCF9F4] w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden animate-fadeUp max-h-[85vh] flex flex-col">
-      <div class="bg-charcoal text-cream px-5 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-lg" id="detailModalTitle">Detalle de Pedido</h3>
-        <button onclick="closeOrderDetailModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+  <!-- SUB-MODAL GUARNICIÓN Y PRESA -->
+  <div id="dkEditItemModal" class="hidden fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#FCF9F4] w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-[#DFD2BE] p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E6DAC8] pb-2">
+        <h4 id="dkEditTitle" class="font-bold text-base">Editar plato</h4>
+        <button onclick="cerrarEditItemDK()" class="font-bold px-2">✕</button>
       </div>
-      <div id="detailModalBody" class="p-5 overflow-y-auto flex-1"></div>
+      <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Guarnición</div><div id="dkGuarnicionChips" class="flex flex-wrap gap-2"></div></div>
+      <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Presa</div><div id="dkPresaChips" class="flex flex-wrap gap-2"></div></div>
+      <button onclick="guardarEditItemDK()" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm">Guardar cambios</button>
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL: COBRO / MÉTODO DE PAGO              -->
-  <!-- ========================================== -->
-  <div id="cobroModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#FCF9F4] w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden animate-fadeUp">
-      <div class="bg-charcoal text-cream px-5 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-lg">Cobrar pedido</h3>
-        <button onclick="closeCobroModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
-      </div>
-      <div class="p-5 space-y-3">
-        <div class="flex items-center justify-between text-sm">
-          <span class="text-[#6E6053]">Total a cobrar</span>
-          <span id="cobroTotalLabel" class="text-xl font-bold text-charcoal">S/ 0.00</span>
-        </div>
-        <label class="text-xs font-bold uppercase text-[#7A6B5C]">Método de pago</label>
+  <!-- MODAL COBRO -->
+  <div id="cobroModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-[#FCF9F4] w-full max-w-sm rounded-2xl border border-[#DFD2BE] overflow-hidden">
+      <div class="bg-charcoal text-cream px-5 py-3.5 flex items-center justify-between"><h3 class="font-bold">Cobrar</h3><button onclick="closeCobroModal()">✕</button></div>
+      <div class="p-4 space-y-3">
+        <div class="flex justify-between text-sm"><span>Total</span><strong id="cobroTotalLabel">S/ 0.00</strong></div>
         <select id="selMetodoPago" onchange="toggleMixtoBlock()" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] text-sm">
-          <option value="Efectivo">Efectivo</option>
-          <option value="Yape">Yape</option>
-          <option value="POS">POS</option>
-          <option value="Mixto">Mixto (Yape + Efectivo/POS)</option>
+          <option value="Efectivo">Efectivo</option><option value="Yape">Yape</option><option value="POS">POS</option><option value="Mixto">Mixto</option>
         </select>
         <div id="mixtoBlock" class="hidden grid grid-cols-2 gap-2">
-          <input id="montoYape" type="number" min="0" step="0.5" placeholder="Monto Yape" class="p-2.5 rounded-xl border border-[#DDD0BC] text-sm" />
-          <input id="montoOtro" type="number" min="0" step="0.5" placeholder="Monto Efectivo/POS" class="p-2.5 rounded-xl border border-[#DDD0BC] text-sm" />
+          <input id="montoYape" type="number" step="0.5" placeholder="Yape" class="p-2 rounded-xl border border-[#DDD0BC] text-sm" />
+          <input id="montoOtro" type="number" step="0.5" placeholder="Efectivo/POS" class="p-2 rounded-xl border border-[#DDD0BC] text-sm" />
         </div>
-        <button onclick="confirmarCobro()" class="w-full py-2.5 rounded-xl bg-sageBg hover:bg-[#D1E5D9] text-[#244032] border border-sageBorder font-bold text-sm transition">Confirmar Cobro</button>
+        <button id="btnConfirmarCobro" onclick="confirmarCobro()" class="w-full py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm disabled:opacity-50">Confirmar Cobro</button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- TOAST DE NOTIFICACIONES (SIN ALERT)        -->
-  <!-- ========================================== -->
-  <div id="toast" class="fixed top-20 right-4 z-[60] hidden bg-charcoal text-cream px-4 py-3 rounded-xl shadow-xl border border-[#3E3733] text-sm font-medium flex items-center gap-2.5 animate-fadeUp">
-    <span class="w-2.5 h-2.5 rounded-full bg-[#59C284]"></span>
-    <span id="toastText">Acción realizada</span>
-  </div>
+  <div id="toast" class="fixed top-20 right-4 z-[110] hidden bg-charcoal text-cream px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold"></div>
 
-  <!-- ========================================== -->
-  <!-- LÓGICA JAVASCRIPT                          -->
-  <!-- ========================================== -->
-  <script>
-    // Entradas del menú del día
-    const ENTRADAS = ["Aguadito", "Ceviche", "Papa huancaína", "Sopa D' arroz c/ verduras", "Sopa D' sémola", "Ocopa"];
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Platos con su "nivel" de precio dentro del menú combo (S/ 11, 13 o 17)
-    const PLATOS = [
+    const firebaseConfig = {
+      apiKey: "REEMPLAZA_API_KEY",
+      authDomain: "d-katty.firebaseapp.com",
+      projectId: "d-katty",
+      storageBucket: "d-katty.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:000000000000"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const stateDocRef = doc(db, "d_katty_state", "salon_principal");
+
+    const USER_MAP = {
+      "admihk": { email: "admihk@sistema.com", role: "ADMIN" },
+      "cocimix": { email: "cocimix@sistema.com", role: "COCINA" },
+      "meser@": { email: "mesero@sistema.com", role: "MESERO" },
+      "mesero": { email: "mesero@sistema.com", role: "MESERO" },
+    };
+
+    const DEFAULT_PLATOS = [
       { name: "Cabrito D' carnero", tier: 11 }, { name: "Seco D' pollo", tier: 11 },
       { name: "Carne guisada c/ pallares", tier: 11 }, { name: "Locro D' zapallo c/ pescado frito", tier: 11 },
       { name: "Mini pollada", tier: 11 }, { name: "Tallarines rojos", tier: 11 },
@@ -576,818 +278,435 @@
       { name: "Cuyes", tier: 17 }, { name: "Frejolada D' pato", tier: 17 },
       { name: "Pescado apanado", tier: 11 }, { name: "Ceviche D' pollo", tier: 11 },
     ];
+    const ENTRADAS_ALL = ["Aguadito", "Ceviche", "Papa huancaína", "Combinado (Papa + Ceviche)", "Sopa D' arroz c/ verduras", "Sopa D' sémola", "Ocopa"];
+    const GUARNICIONES_ALL = ["Frejol", "Yuca", "Lenteja", "Pallares", "Ensalada", "Arroz", "Papa frita"];
+    const PRESAS_DK = ["Aleatorio", "Pierna", "Pecho", "Entrepierna", "Ala"];
 
-    // Cocina marca aquí qué platos hay disponibles hoy (por defecto, todos)
-    let platosDisponibles = PLATOS.map(p => p.name);
-
-    // Sabores de marciano (S/ 1 c/u) - edítalos libremente, son un punto de partida
-    let MARCIANOS = ['Fresa', 'Limón', 'Coco', 'Chicle', 'Piña'];
-
-    function tierDePlato(nombre) {
-      const p = PLATOS.find(x => x.name === nombre);
-      return p ? p.tier : 11;
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     }
-    // Precio del menú (entrada + plato) según el plato elegido y la modalidad.
-    // Llevar/Delivery suman S/1 (empaque); el tapper solo se agrega aparte.
-    function precioCombo(nombrePlato, modalidad) {
-      let base = tierDePlato(nombrePlato);
-      if (modalidad === 'llevar' || modalidad === 'delivery') base += 1;
-      return base;
-    }
+    function roundMoney(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+    function fmt(n) { return "S/ " + roundMoney(n).toFixed(2); }
 
-    // Estado inicial de las 19 mesas según el croquis exacto de D' Katty
-    const tables = [
-      // Columna 1: 16, 15, 14, 13
-      { id: '16', label: 'MESA 16', short: '16', col: 'col-1', pax: 4, status: 'ocupada', minutes: 35, items: [
-        { name: 'Arroz con Mariscos', qty: 2, price: 40.00 },
-        { name: 'Ceviche Mixto', qty: 1, price: 45.00 },
-        { name: 'Limonada Frozen', qty: 1, price: 14.00 }
-      ]},
-      { id: '15', label: 'MESA 15', short: '15', col: 'col-1', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '14', label: 'MESA 14', short: '14', col: 'col-1', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '13', label: 'MESA 13', short: '13', col: 'col-1', pax: 4, status: 'ocupada', minutes: 18, items: [
-        { name: 'Causa Rellena', qty: 2, price: 22.00 },
-        { name: 'Chicha Morada (Jarra)', qty: 1, price: 18.00 }
-      ]},
-
-      // Columna 2: D, C, AB (doble altura / grande)
-      { id: 'D', label: 'MESA D', short: 'D', col: 'col-2', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: 'C', label: 'MESA C', short: 'C', col: 'col-2', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: 'AB', label: 'MESA AB', short: 'AB', col: 'col-2', pax: 6, large: true, status: 'ocupada', minutes: 48, items: [
-        { name: 'Lomo Saltado', qty: 4, price: 42.00 },
-        { name: 'Ceviche Mixto', qty: 2, price: 45.00 },
-        { name: 'Chicha Morada (Jarra)', qty: 1, price: 18.00 },
-        { name: 'Inca Kola 1.5L', qty: 0.75, price: 12.00, displayQty: '1' } // Ajuste exacto para S/ 285.00
-      ]},
-
-      // Columna 3: 12, 11, 10, 9
-      { id: '12', label: 'MESA 12', short: '12', col: 'col-3', pax: 4, status: 'libre', minutes: 0, items: [] },
-      { id: '11', label: 'MESA 11', short: '11', col: 'col-3', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '10', label: 'MESA 10', short: '10', col: 'col-3', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '9', label: 'MESA 9', short: '9', col: 'col-3', pax: 2, status: 'libre', minutes: 0, items: [] },
-
-      // Columna 4: 8, 7, 6, 5, 4
-      { id: '8', label: 'MESA 8', short: '8', col: 'col-4', pax: 4, status: 'libre', minutes: 0, items: [] },
-      { id: '7', label: 'MESA 7', short: '7', col: 'col-4', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '6', label: 'MESA 6', short: '6', col: 'col-4', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '5', label: 'MESA 5', short: '5', col: 'col-4', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '4', label: 'MESA 4', short: '4', col: 'col-4', pax: 4, status: 'por_pagar', minutes: 62, items: [
-        { name: 'Chicharrón de Pescado', qty: 2, price: 38.00 },
-        { name: 'Limonada Frozen', qty: 1, price: 14.00 },
-        { name: 'Inca Kola 1.5L', qty: 1, price: 5.00 }
-      ]},
-
-      // Fila inferior: 3, 2, 1
-      { id: '3', label: 'MESA 3', short: '3', col: 'row-bottom', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '2', label: 'MESA 2', short: '2', col: 'row-bottom', pax: 2, status: 'libre', minutes: 0, items: [] },
-      { id: '1', label: 'MESA 1', short: '1', col: 'row-bottom', pax: 2, status: 'libre', minutes: 0, items: [] },
-    ];
-
-    // Corrige exactamente la orden de ejemplo de Mesa AB para que sume S/ 285.00 limpio
-    const mesaABInit = tables.find(t => t.id === 'AB');
-    mesaABInit.items = [
-      { name: 'Lomo Saltado', qty: 2, price: 85.00 },
-      { name: 'Ceviche Mixto', qty: 1, price: 182.00 },
-      { name: 'Chicha Morada (Jarra)', qty: 1, price: 18.00 }
-    ];
-    // Mejor: precios unitarios reales y total exacto S/ 285.00
-    mesaABInit.items = [
-      { name: 'Lomo Saltado', qty: 3, price: 42.00 },
-      { name: 'Ceviche Mixto', qty: 3, price: 45.00 },
-      { name: 'Chicha Morada (Jarra)', qty: 1, price: 24.00 }
-    ];
-
-    // Historial de ventas del turno
-    let salesHistory = [
-      { table: 'Mesa 7', total: 124.00, time: '12:40 PM', method: 'Yape' },
-      { table: 'Mesa 11', total: 86.00, time: '01:05 PM', method: 'Tarjeta' },
-      { table: 'Mesa 2', total: 64.00, time: '01:22 PM', method: 'Efectivo' },
-    ];
-
-    // Pedidos para Llevar / Delivery (no ocupan mesa física)
+    let currentRole = null;
+    let platosCarta = DEFAULT_PLATOS.map(p => ({ ...p }));
+    let platosDisponibles = DEFAULT_PLATOS.map(p => p.name);
+    let entradasHoy = [...ENTRADAS_ALL];
+    let guarnicionesHoy = [...GUARNICIONES_ALL];
     let pedidosExternos = [];
+    let salesHistory = [];
     let ultimoIdExterno = 0;
-
-    // Estado de la UI
-    let selectedTableId = 'AB';
-    let currentFilter = 'all';
-    let searchQuery = '';
-    let mobileViewMode = 'map'; // 'map' | 'list'
-    let activeTab = 'salon'; // 'salon' | 'cocina' | 'caja'
-    let modalLines = []; // líneas del pedido que se está armando: {id, label, qty, price}
+    let selectedTableId = "AB";
+    let currentFilter = "all";
+    let searchQuery = "";
+    let modalLines = [];
     let lineSeq = 1;
     let idParaCobrar = null;
+    let soloEntradasDK = false;
+    let editIdxDK = null;
+    let tempGuarnicion = ["Frejol"];
+    let tempPresa = "Aleatorio";
+    let unsubFirestore = null;
 
-    // Busca un pedido tanto entre las mesas físicas como entre los pedidos externos
-    function findOrder(id) {
-      return tables.find(x => x.id === id) || pedidosExternos.find(x => x.id === id);
+    const tables = [
+      { id:'16',label:'MESA 16',col:'col-1',pax:4,status:'libre',items:[]},{ id:'15',label:'MESA 15',col:'col-1',pax:2,status:'libre',items:[]},
+      { id:'14',label:'MESA 14',col:'col-1',pax:2,status:'libre',items:[]},{ id:'13',label:'MESA 13',col:'col-1',pax:4,status:'libre',items:[]},
+      { id:'D',label:'MESA D',col:'col-2',pax:2,status:'libre',items:[]},{ id:'C',label:'MESA C',col:'col-2',pax:2,status:'libre',items:[]},
+      { id:'AB',label:'MESA AB',col:'col-2',pax:6,large:true,status:'libre',items:[]},{ id:'12',label:'MESA 12',col:'col-3',pax:4,status:'libre',items:[]},
+      { id:'11',label:'MESA 11',col:'col-3',pax:2,status:'libre',items:[]},{ id:'10',label:'MESA 10',col:'col-3',pax:2,status:'libre',items:[]},
+      { id:'9',label:'MESA 9',col:'col-3',pax:2,status:'libre',items:[]},{ id:'8',label:'MESA 8',col:'col-4',pax:4,status:'libre',items:[]},
+      { id:'7',label:'MESA 7',col:'col-4',pax:2,status:'libre',items:[]},{ id:'6',label:'MESA 6',col:'col-4',pax:2,status:'libre',items:[]},
+      { id:'5',label:'MESA 5',col:'col-4',pax:2,status:'libre',items:[]},{ id:'4',label:'MESA 4',col:'col-4',pax:4,status:'libre',items:[]},
+      { id:'3',label:'MESA 3',col:'row-bottom',pax:2,status:'libre',items:[]},{ id:'2',label:'MESA 2',col:'row-bottom',pax:2,status:'libre',items:[]},
+      { id:'1',label:'MESA 1',col:'row-bottom',pax:2,status:'libre',items:[]}
+    ];
+
+    const draftStorageKey = () => `dkatty_draft_${selectedTableId}`;
+    function saveDraftLocal() {
+      try { localStorage.setItem(draftStorageKey(), JSON.stringify(modalLines)); } catch (e) {}
     }
-
-    // Persistencia local (hasta 35 ventas en el historial)
-    function saveState() {
+    function loadDraftLocal() {
       try {
-        localStorage.setItem('dkatty_data', JSON.stringify({
-          tables, pedidosExternos, salesHistory, platosDisponibles, MARCIANOS, ultimoIdExterno
-        }));
-      } catch (e) { /* almacenamiento no disponible */ }
+        const raw = localStorage.getItem(draftStorageKey());
+        modalLines = raw ? JSON.parse(raw) : [];
+      } catch (e) { modalLines = []; }
     }
-    function loadState() {
-      try {
-        const raw = localStorage.getItem('dkatty_data');
-        if (!raw) return;
-        const d = JSON.parse(raw);
-        if (d.tables) d.tables.forEach(st => { const t = tables.find(x => x.id === st.id); if (t) Object.assign(t, st); });
-        if (d.pedidosExternos) pedidosExternos = d.pedidosExternos;
-        if (d.salesHistory) salesHistory = d.salesHistory;
-        if (d.platosDisponibles) platosDisponibles = d.platosDisponibles;
-        if (d.MARCIANOS) MARCIANOS = d.MARCIANOS;
-        if (d.ultimoIdExterno) ultimoIdExterno = d.ultimoIdExterno;
-      } catch (e) { /* datos previos no disponibles */ }
-    }
-
-    const STATUS_META = {
-      libre: { label: 'Libre', pillBg: 'bg-sageBg', pillText: 'text-[#244032]', border: 'border-sageBorder', dot: 'bg-sageBorder' },
-      ocupada: { label: 'Ocupada', pillBg: 'bg-occBg', pillText: 'text-[#6B2A19]', border: 'border-occBorder', dot: 'bg-occBorder' },
-      por_pagar: { label: 'Cuenta Pedida', pillBg: 'bg-amberBg', pillText: 'text-[#6B4D0E]', border: 'border-amberBorder', dot: 'bg-amberBorder' },
-      reservada: { label: 'Reservada', pillBg: 'bg-resBg', pillText: 'text-[#2A3F59]', border: 'border-resBorder', dot: 'bg-resBorder' },
-    };
-
-    function getTableTotal(table) {
-      return table.items.reduce((acc, item) => acc + item.qty * item.price, 0);
-    }
-
-    function formatCurrency(num) {
-      return 'S/ ' + num.toFixed(2);
+    function clearDraftLocal() {
+      try { localStorage.removeItem(draftStorageKey()); } catch (e) {}
     }
 
     function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastText').textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
-    // Genera el HTML de una mesa con sus sillas CSS alrededor
-    function createTableElement(t) {
-      const meta = STATUS_META[t.status];
-      const total = getTableTotal(t);
-      const isSelected = t.id === selectedTableId;
-      const matchesFilter = currentFilter === 'all' || t.status === currentFilter;
-      const matchesSearch = !searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery);
-      const isVisibleMatch = matchesFilter && matchesSearch;
+    function applyRolePermissions(email) {
+      const lower = (email || "").toLowerCase();
+      currentRole = lower.startsWith("admihk") ? "ADMIN" : lower.startsWith("cocimix") ? "COCINA" : "MESERO";
+      document.getElementById("userRoleBadge").textContent = currentRole;
+      const isAdmin = currentRole === "ADMIN";
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("role-hidden", !isAdmin));
+      if (!isAdmin && !document.getElementById("view-caja").classList.contains("hidden")) switchTab("salon");
+    }
 
-      // Sillas según tamaño de mesa
-      let chairsHtml = '';
-      if (t.large) {
-        chairsHtml = `
-          <span class="chair chair-top" style="left: 16%"></span>
-          <span class="chair chair-top" style="right: 16%"></span>
-          <span class="chair chair-bottom" style="left: 16%"></span>
-          <span class="chair chair-bottom" style="right: 16%"></span>
-          <span class="chair chair-side-l" style="top: 18%"></span>
-          <span class="chair chair-side-l" style="bottom: 18%"></span>
-          <span class="chair chair-side-r" style="top: 18%"></span>
-          <span class="chair chair-side-r" style="bottom: 18%"></span>
-        `;
-      } else if (t.pax >= 4) {
-        chairsHtml = `
-          <span class="chair chair-side-l" style="top: 18%"></span>
-          <span class="chair chair-side-l" style="bottom: 18%"></span>
-          <span class="chair chair-side-r" style="top: 18%"></span>
-          <span class="chair chair-side-r" style="bottom: 18%"></span>
-        `;
-      } else {
-        chairsHtml = `
-          <span class="chair chair-side-l" style="top: 50%; transform: translateY(-50%)"></span>
-          <span class="chair chair-side-r" style="top: 50%; transform: translateY(-50%)"></span>
-        `;
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnLoginSubmit");
+      const errEl = document.getElementById("loginError");
+      const rawUser = document.getElementById("loginUser").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      const mapped = USER_MAP[rawUser];
+      errEl.classList.add("hidden");
+      if (!mapped) { errEl.textContent = "Usuario no válido."; errEl.classList.remove("hidden"); return; }
+      btn.disabled = true; btn.textContent = "Ingresando...";
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        await signInWithEmailAndPassword(auth, mapped.email, pass);
+      } catch (err) {
+        errEl.textContent = "Credenciales incorrectas."; errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false; btn.textContent = "Iniciar Sesión";
       }
+    });
 
-      const sizeClasses = t.large
-        ? 'w-[78px] sm:w-[116px] h-[112px] sm:h-[144px] py-2 px-1.5'
-        : 'w-[72px] sm:w-[104px] min-h-[60px] sm:min-h-[70px] py-1.5 px-1.5';
+    window.logoutDK = async () => { await signOut(auth); };
 
-      return `
-        <button onclick="selectTable('${t.id}')" class="table-wrapper status-${t.status} ${isVisibleMatch ? '' : 'table-dimmed'} focus:outline-none">
-          ${chairsHtml}
-          <div class="table-card ${sizeClasses} rounded-xl border-2 flex flex-col items-center justify-center text-center shadow-sm ${isSelected ? 'table-selected' : ''}">
-            <span class="font-bold text-[11px] sm:text-xs tracking-tight leading-tight">${t.label}</span>
-            <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5 leading-tight">${meta.label}</span>
-            ${t.status === 'libre' ? `<span class="text-[9px] sm:text-[10px] opacity-80">${t.pax} pax</span>` : ''}
-            ${t.status !== 'libre' ? `<span class="text-[9px] sm:text-[10px] font-bold mt-0.5">${formatCurrency(total)}</span>` : ''}
-            ${t.status === 'ocupada' && t.minutes > 0 ? `<span class="text-[8px] sm:text-[9px] opacity-75">${t.minutes} min</span>` : ''}
-          </div>
-        </button>
-      `;
-    }
-
-    function renderFilters() {
-      const counts = {
-        all: tables.length,
-        libre: tables.filter(t => t.status === 'libre').length,
-        ocupada: tables.filter(t => t.status === 'ocupada').length,
-        por_pagar: tables.filter(t => t.status === 'por_pagar').length,
-        reservada: tables.filter(t => t.status === 'reservada').length,
-      };
-
-      const filterDefs = [
-        { key: 'all', label: 'Todas', dot: '' },
-        { key: 'libre', label: 'Disponibles', dot: 'bg-sageBorder' },
-        { key: 'ocupada', label: 'Ocupadas', dot: 'bg-occBorder' },
-        { key: 'por_pagar', label: 'Por Pagar', dot: 'bg-amberBorder' },
-        { key: 'reservada', label: 'Reservadas', dot: 'bg-resBorder' },
-      ];
-
-      // Desktop sidebar
-      const deskEl = document.getElementById('desktopFilters');
-      deskEl.innerHTML = filterDefs.map(f => {
-        const active = currentFilter === f.key;
-        return `
-          <button onclick="setFilter('${f.key}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${active ? 'bg-[#EFE4D3] text-charcoal font-bold' : 'text-[#5A5048] hover:bg-[#F5EFE6]'}">
-            <span class="flex items-center gap-2.5">
-              ${f.dot ? `<span class="w-3 h-3 rounded-full ${f.dot}"></span>` : `<svg class="w-3.5 h-3.5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`}
-              ${f.label}
-            </span>
-            <span class="text-xs px-2 py-0.5 rounded-full ${active ? 'bg-white text-charcoal' : 'bg-[#EFE6D8] text-[#6E6053]'}">${counts[f.key]}</span>
-          </button>
-        `;
-      }).join('');
-
-      // Mobile pills
-      const mobEl = document.getElementById('mobileFilterPills');
-      mobEl.innerHTML = filterDefs.map(f => {
-        const active = currentFilter === f.key;
-        return `
-          <button onclick="setFilter('${f.key}')" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-terracotta text-white border-terracotta shadow-sm' : 'bg-white text-[#4A4038] border-[#DDD0BC]'}">
-            ${f.dot && !active ? `<span class="w-2 h-2 rounded-full ${f.dot}"></span>` : ''}
-            ${f.label} (${counts[f.key]})
-          </button>
-        `;
-      }).join('');
-
-      // Stats badges
-      const occupiedTotal = counts.ocupada + counts.por_pagar;
-      document.getElementById('topStats').textContent = `Mesas Ocupadas: ${occupiedTotal}/${counts.all}  |  Libres: ${counts.libre}`;
-      document.getElementById('mobileStatsBadge').textContent = `${occupiedTotal}/${counts.all} Ocupadas`;
-
-      // Badge Cocina
-      const activeOrdersCount = tables.filter(t => t.items.length > 0 && (t.status === 'ocupada' || t.status === 'por_pagar')).length;
-      document.getElementById('badgeCocinaDesk').textContent = activeOrdersCount;
-      document.getElementById('badgeCocinaMob').textContent = activeOrdersCount;
-    }
-
-    function renderMap() {
-      const cols = { 'col-1': [], 'col-2': [], 'col-3': [], 'col-4': [], 'row-bottom': [] };
-      tables.forEach(t => cols[t.col].push(createTableElement(t)));
-      Object.keys(cols).forEach(colId => {
-        document.getElementById(colId).innerHTML = cols[colId].join('');
-      });
-    }
-
-    function renderList() {
-      const listEl = document.getElementById('listContainer');
-      const filtered = tables.filter(t => {
-        const matchesFilter = currentFilter === 'all' || t.status === currentFilter;
-        const matchesSearch = !searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery);
-        return matchesFilter && matchesSearch;
-      });
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="col-span-2 sm:col-span-3 text-center py-10 text-sm text-[#7A6B5C]">No se encontraron mesas con ese filtro.</div>`;
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
+        document.getElementById("loginScreen").classList.remove("hidden");
+        document.getElementById("appShell").classList.add("hidden");
         return;
       }
+      applyRolePermissions(user.email);
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      startRealtimeSync();
+    });
 
-      listEl.innerHTML = filtered.map(t => {
-        const meta = STATUS_META[t.status];
-        const total = getTableTotal(t);
-        const isSelected = t.id === selectedTableId;
-        return `
-          <button onclick="selectTable('${t.id}')" class="text-left p-3.5 rounded-2xl border-2 transition status-${t.status} ${isSelected ? 'ring-2 ring-charcoal shadow-md' : 'shadow-sm'}">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-bold text-sm">${t.label}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70">${t.pax} pax</span>
-            </div>
-            <div class="text-xs font-semibold opacity-90">${meta.label}</div>
-            <div class="mt-2 pt-2 border-t border-black/10 flex items-center justify-between text-xs font-bold">
-              <span>${t.minutes > 0 ? t.minutes + ' min' : 'Disponible'}</span>
-              <span>${total > 0 ? formatCurrency(total) : 'S/ 0.00'}</span>
-            </div>
-          </button>
-        `;
-      }).join('');
+    function startRealtimeSync() {
+      if (unsubFirestore) unsubFirestore();
+      unsubFirestore = onSnapshot(stateDocRef, (snap) => {
+        document.getElementById("syncBadge").textContent = "En vivo · Firestore";
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (Array.isArray(d.tables)) d.tables.forEach(st => { const t = tables.find(x => x.id === st.id); if (t) Object.assign(t, st); });
+        if (Array.isArray(d.platosCarta) && d.platosCarta.length) platosCarta = d.platosCarta;
+        if (Array.isArray(d.platosDisponibles)) platosDisponibles = d.platosDisponibles;
+        if (Array.isArray(d.entradasHoy)) entradasHoy = d.entradasHoy;
+        if (Array.isArray(d.guarnicionesHoy)) guarnicionesHoy = d.guarnicionesHoy;
+        if (Array.isArray(d.pedidosExternos)) pedidosExternos = d.pedidosExternos;
+        if (Array.isArray(d.salesHistory)) salesHistory = d.salesHistory;
+        ultimoIdExterno = Number(d.ultimoIdExterno || 0);
+        renderAll();
+      }, () => {
+        document.getElementById("syncBadge").textContent = "Sin conexión";
+      });
     }
 
-    function renderDetailPanels() {
-      const t = tables.find(x => x.id === selectedTableId) || tables[0];
-      const meta = STATUS_META[t.status];
-      const total = getTableTotal(t);
-
-      // Panel derecho Desktop
-      const itemsHtml = t.items.length > 0
-        ? t.items.map(i => `
-            <div class="flex items-center justify-between text-sm py-1.5 border-b border-[#EFE6D8] last:border-0">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-5 h-5 rounded bg-[#EFE4D3] text-xs font-bold flex items-center justify-center shrink-0">${i.qty}</span>
-                <span class="truncate text-[#3A322C]">${i.name}</span>
-              </div>
-              <span class="font-semibold text-charcoal ml-2 shrink-0">${formatCurrency(i.qty * i.price)}</span>
-            </div>
-          `).join('')
-        : `<div class="text-xs text-[#8C7B6A] text-center py-4 bg-[#F5EFE6] rounded-xl">Sin consumo registrado todavía.</div>`;
-
-      document.getElementById('desktopDetailPanel').innerHTML = `
-        <div class="flex items-start justify-between gap-2 pb-3 border-b border-[#E6DAC8]">
-          <div>
-            <div class="text-xs text-[#7A6B5C] font-medium">Mesa Seleccionada</div>
-            <h2 class="text-2xl font-bold text-charcoal leading-tight">${t.label}</h2>
-            <div class="flex items-center gap-2 mt-1.5">
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${meta.pillBg} ${meta.pillText} border ${meta.border}">${meta.label}</span>
-              <span class="text-xs text-[#6E6053]">${t.pax} pax ${t.minutes > 0 ? '· ' + t.minutes + ' min' : ''}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-2.5 my-4">
-          <button onclick="openComandaModal('${t.id}')" class="w-full py-2.5 px-4 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98]">
-            <span>+</span> Nueva Comanda / Agregar
-          </button>
-          ${t.status === 'ocupada' ? `
-            <button onclick="pedirCuenta('${t.id}')" class="w-full py-2.5 px-4 rounded-xl bg-amberBg hover:bg-[#F7E5B3] text-[#6B4D0E] border border-amberBorder font-semibold text-sm transition">
-              Pedir Cuenta (Por Pagar)
-            </button>
-          ` : ''}
-          ${t.status === 'ocupada' || t.status === 'por_pagar' ? `
-            <button onclick="cobrarLiberar('${t.id}')" class="w-full py-2.5 px-4 rounded-xl bg-sageBg hover:bg-[#D1E5D9] text-[#244032] border border-sageBorder font-semibold text-sm transition">
-              Cobrar / Liberar Mesa
-            </button>
-          ` : ''}
-        </div>
-
-        <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-2">Consumo Actual</div>
-          <div class="max-h-56 overflow-y-auto pr-1">${itemsHtml}</div>
-          <div class="mt-3 pt-3 border-t-2 border-[#E2D6C5] flex items-center justify-between">
-            <span class="font-bold text-sm text-[#4A4038]">Total</span>
-            <span class="font-bold text-xl text-charcoal">${formatCurrency(total)}</span>
-          </div>
-        </div>
-      `;
-
-      // Bottom Sheet Móvil
-      document.getElementById('mobileSheetContent').innerHTML = `
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-base text-charcoal">${t.label}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${meta.pillBg} ${meta.pillText} border ${meta.border}">${meta.label}</span>
-            </div>
-            <div class="text-xs text-[#6E6053]">${t.pax} pax ${t.minutes > 0 ? '· ' + t.minutes + ' min' : ''} · <strong class="text-charcoal">Total: ${formatCurrency(total)}</strong></div>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="openComandaModal('${t.id}')" class="py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm active:scale-95 transition">
-            + Nueva Comanda
-          </button>
-          <button onclick="openOrderDetailModal('${t.id}')" class="py-2.5 rounded-xl bg-white border border-terracotta text-terracotta font-bold text-sm active:scale-95 transition">
-            Ver Pedido
-          </button>
-        </div>
-      `;
+    async function persistFirestore() {
+      const today = todayKey();
+      const cleanSales = salesHistory.filter(s => s.fechaKey === today).slice(0, 35);
+      await setDoc(stateDocRef, {
+        fechaKey: today,
+        tables,
+        pedidosExternos: pedidosExternos.filter(p => p.fechaKey === today),
+        salesHistory: cleanSales,
+        platosCarta,
+        platosDisponibles,
+        entradasHoy,
+        guarnicionesHoy,
+        ultimoIdExterno,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
     }
 
-    // Panel para que cocina marque qué platos hay disponibles hoy
-    function renderDisponibilidad() {
-      const el = document.getElementById('disponibilidadGrid');
-      if (!el) return;
-      el.innerHTML = PLATOS.map((p, idx) => {
-        const activo = platosDisponibles.includes(p.name);
-        return `
-          <label class="flex items-center gap-2 text-xs p-2 rounded-lg border cursor-pointer ${activo ? 'bg-sageBg border-sageBorder text-[#244032]' : 'bg-white border-[#E6DAC8] opacity-60'}">
-            <input type="checkbox" ${activo ? 'checked' : ''} onchange="togglePlatoDisponible(${idx})" />
-            ${p.name}
-          </label>`;
-      }).join('');
+    function findOrder(id) { return tables.find(x => x.id === id) || pedidosExternos.find(x => x.id === id); }
+    function getTotal(t) {
+      const today = todayKey();
+      return roundMoney((t.items || []).filter(i => !i.fechaKey || i.fechaKey === today).reduce((a, i) => a + roundMoney(i.qty * i.price), 0));
     }
-    function togglePlatoDisponible(idx) {
-      const nombre = PLATOS[idx].name;
-      if (platosDisponibles.includes(nombre)) platosDisponibles = platosDisponibles.filter(n => n !== nombre);
-      else platosDisponibles.push(nombre);
-      renderAll();
+    function precioCombo(name, modalidad) {
+      const p = platosCarta.find(x => x.name === name);
+      let base = p ? Number(p.tier || 11) : 11;
+      if (modalidad === "llevar" || modalidad === "delivery") base += 1;
+      return roundMoney(base);
+    }
+    function currentOrderModalidad() {
+      const t = findOrder(selectedTableId);
+      if (tables.includes(t)) return "mesa";
+      return document.getElementById("selModalidadPedido")?.value || "llevar";
+    }
+
+    window.selectTable = (id) => { selectedTableId = id; renderSalon(); };
+    window.handleSearch = (v) => { searchQuery = v.trim().toLowerCase(); renderSalon(); };
+    window.switchTab = (tab) => {
+      if (tab === "caja" && currentRole !== "ADMIN") { showToast("Acceso restringido a ADMIN"); return; }
+      ["salon", "cocina", "caja"].forEach(t => document.getElementById("view-" + t).classList.toggle("hidden", t !== tab));
+      document.getElementById("mobileBottomSheet").classList.toggle("hidden", tab !== "salon");
+      document.querySelectorAll(".desk-tab").forEach(b => b.classList.remove("bg-terracotta", "text-white"));
+      document.getElementById("nav-desk-" + tab)?.classList.add("bg-terracotta", "text-white");
+      if (tab === "cocina") renderCocina();
+      if (tab === "caja") renderCaja();
+    };
+    window.toggleCocinaDisp = () => {
+      if (currentRole !== "ADMIN") { showToast("Solo ADMIN puede editar disponibilidad"); return; }
+      document.getElementById("cocinaDispPanel").classList.toggle("hidden");
+    };
+
+    function renderSalon() {
+      const cols = { "col-1": [], "col-2": [], "col-3": [], "col-4": [], "row-bottom": [] };
+      const statusMap = { libre: "Libre", ocupada: "Ocupada", por_pagar: "Por Pagar" };
+      tables.forEach(t => {
+        const total = getTotal(t);
+        const match = (currentFilter === "all" || t.status === currentFilter) && (!searchQuery || t.label.toLowerCase().includes(searchQuery));
+        const size = t.large ? "w-[78px] sm:w-[110px] h-[112px] sm:h-[138px]" : "w-[70px] sm:w-[98px] min-h-[58px]";
+        cols[t.col].push(`
+          <button onclick="selectTable('${t.id}')" class="status-${t.status} ${match ? "" : "table-dimmed"} ${size} rounded-xl border-2 flex flex-col items-center justify-center p-1 text-center ${t.id === selectedTableId ? "table-selected" : ""}">
+            <span class="font-bold text-[11px]">${t.label}</span>
+            <span class="text-[9px] font-semibold">${statusMap[t.status] || "Libre"}</span>
+            <span class="text-[9px] font-bold">${total > 0 ? fmt(total) : t.pax + " pax"}</span>
+          </button>`);
+      });
+      Object.keys(cols).forEach(k => document.getElementById(k).innerHTML = cols[k].join(""));
+
+      const filters = [{ k: "all", l: "Todas" }, { k: "libre", l: "Libres" }, { k: "ocupada", l: "Ocupadas" }, { k: "por_pagar", l: "Por Pagar" }];
+      document.getElementById("desktopFilters").innerHTML = filters.map(f => `<button onclick="currentFilter='${f.k}';renderSalon();" class="w-full text-left px-3 py-2 rounded-xl text-sm ${currentFilter === f.k ? "bg-[#EFE4D3] font-bold" : "hover:bg-[#F5EFE6]"}">${f.l}</button>`).join("");
+      document.getElementById("mobileFilterPills").innerHTML = filters.map(f => `<button onclick="currentFilter='${f.k}';renderSalon();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${currentFilter === f.k ? "bg-terracotta text-white border-terracotta" : "bg-white border-[#DDD0BC]"}">${f.l}</button>`).join("");
+
+      const t = findOrder(selectedTableId) || tables[0];
+      const total = getTotal(t);
+      const isAdmin = currentRole === "ADMIN";
+      const itemsHtml = (t.items || []).map(i => `<div class="py-1.5 border-b border-[#EFE6D8] text-xs"><div class="flex justify-between font-bold"><span>${i.qty}x ${i.name}</span><span>${fmt(i.qty * i.price)}</span></div>${i.guarniciones?.length ? `<div class="text-[11px] text-[#7A6B5C]">${i.guarniciones.join(", ")}${i.presa ? " · " + i.presa : ""}</div>` : ""}</div>`).join("") || '<div class="text-xs text-[#8C7B6A] py-3 text-center">Sin consumo.</div>';
+
+      document.getElementById("desktopDetailPanel").innerHTML = `
+        <div class="font-bold text-xl mb-1">${t.label}</div>
+        <div class="text-xs text-[#7A6B5C] mb-3">${fmt(total)}</div>
+        <button onclick="openComandaModal('${t.id}')" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm mb-2">+ Comanda</button>
+        ${total > 0 && isAdmin ? `<button onclick="abrirCobro('${t.id}')" class="w-full py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm mb-3">Cobrar</button>` : ""}
+        <div>${itemsHtml}</div>`;
+
+      document.getElementById("mobileBottomSheet").innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div><div class="font-bold text-sm">${t.label}</div><div class="text-xs text-[#7A6B5C]">${fmt(total)}</div></div>
+          <div class="flex gap-2">
+            <button onclick="openComandaModal('${t.id}')" class="px-4 py-2 rounded-xl bg-terracotta text-white font-bold text-xs">+ Comanda</button>
+            ${total > 0 && isAdmin ? `<button onclick="abrirCobro('${t.id}')" class="px-3 py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-xs">Cobrar</button>` : ""}
+          </div>
+        </div>`;
+
+      const today = todayKey();
+      const act = [...tables, ...pedidosExternos].filter(x => (x.items || []).some(i => !i.fechaKey || i.fechaKey === today)).length;
+      document.getElementById("badgeCocinaDesk").textContent = act;
+      document.getElementById("badgeCocinaMob").textContent = act;
     }
 
     function renderCocina() {
-      renderDisponibilidad();
-      const container = document.getElementById('cocinaGrid');
-      const activeTables = [...tables, ...pedidosExternos].filter(t => t.items.length > 0 && (t.status === 'ocupada' || t.status === 'por_pagar'));
+      const today = todayKey();
+      document.getElementById("turnoFechaLabel").textContent = `Turno hoy: ${today}`;
+      document.getElementById("dispEntradasGrid").innerHTML = ENTRADAS_ALL.map(e => `<button onclick="toggleDisp('entrada','${e.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${entradasHoy.includes(e) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC] opacity-50"}">${e}</button>`).join("");
+      document.getElementById("dispGuarnicionesGrid").innerHTML = GUARNICIONES_ALL.map(g => `<button onclick="toggleDisp('guarnicion','${g}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${guarnicionesHoy.includes(g) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC] opacity-50"}">${g}</button>`).join("");
+      document.getElementById("dispPlatosGrid").innerHTML = platosCarta.map((p, idx) => {
+        const on = platosDisponibles.includes(p.name);
+        return `<div class="p-2 rounded-xl border flex items-center justify-between gap-2 text-xs ${on ? "bg-sageBg border-sageBorder" : "bg-white border-[#DDD0BC] opacity-60"}">
+          <button onclick="toggleDisp('plato','${p.name.replace(/'/g,"\\'")}')" class="font-semibold text-left truncate flex-1">${p.name}</button>
+          <input type="number" min="1" step="0.5" value="${p.tier}" onchange="updatePrecioPlato(${idx}, this.value)" class="w-16 px-1.5 py-1 rounded border bg-white text-right font-bold" />
+        </div>`;
+      }).join("");
 
-      if (activeTables.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center py-12 bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] text-[#7A6B5C]">No hay comandas activas en cocina en este momento.</div>`;
+      const list = [...tables, ...pedidosExternos].filter(t => (t.items || []).some(i => (!i.fechaKey || i.fechaKey === today) && !i.done));
+      document.getElementById("cocinaGrid").innerHTML = list.map(t => `
+        <div class="bg-[#FCF9F4] rounded-2xl border-2 border-occBorder p-4 space-y-2">
+          <div class="font-bold text-base">${t.label}</div>
+          ${t.items.filter(i => (!i.fechaKey || i.fechaKey === today) && !i.done).map(i => `
+            <div class="text-xs bg-white p-2.5 rounded-xl border border-[#E6DAC8] flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold">${i.qty}x ${i.name}</div>
+                ${i.guarniciones?.length ? `<div class="text-[#7A6B5C]">${i.guarniciones.join(", ")}${i.presa ? " · " + i.presa : ""}</div>` : ""}
+              </div>
+              <button onclick="marcarListo('${t.id}','${i.id}')" class="px-2.5 py-1 rounded-lg bg-sageBg border border-sageBorder text-[#244032] font-bold">Listo</button>
+            </div>`).join("")}
+        </div>`).join("") || '<div class="text-sm text-[#7A6B5C]">Sin comandas pendientes hoy.</div>';
+    }
+
+    window.toggleDisp = async (tipo, val) => {
+      if (currentRole !== "ADMIN") return;
+      if (tipo === "entrada") entradasHoy = entradasHoy.includes(val) ? entradasHoy.filter(x => x !== val) : [...entradasHoy, val];
+      if (tipo === "guarnicion") guarnicionesHoy = guarnicionesHoy.includes(val) ? guarnicionesHoy.filter(x => x !== val) : [...guarnicionesHoy, val];
+      if (tipo === "plato") platosDisponibles = platosDisponibles.includes(val) ? platosDisponibles.filter(x => x !== val) : [...platosDisponibles, val];
+      await persistFirestore(); renderCocina();
+    };
+    window.updatePrecioPlato = async (idx, val) => {
+      if (currentRole !== "ADMIN") return;
+      const num = roundMoney(val);
+      if (num > 0 && platosCarta[idx]) { platosCarta[idx].tier = num; await persistFirestore(); }
+    };
+    window.marcarListo = async (orderId, itemId) => {
+      const t = findOrder(orderId);
+      const it = t?.items?.find(x => x.id === itemId);
+      if (!it) return;
+      it.done = true;
+      await persistFirestore(); renderCocina();
+    };
+
+    window.nuevoPedidoExterno = () => {
+      ultimoIdExterno += 1;
+      const id = "EXT-" + ultimoIdExterno;
+      pedidosExternos.push({ id, fechaKey: todayKey(), label: "Pedido #" + ultimoIdExterno, modalidad: "llevar", apodo: "", direccion: "", status: "ocupada", items: [] });
+      openComandaModal(id);
+    };
+
+    window.openComandaModal = (id) => {
+      selectedTableId = id;
+      loadDraftLocal();
+      const t = findOrder(id);
+      const esMesa = tables.includes(t);
+      document.getElementById("modalTitle").textContent = `Precomanda · ${t.label}`;
+      document.getElementById("modalidadBlock").classList.toggle("hidden", esMesa);
+      if (!esMesa) {
+        document.getElementById("selModalidadPedido").value = t.modalidad || "llevar";
+        document.getElementById("inpApodo").value = t.apodo || "";
+        document.getElementById("inpDireccion").value = t.direccion || "";
+      }
+      volverPrecomandaDK();
+      document.getElementById("comandaModal").classList.remove("hidden");
+    };
+    window.closeComandaModal = () => document.getElementById("comandaModal").classList.add("hidden");
+    window.abrirCartaDK = () => { soloEntradasDK = false; document.getElementById("dkPrecomandaView").classList.add("hidden"); document.getElementById("dkCartaView").classList.remove("hidden"); document.getElementById("dkSearchCarta").value = ""; renderCartaDK(); };
+    window.volverPrecomandaDK = () => { document.getElementById("dkCartaView").classList.add("hidden"); document.getElementById("dkPrecomandaView").classList.remove("hidden"); renderPrecomandaDK(); };
+    window.toggleSoloEntradasDK = () => { soloEntradasDK = !soloEntradasDK; document.getElementById("btnFiltroEntradaDK").textContent = soloEntradasDK ? "← Ver Platos" : "Entrada (ver disponibles de hoy)"; renderCartaDK(); };
+
+    window.renderCartaDK = () => {
+      const q = document.getElementById("dkSearchCarta").value.trim().toLowerCase();
+      const grid = document.getElementById("dkCartaGrid");
+      if (soloEntradasDK) {
+        const arr = entradasHoy.filter(e => e.toLowerCase().includes(q));
+        grid.innerHTML = arr.map(e => `<button onclick="addLineaDK('${e.replace(/'/g,"\\'")}','0','entrada')" class="p-3 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-semibold text-sm text-left">${e}</button>`).join("") || '<div class="col-span-2 text-center text-xs py-4">Sin entradas.</div>';
         return;
       }
+      const mod = currentOrderModalidad();
+      const arr = platosCarta.filter(p => platosDisponibles.includes(p.name) && p.name.toLowerCase().includes(q));
+      grid.innerHTML = arr.map(p => `<button onclick="addLineaDK('${p.name.replace(/'/g,"\\'")}',${precioCombo(p.name, mod)},'plato')" class="p-3 rounded-xl bg-white border border-[#E6DAC8] hover:border-terracotta text-left"><div class="font-bold text-sm">${p.name}</div><div class="text-xs text-terracotta font-semibold">${fmt(precioCombo(p.name, mod))}</div></button>`).join("") || '<div class="col-span-2 text-center text-xs py-4">Sin platos.</div>';
+    };
 
-      container.innerHTML = activeTables.map(t => {
-        const meta = STATUS_META[t.status];
-        return `
-          <div class="bg-[#FCF9F4] rounded-2xl border-2 ${meta.border} overflow-hidden shadow-sm flex flex-col">
-            <div class="${meta.pillBg} px-4 py-3 flex items-center justify-between border-b ${meta.border}">
-              <div>
-                <h3 class="font-bold text-base ${meta.pillText}">${t.label}</h3>
-                <span class="text-xs ${meta.pillText} opacity-80">${t.pax != null ? t.pax + ' personas · ' + (t.minutes || 1) + ' min en salón' : (t.modalidad === 'delivery' ? 'Delivery' : 'Para llevar') + (t.direccion ? ' · ' + t.direccion : '')}</span>
-              </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/80 ${meta.pillText}">${meta.label}</span>
-            </div>
-            <div class="p-4 flex-1 space-y-2">
-              ${t.items.map(i => `
-                <div class="flex items-center justify-between text-sm">
-                  <span class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-md bg-charcoal text-cream text-xs font-bold flex items-center justify-center">${i.qty}</span>
-                    <span class="font-medium text-charcoal">${i.name}</span>
-                  </span>
-                </div>
-              `).join('')}
-            </div>
-            <div class="px-4 py-3 bg-white border-t border-[#E6DAC8] flex items-center justify-between">
-              <span class="font-bold text-sm text-charcoal">${formatCurrency(getTableTotal(t))}</span>
-              <button onclick="showToast('${t.label} marcada como lista para servir')" class="px-3 py-1.5 rounded-lg bg-sageBg text-[#244032] border border-sageBorder text-xs font-bold hover:bg-[#D1E5D9] transition">
-                Listo para Servir
-              </button>
-            </div>
+    window.addLineaDK = (label, price, tipo) => {
+      const defG = guarnicionesHoy.includes("Frejol") ? ["Frejol"] : (guarnicionesHoy[0] ? [guarnicionesHoy[0]] : []);
+      modalLines.push({ id: "it_" + (lineSeq++) + "_" + Date.now(), label, tipo, qty: 1, price: roundMoney(price), guarniciones: tipo === "plato" ? defG : [], presa: tipo === "plato" ? "Aleatorio" : "", done: false });
+      saveDraftLocal(); volverPrecomandaDK();
+    };
+
+    window.renderPrecomandaDK = () => {
+      const el = document.getElementById("dkPrecomandaList");
+      const sub = roundMoney(modalLines.reduce((a, l) => a + roundMoney(l.qty * l.price), 0));
+      document.getElementById("modalSubtotal").textContent = fmt(sub);
+      if (!modalLines.length) { el.innerHTML = '<div class="text-center text-xs text-[#8C7B6A] py-8">Toca + Agregar para armar el pedido.</div>'; return; }
+      el.innerHTML = modalLines.map((l, i) => `
+        <div class="p-3 rounded-xl bg-white border border-[#E6DAC8] flex items-center justify-between gap-2">
+          <button onclick="${l.tipo === "plato" ? `abrirEditItemDK(${i})` : ""}" class="text-left flex-1 min-w-0">
+            <div class="font-bold text-sm truncate">${l.label}</div>
+            ${l.tipo === "plato" ? `<div class="text-[11px] text-[#7A6B5C]">${(l.guarniciones||[]).join(", ")} · ${l.presa || "Aleatorio"}</div>` : '<div class="text-[11px] text-[#244032]">Entrada</div>'}
+          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="cambiarQtyDK(${i},-1)" class="w-7 h-7 rounded-lg bg-[#EFE6D8] font-bold">−</button>
+            <span class="w-5 text-center text-sm font-bold">${l.qty}</span>
+            <button onclick="cambiarQtyDK(${i},1)" class="w-7 h-7 rounded-lg bg-[#EFE6D8] font-bold">+</button>
+            <button onclick="quitarLineaDK(${i})" class="ml-1 text-terracotta font-bold">✕</button>
           </div>
-        `;
-      }).join('');
+        </div>`).join("");
+    };
+    window.cambiarQtyDK = (i, d) => { modalLines[i].qty = Math.max(1, modalLines[i].qty + d); saveDraftLocal(); renderPrecomandaDK(); };
+    window.quitarLineaDK = (i) => { modalLines.splice(i, 1); saveDraftLocal(); renderPrecomandaDK(); };
+
+    window.abrirEditItemDK = (i) => { editIdxDK = i; tempGuarnicion = [...(modalLines[i].guarniciones || [])]; tempPresa = modalLines[i].presa || "Aleatorio"; document.getElementById("dkEditTitle").textContent = modalLines[i].label; renderEditChipsDK(); document.getElementById("dkEditItemModal").classList.remove("hidden"); };
+    window.cerrarEditItemDK = () => document.getElementById("dkEditItemModal").classList.add("hidden");
+    function renderEditChipsDK() {
+      document.getElementById("dkGuarnicionChips").innerHTML = guarnicionesHoy.map(g => `<button onclick="tempGuarnicion=tempGuarnicion.includes('${g}')?tempGuarnicion.filter(x=>x!=='${g}'):[...tempGuarnicion,'${g}'];renderEditChipsDK();" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempGuarnicion.includes(g) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC]"}">${g}</button>`).join("");
+      document.getElementById("dkPresaChips").innerHTML = PRESAS_DK.map(p => `<button onclick="tempPresa='${p}';renderEditChipsDK();" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempPresa === p ? "bg-terracotta border-terracotta text-white" : "bg-white border-[#DDD0BC]"}">${p}</button>`).join("");
     }
+    window.guardarEditItemDK = () => { if (editIdxDK !== null) { modalLines[editIdxDK].guarniciones = [...tempGuarnicion]; modalLines[editIdxDK].presa = tempPresa; saveDraftLocal(); } cerrarEditItemDK(); renderPrecomandaDK(); };
+
+    window.confirmarComanda = async () => {
+      const btn = document.getElementById("btnEnviarComanda");
+      if (btn.disabled || !modalLines.length) return;
+      btn.disabled = true; const prevText = btn.textContent; btn.textContent = "Enviando...";
+      try {
+        const t = findOrder(selectedTableId);
+        const today = todayKey();
+        if (!tables.includes(t)) {
+          t.modalidad = document.getElementById("selModalidadPedido").value;
+          t.apodo = document.getElementById("inpApodo").value.trim();
+          t.direccion = document.getElementById("inpDireccion").value.trim();
+          t.fechaKey = today;
+          t.label = `${t.modalidad === "delivery" ? "Delivery" : "Llevar"}${t.apodo ? " · " + t.apodo : " " + t.id}`;
+        }
+        modalLines.forEach(l => t.items.push({ ...l, fechaKey: today, done: false }));
+        t.status = "ocupada";
+        await persistFirestore();
+        clearDraftLocal();
+        modalLines = [];
+        closeComandaModal();
+        renderAll();
+        showToast(`Enviado a cocina (${t.label})`);
+      } catch (e) {
+        showToast("Error al enviar. Reintenta.");
+      } finally {
+        btn.disabled = false; btn.textContent = prevText;
+      }
+    };
+
+    window.abrirCobro = (id) => {
+      if (currentRole !== "ADMIN") return;
+      const t = findOrder(id);
+      if (!t || getTotal(t) <= 0) return;
+      idParaCobrar = id;
+      document.getElementById("cobroTotalLabel").textContent = fmt(getTotal(t));
+      document.getElementById("cobroModal").classList.remove("hidden");
+    };
+    window.closeCobroModal = () => document.getElementById("cobroModal").classList.add("hidden");
+    window.toggleMixtoBlock = () => document.getElementById("mixtoBlock").classList.toggle("hidden", document.getElementById("selMetodoPago").value !== "Mixto");
+
+    window.confirmarCobro = async () => {
+      if (currentRole !== "ADMIN") return;
+      const btn = document.getElementById("btnConfirmarCobro");
+      if (btn.disabled) return;
+      btn.disabled = true; const prevText = btn.textContent; btn.textContent = "Enviando...";
+      try {
+        const t = findOrder(idParaCobrar);
+        if (!t) return;
+        const total = getTotal(t);
+        const metodo = document.getElementById("selMetodoPago").value;
+        salesHistory.unshift({ fechaKey: todayKey(), table: t.label, total, method: metodo, time: new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }) });
+        if (salesHistory.length > 35) salesHistory.length = 35;
+        if (tables.includes(t)) { t.status = "libre"; t.items = []; }
+        else pedidosExternos = pedidosExternos.filter(x => x.id !== t.id);
+        await persistFirestore();
+        closeCobroModal(); renderAll(); showToast(`Cobrado ${t.label}`);
+      } catch (e) {
+        showToast("Error al cobrar. Reintenta.");
+      } finally {
+        btn.disabled = false; btn.textContent = prevText;
+      }
+    };
 
     function renderCaja() {
-      const todos = [...tables, ...pedidosExternos];
-      const pendingTables = todos.filter(t => t.status === 'ocupada' || t.status === 'por_pagar');
-      const porCobrarTotal = pendingTables.reduce((acc, t) => acc + getTableTotal(t), 0);
-      const cobradoTotal = salesHistory.reduce((acc, s) => acc + s.total, 0);
-      const porPagarCount = todos.filter(t => t.status === 'por_pagar').length;
-
-      document.getElementById('cajaKpis').innerHTML = `
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm">
-          <div class="text-xs text-[#7A6B5C] font-medium">Ventas Cobradas</div>
-          <div class="text-xl lg:text-2xl font-bold text-charcoal mt-1">${formatCurrency(cobradoTotal)}</div>
-        </div>
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm">
-          <div class="text-xs text-[#7A6B5C] font-medium">Por Cobrar en Salón</div>
-          <div class="text-xl lg:text-2xl font-bold text-terracotta mt-1">${formatCurrency(porCobrarTotal)}</div>
-        </div>
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm">
-          <div class="text-xs text-[#7A6B5C] font-medium">Cuentas Pedidas</div>
-          <div class="text-xl lg:text-2xl font-bold text-[#9A6F14] mt-1">${porPagarCount}</div>
-        </div>
-        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 shadow-sm">
-          <div class="text-xs text-[#7A6B5C] font-medium">Tickets Cerrados</div>
-          <div class="text-xl lg:text-2xl font-bold text-charcoal mt-1">${salesHistory.length}</div>
-        </div>
-      `;
-
-      const pendEl = document.getElementById('cajaPendingList');
-      pendEl.innerHTML = pendingTables.length ? pendingTables.map(t => `
-        <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E6DAC8]">
-          <div>
-            <div class="font-bold text-sm text-charcoal">${t.label} <span class="text-xs font-normal text-[#7A6B5C]">(${STATUS_META[t.status].label})</span></div>
-            <div class="text-xs text-[#6E6053]">${t.items.length} ítems${t.pax != null ? ' · ' + t.pax + ' pax' : ' · ' + (t.modalidad === 'delivery' ? 'Delivery' : 'Para llevar')}</div>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="font-bold text-sm text-charcoal">${formatCurrency(getTableTotal(t))}</span>
-            <button onclick="cobrarLiberar('${t.id}')" class="px-3 py-1.5 rounded-lg bg-sageBg hover:bg-[#D1E5D9] text-[#244032] border border-sageBorder text-xs font-bold transition">
-              Cobrar
-            </button>
-          </div>
-        </div>
-      `).join('') : `<div class="text-sm text-[#7A6B5C] text-center py-6">No hay cuentas pendientes.</div>`;
-
-      document.getElementById('cajaHistoryList').innerHTML = salesHistory.map(s => `
-        <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E6DAC8]">
-          <div>
-            <div class="font-semibold text-sm text-charcoal">${s.table}</div>
-            <div class="text-xs text-[#7A6B5C]">${s.time} · ${s.method}</div>
-          </div>
-          <span class="font-bold text-sm text-[#244032]">${formatCurrency(s.total)}</span>
-        </div>
-      `).join('');
+      if (currentRole !== "ADMIN") return;
+      const today = todayKey();
+      const todaySales = salesHistory.filter(s => s.fechaKey === today).slice(0, 35);
+      const pend = [...tables, ...pedidosExternos].filter(t => getTotal(t) > 0);
+      const cobrado = roundMoney(todaySales.reduce((a, s) => a + Number(s.total || 0), 0));
+      const porCobrar = roundMoney(pend.reduce((a, t) => a + getTotal(t), 0));
+      document.getElementById("cajaKpis").innerHTML = `
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3"><div class="text-xs text-[#7A6B5C]">Cobrado hoy</div><div class="text-lg font-bold">${fmt(cobrado)}</div></div>
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3"><div class="text-xs text-[#7A6B5C]">Por cobrar</div><div class="text-lg font-bold text-terracotta">${fmt(porCobrar)}</div></div>
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3"><div class="text-xs text-[#7A6B5C]">Pendientes</div><div class="text-lg font-bold">${pend.length}</div></div>
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3"><div class="text-xs text-[#7A6B5C]">Tickets hoy</div><div class="text-lg font-bold">${todaySales.length}</div></div>`;
+      document.getElementById("cajaPendingList").innerHTML = pend.map(t => `<div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-[#E6DAC8] text-xs"><strong>${t.label}</strong><div class="flex gap-2 items-center"><span>${fmt(getTotal(t))}</span><button onclick="abrirCobro('${t.id}')" class="px-2.5 py-1 rounded-lg bg-sageBg border border-sageBorder font-bold">Cobrar</button></div></div>`).join("") || '<div class="text-xs text-[#7A6B5C]">Sin pendientes.</div>';
+      document.getElementById("cajaHistoryList").innerHTML = todaySales.map(s => `<div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-[#E6DAC8] text-xs"><div><strong>${s.table}</strong> · ${s.time} · ${s.method}</div><strong>${fmt(s.total)}</strong></div>`).join("") || '<div class="text-xs text-[#7A6B5C]">Sin ventas hoy.</div>';
     }
 
-    function renderAll() {
-      renderFilters();
-      renderMap();
-      renderList();
-      renderDetailPanels();
-      renderCocina();
-      renderCaja();
-      saveState();
-    }
-
-    // Acciones de usuario
-    function selectTable(id) {
-      selectedTableId = id;
-      renderMap();
-      renderList();
-      renderDetailPanels();
-    }
-
-    function setFilter(key) {
-      currentFilter = key;
-      renderAll();
-    }
-
-    function handleSearch(val) {
-      searchQuery = val.trim().toLowerCase();
-      renderMap();
-      renderList();
-    }
-
-    function toggleMobileViewMode() {
-      mobileViewMode = mobileViewMode === 'map' ? 'list' : 'map';
-      const mapEl = document.getElementById('mapContainer');
-      const listEl = document.getElementById('listContainer');
-      const label = document.getElementById('toggleViewLabel');
-      if (mobileViewMode === 'list') {
-        mapEl.classList.add('hidden');
-        listEl.classList.remove('hidden');
-        label.textContent = 'Ver Mapa';
-      } else {
-        listEl.classList.add('hidden');
-        mapEl.classList.remove('hidden');
-        label.textContent = 'Ver Lista';
-      }
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      ['salon', 'cocina', 'caja'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
-      });
-
-      // Desktop nav styles
-      document.querySelectorAll('.desk-tab').forEach(btn => {
-        btn.classList.remove('bg-terracotta', 'text-white', 'shadow-sm');
-        btn.classList.add('text-[#5A5048]', 'hover:bg-[#EFE6D8]');
-      });
-      const activeDesk = document.getElementById('nav-desk-' + tab);
-      if (activeDesk) {
-        activeDesk.classList.add('bg-terracotta', 'text-white', 'shadow-sm');
-        activeDesk.classList.remove('text-[#5A5048]', 'hover:bg-[#EFE6D8]');
-      }
-
-      // Mobile nav styles
-      document.querySelectorAll('.mob-tab').forEach(btn => {
-        btn.classList.remove('text-terracotta', 'font-semibold');
-      });
-      const activeMob = document.getElementById('nav-mob-' + tab);
-      if (activeMob) activeMob.classList.add('text-terracotta', 'font-semibold');
-
-      // Ocultar bottom sheet si no estamos en salón
-      document.getElementById('mobileBottomSheet').classList.toggle('hidden', tab !== 'salon');
-    }
-
-    function openComandaModalForSelected() {
-      openComandaModal(selectedTableId);
-    }
-
-    // Crea un nuevo pedido para Llevar / Delivery (no asociado a una mesa física)
-    function nuevoPedidoExterno() {
-      ultimoIdExterno++;
-      const id = 'EXT-' + ultimoIdExterno;
-      pedidosExternos.push({
-        id, label: 'Pedido #' + ultimoIdExterno, modalidad: 'llevar', apodo: '', direccion: '',
-        pax: null, status: 'ocupada', minutes: 0, items: []
-      });
-      openComandaModal(id);
-    }
-
-    function openComandaModal(tableId) {
-      selectedTableId = tableId;
-      modalLines = [];
-      const t = findOrder(tableId);
-      const esMesa = tables.includes(t);
-      document.getElementById('modalTitle').textContent = `Nueva Comanda - ${t.label}`;
-      document.getElementById('modalidadBlock').classList.toggle('hidden', esMesa);
-      if (!esMesa) {
-        document.getElementById('selModalidadPedido').value = t.modalidad || 'llevar';
-        document.getElementById('inpApodo').value = t.apodo || '';
-        document.getElementById('inpDireccion').value = t.direccion || '';
-      }
-      populateModalSelectors();
-      renderModalLines();
-      document.getElementById('comandaModal').classList.remove('hidden');
-    }
-
-    function closeComandaModal() {
-      document.getElementById('comandaModal').classList.add('hidden');
-    }
-
-    function currentOrderModalidad() {
-      const t = findOrder(selectedTableId);
-      if (tables.includes(t)) return 'mesa';
-      const sel = document.getElementById('selModalidadPedido');
-      return sel ? sel.value : 'llevar';
-    }
-
-    // Llena los selects del modal según el plato/entrada/marciano disponibles hoy
-    function populateModalSelectors() {
-      document.getElementById('selEntrada').innerHTML = ENTRADAS.map(e => `<option value="${e}">${e}</option>`).join('');
-      const disponibles = PLATOS.filter(p => platosDisponibles.includes(p.name));
-      const platoOptions = disponibles.length
-        ? disponibles.map(p => `<option value="${p.name}">${p.name} (S/ ${p.tier})</option>`).join('')
-        : `<option value="">Sin platos marcados como disponibles hoy</option>`;
-      document.getElementById('selPlato').innerHTML = platoOptions;
-      document.getElementById('selPlatoSegundo').innerHTML = platoOptions;
-      document.getElementById('selMarciano').innerHTML = MARCIANOS.map(m => `<option value="${m}">${m}</option>`).join('');
-    }
-
-    function addComboLine() {
-      const ent = document.getElementById('selEntrada').value;
-      const pla = document.getElementById('selPlato').value;
-      const qty = Math.max(1, parseInt(document.getElementById('qtyCombo').value) || 1);
-      if (!pla) { showToast('Elige un plato disponible'); return; }
-      const price = precioCombo(pla, currentOrderModalidad());
-      modalLines.push({ id: lineSeq++, label: `${pla} + ${ent}`, qty, price });
-      renderModalLines();
-    }
-    function addSegundoLine() {
-      const pla = document.getElementById('selPlatoSegundo').value;
-      const qty = Math.max(1, parseInt(document.getElementById('qtySegundo').value) || 1);
-      if (!pla) { showToast('Elige un plato disponible'); return; }
-      const price = precioCombo(pla, currentOrderModalidad());
-      modalLines.push({ id: lineSeq++, label: `${pla} (segundo, sin entrada)`, qty, price });
-      renderModalLines();
-    }
-    function addAdicionalLine() {
-      const desc = document.getElementById('txtAdicional').value.trim() || 'Adicional';
-      const qty = Math.max(1, parseInt(document.getElementById('qtyAdicional').value) || 1);
-      modalLines.push({ id: lineSeq++, label: `Adicional: ${desc}`, qty, price: 5 });
-      document.getElementById('txtAdicional').value = '';
-      renderModalLines();
-    }
-    function addPersonalizadoLine() {
-      const desc = document.getElementById('txtPersonalizado').value.trim();
-      const qty = Math.max(1, parseInt(document.getElementById('qtyPersonalizado').value) || 1);
-      const price = parseFloat(document.getElementById('precioPersonalizado').value) || 0;
-      if (!desc) { showToast('Describe la combinación del plato'); return; }
-      modalLines.push({ id: lineSeq++, label: `Personalizado: ${desc}`, qty, price });
-      document.getElementById('txtPersonalizado').value = '';
-      document.getElementById('precioPersonalizado').value = '';
-      renderModalLines();
-    }
-    function addMarcianoLine() {
-      const sabor = document.getElementById('selMarciano').value;
-      const qty = Math.max(1, parseInt(document.getElementById('qtyMarciano').value) || 1);
-      modalLines.push({ id: lineSeq++, label: `Marciano ${sabor}`, qty, price: 1 });
-      renderModalLines();
-    }
-    function addTapperLine() {
-      modalLines.push({ id: lineSeq++, label: 'Tapper adicional', qty: 1, price: 1 });
-      renderModalLines();
-    }
-    function removeModalLine(id) {
-      modalLines = modalLines.filter(l => l.id !== id);
-      renderModalLines();
-    }
-
-    function renderModalLines() {
-      const subtotal = modalLines.reduce((a, l) => a + l.qty * l.price, 0);
-      const el = document.getElementById('modalLinesList');
-      el.innerHTML = modalLines.length ? modalLines.map(l => `
-        <div class="flex items-center justify-between text-sm py-1.5 border-b border-[#EFE6D8]">
-          <span>${l.qty}x ${l.label}</span>
-          <span class="flex items-center gap-2 font-semibold text-charcoal">${formatCurrency(l.qty * l.price)}
-            <button onclick="removeModalLine(${l.id})" class="text-terracotta font-bold">✕</button>
-          </span>
-        </div>`).join('') : `<div class="text-xs text-[#8C7B6A] text-center py-2">Aún no agregas ítems.</div>`;
-      document.getElementById('modalSubtotal').textContent = formatCurrency(subtotal);
-    }
-
-    function confirmarComanda() {
-      if (modalLines.length === 0) {
-        showToast('Agrega al menos un ítem al pedido');
-        return;
-      }
-      const t = findOrder(selectedTableId);
-      const esMesa = tables.includes(t);
-      if (!esMesa) {
-        t.modalidad = document.getElementById('selModalidadPedido').value;
-        t.apodo = document.getElementById('inpApodo').value.trim();
-        t.direccion = document.getElementById('inpDireccion').value.trim();
-        const etiqueta = t.modalidad === 'delivery' ? 'Delivery' : 'Llevar';
-        t.label = `${etiqueta}${t.apodo ? ' · ' + t.apodo : ' ' + t.id}`;
-      }
-      modalLines.forEach(l => t.items.push({ name: l.label, qty: l.qty, price: l.price }));
-      if (t.status === 'libre' || t.status === 'reservada') {
-        t.status = 'ocupada';
-        t.minutes = 1;
-      }
-      closeComandaModal();
-      renderAll();
-      showToast(`Comanda enviada a cocina para ${t.label}`);
-    }
-
-    function openOrderDetailModal(tableId) {
-      const t = findOrder(tableId);
-      const meta = STATUS_META[t.status];
-      const total = getTableTotal(t);
-      document.getElementById('detailModalTitle').textContent = `${t.label} · ${meta.label}`;
-      document.getElementById('detailModalBody').innerHTML = `
-        <div class="space-y-2 mb-4">
-          ${t.items.length ? t.items.map(i => `
-            <div class="flex items-center justify-between py-2 border-b border-[#EFE6D8] text-sm">
-              <span><strong>${i.qty}x</strong> ${i.name}</span>
-              <span class="font-semibold">${formatCurrency(i.qty * i.price)}</span>
-            </div>
-          `).join('') : `<div class="text-sm text-[#7A6B5C] text-center py-4">Aún no hay pedidos registrados.</div>`}
-        </div>
-        <div class="flex items-center justify-between text-lg font-bold pt-2 border-t-2 border-[#E2D6C5] mb-4">
-          <span>Total</span>
-          <span>${formatCurrency(total)}</span>
-        </div>
-        <div class="space-y-2">
-          ${t.status === 'ocupada' ? `<button onclick="pedirCuenta('${t.id}'); closeOrderDetailModal();" class="w-full py-2.5 rounded-xl bg-amberBg border border-amberBorder text-[#6B4D0E] font-bold text-sm">Pedir Cuenta</button>` : ''}
-          ${(t.status === 'ocupada' || t.status === 'por_pagar') ? `<button onclick="closeOrderDetailModal(); cobrarLiberar('${t.id}');" class="w-full py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm">Cobrar</button>` : ''}
-          <button onclick="closeOrderDetailModal(); openComandaModal('${t.id}');" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm">+ Agregar Platos</button>
-        </div>
-      `;
-      document.getElementById('orderDetailModal').classList.remove('hidden');
-    }
-
-    function closeOrderDetailModal() {
-      document.getElementById('orderDetailModal').classList.add('hidden');
-    }
-
-    function pedirCuenta(tableId) {
-      const t = findOrder(tableId);
-      t.status = 'por_pagar';
-      renderAll();
-      showToast(`${t.label} pasó a estado Por Pagar`);
-    }
-
-    // Abre el modal de cobro (método de pago: Efectivo, Yape, POS o Mixto)
-    function cobrarLiberar(tableId) {
-      const t = findOrder(tableId);
-      if (getTableTotal(t) <= 0) { showToast('No hay consumo registrado para cobrar'); return; }
-      idParaCobrar = tableId;
-      document.getElementById('cobroTotalLabel').textContent = formatCurrency(getTableTotal(t));
-      document.getElementById('selMetodoPago').value = 'Efectivo';
-      document.getElementById('mixtoBlock').classList.add('hidden');
-      document.getElementById('montoYape').value = '';
-      document.getElementById('montoOtro').value = '';
-      document.getElementById('cobroModal').classList.remove('hidden');
-    }
-
-    function closeCobroModal() {
-      document.getElementById('cobroModal').classList.add('hidden');
-    }
-
-    function toggleMixtoBlock() {
-      document.getElementById('mixtoBlock').classList.toggle('hidden', document.getElementById('selMetodoPago').value !== 'Mixto');
-    }
-
-    function confirmarCobro() {
-      const t = findOrder(idParaCobrar);
-      if (!t) return;
-      const total = getTableTotal(t);
-      const metodo = document.getElementById('selMetodoPago').value;
-      let detalle = metodo;
-      if (metodo === 'Mixto') {
-        const yape = parseFloat(document.getElementById('montoYape').value) || 0;
-        const otro = parseFloat(document.getElementById('montoOtro').value) || 0;
-        if (Math.abs((yape + otro) - total) > 0.01) {
-          showToast('La suma de Yape + Efectivo/POS debe ser igual al total');
-          return;
-        }
-        detalle = `Yape ${formatCurrency(yape)} + Efectivo/POS ${formatCurrency(otro)}`;
-      }
-      const now = new Date();
-      salesHistory.unshift({
-        table: t.label, total, method: detalle,
-        time: now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
-        fecha: now.toLocaleDateString('es-PE')
-      });
-      if (salesHistory.length > 35) salesHistory.length = 35; // conserva solo las últimas 35 ventas
-      if (tables.includes(t)) {
-        t.status = 'libre'; t.items = []; t.minutes = 0;
-      } else {
-        pedidosExternos = pedidosExternos.filter(x => x.id !== t.id);
-      }
-      closeCobroModal();
-      renderAll();
-      showToast(`${t.label} cobrado correctamente`);
-    }
-
-    // Reloj discreto en header
-    function updateClock() {
-      const now = new Date();
-      const el = document.getElementById('clockDisplay');
-      if (el) el.textContent = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) + ' · Turno Salón';
-    }
-    updateClock();
-    setInterval(updateClock, 30000);
-
-    // Inicializar (recupera datos guardados del día) y arrancar
-    loadState();
-    renderAll();
+    function renderAll() { renderSalon(); renderCocina(); renderCaja(); }
   </script>
 </body>
 </html>
