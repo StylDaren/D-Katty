@@ -30,6 +30,7 @@
     .status-libre { background-color: #E3EFE8; border-color: #7BA38E; color: #244032; }
     .status-ocupada { background-color: #F9E3DF; border-color: #D96B4B; color: #6B2A19; }
     .status-por_pagar { background-color: #FBF0D1; border-color: #D8A438; color: #6B4D0E; }
+    .status-reservada { background-color: #E5ECF5; border-color: #7C98B8; color: #30465F; }
     .table-selected { box-shadow: 0 0 0 3px #1E1B1A; transform: scale(1.03); z-index: 10; }
     .table-dimmed { opacity: .3; filter: grayscale(40%); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -49,12 +50,29 @@
     .status-libre .chair { background:#D2E5DA; border-color:#7BA38E; }
     .status-ocupada .chair { background:#F2CFC8; border-color:#D96B4B; }
     .status-por_pagar .chair { background:#F5E1A8; border-color:#D8A438; }
+    .status-reservada .chair { background:#DCE6F1; border-color:#7C98B8; }
+    .status-dot { width:9px; height:9px; display:inline-block; border-radius:999px; border:1px solid currentColor; flex:0 0 auto; }
+    .status-dot.libre { background:#7BA38E; color:#7BA38E; }
+    .status-dot.ocupada { background:#D96B4B; color:#D96B4B; }
+    .status-dot.por_pagar { background:#D8A438; color:#D8A438; }
+    .status-dot.reservada { background:#7C98B8; color:#7C98B8; }
     .table-card { transition:transform .18s ease, box-shadow .18s ease, opacity .2s ease; }
     .table-card:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(30,27,26,.12); }
     .table-selected { box-shadow:0 0 0 3px #1E1B1A, 0 10px 22px rgba(30,27,26,.18) !important; transform:scale(1.03); z-index:10; }
     .table-dimmed { opacity:.28; filter:grayscale(40%); }
     .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
-
+    @media (max-width: 1023px) {
+      body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+      #mobileBottomSheet { bottom: calc(64px + env(safe-area-inset-bottom)); max-height: 82px; }
+      #mobileBottomSheet > div { min-height: 54px; }
+      #mobileNav { height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+      #comandaModal > div { max-height: 94dvh; }
+    }
+    .nav-action { display:flex; align-items:center; gap:.45rem; white-space:nowrap; border:1px solid transparent; }
+    .nav-action:hover { background:#EFE6D8; border-color:#E2D6C5; }
+    .composer-section { background:#fff; border:1px solid #E6DAC8; border-radius:1rem; padding:.85rem; }
+    .composer-dish { min-height:72px; text-align:left; }
+    .qty-control button { width:28px; height:28px; border-radius:.55rem; background:#EFE6D8; font-weight:800; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
@@ -101,13 +119,13 @@
 
     <nav class="hidden lg:block bg-[#FCF9F4] border-b border-[#E2D6C5] sticky top-16 z-30">
       <div class="max-w-[1600px] mx-auto px-6 h-14 flex items-center gap-2">
-        <button onclick="switchTab('salon')" id="nav-desk-salon" class="desk-tab px-4 py-2 rounded-xl text-sm font-semibold bg-terracotta text-white">Salón (19)</button>
-        <button onclick="openComandaModal(selectedTableId)" class="px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8]">Tomar Comanda</button>
-        <button onclick="nuevoPedidoExterno()" class="px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8]">+ Llevar / Delivery</button>
-        <button onclick="switchTab('cocina')" id="nav-desk-cocina" class="desk-tab px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8]">
-          Cocina <span id="badgeCocinaDesk" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta/15 text-terracotta">0</span>
+        <button onclick="switchTab('salon')" id="nav-desk-salon" class="desk-tab nav-action px-3.5 py-2 rounded-xl text-sm font-semibold bg-terracotta text-white">🍽️ Salón / Mesas <span id="badgeMesasDesk" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-white/20">19</span></button>
+        <button onclick="openComandaModal(selectedTableId)" class="nav-action px-3.5 py-2 rounded-xl text-sm font-medium text-[#5A5048]">📝 Tomar Comanda</button>
+        <button onclick="nuevoPedidoExterno()" class="nav-action px-3.5 py-2 rounded-xl text-sm font-medium text-[#5A5048]">🛍️ Llevar / Delivery</button>
+        <button onclick="switchTab('cocina')" id="nav-desk-cocina" class="desk-tab nav-action px-3.5 py-2 rounded-xl text-sm font-medium text-[#5A5048]">
+          👨‍🍳 Pedidos en Cocina <span id="badgeCocinaDesk" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta/15 text-terracotta">0</span>
         </button>
-        <button onclick="switchTab('caja')" id="nav-desk-caja" class="desk-tab admin-only px-4 py-2 rounded-xl text-sm font-medium text-[#5A5048] hover:bg-[#EFE6D8]">Caja</button>
+        <button onclick="switchTab('caja')" id="nav-desk-caja" class="desk-tab nav-action admin-only px-3.5 py-2 rounded-xl text-sm font-medium text-[#5A5048]">💰 Caja / Facturación</button>
       </div>
     </nav>
 
@@ -144,6 +162,7 @@
                 <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-sageBg border border-sageBorder"></span> Libre</li>
                 <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-occBg border border-occBorder"></span> Ocupada - Comanda activa</li>
                 <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-amberBg border border-amberBorder"></span> Por Pagar / Cuenta pedida</li>
+                <li class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-[#E5ECF5] border border-[#7C98B8]"></span> Reservada</li>
               </ul>
             </div>
           </aside>
@@ -153,7 +172,13 @@
               <input id="mobileSearchInput" oninput="handleSearch(this.value)" placeholder="Buscar mesa (AB, 4, 16)..." class="flex-1 min-w-0 px-3 py-2 text-sm rounded-xl border border-[#DDD0BC] bg-white" />
               <button onclick="nuevoPedidoExterno()" class="px-3 py-2 rounded-xl bg-terracotta text-white text-xs font-bold whitespace-nowrap">+ Externo</button>
             </div>
-            <div id="mobileFilterPills" class="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar mb-3"></div>
+            <div id="mobileFilterPills" class="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar mb-2"></div>
+            <div class="lg:hidden flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 px-1 text-[10px] font-medium text-[#5A5048]">
+              <span class="flex items-center gap-1"><i class="status-dot libre"></i> Libre</span>
+              <span class="flex items-center gap-1"><i class="status-dot ocupada"></i> Ocupada</span>
+              <span class="flex items-center gap-1"><i class="status-dot por_pagar"></i> Por pagar</span>
+              <span class="flex items-center gap-1"><i class="status-dot reservada"></i> Reservada</span>
+            </div>
 
             <!-- Plano de salón V2, conservando las 19 mesas y sus datos de Firestore -->
             <div id="mapContainer" class="salon-floor rounded-2xl p-3 sm:p-5 lg:p-6 overflow-x-auto">
@@ -229,12 +254,12 @@
       </section>
     </main>
 
-    <div id="mobileBottomSheet" class="lg:hidden fixed bottom-[60px] left-0 right-0 z-30 bg-white border-t border-[#DFD2BE] rounded-t-2xl px-4 py-2.5 shadow-lg"></div>
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-charcoal text-[#C9BAA6] h-[60px] grid grid-cols-4 items-center text-[11px]">
-      <button onclick="switchTab('salon')" class="flex flex-col items-center">Salón</button>
-      <button onclick="openComandaModal(selectedTableId)" class="flex flex-col items-center text-terracotta font-bold">Comanda</button>
-      <button onclick="switchTab('cocina')" class="flex flex-col items-center">Cocina (<span id="badgeCocinaMob">0</span>)</button>
-      <button onclick="switchTab('caja')" class="admin-only flex flex-col items-center">Caja</button>
+    <div id="mobileBottomSheet" class="lg:hidden fixed bottom-[64px] left-0 right-0 z-30 bg-white border-t border-[#DFD2BE] rounded-t-2xl px-3 py-2 shadow-[0_-8px_24px_rgba(30,27,26,.10)]"></div>
+    <nav id="mobileNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-charcoal text-[#C9BAA6] grid grid-cols-4 items-center text-[10px]">
+      <button onclick="switchTab('salon')" class="flex flex-col items-center justify-center gap-0.5 py-2"><span class="text-lg">🍽️</span><span>Salón</span></button>
+      <button onclick="openComandaModal(selectedTableId)" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[#E98768] font-bold"><span class="text-lg">📝</span><span>Comanda</span></button>
+      <button onclick="switchTab('cocina')" class="flex flex-col items-center justify-center gap-0.5 py-2"><span class="text-lg">👨‍🍳</span><span>Cocina <span id="badgeCocinaMob">0</span></span></button>
+      <button onclick="switchTab('caja')" class="admin-only flex flex-col items-center justify-center gap-0.5 py-2"><span class="text-lg">💰</span><span>Caja</span></button>
     </nav>
   </div>
 
@@ -242,28 +267,46 @@
   <div id="comandaModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-[#FCF9F4] w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#DFD2BE] overflow-hidden max-h-[90vh] flex flex-col">
       <div class="bg-charcoal text-cream px-5 py-3.5 flex items-center justify-between">
-        <div><h3 class="font-bold text-base" id="modalTitle">Precomanda</h3><p class="text-[11px] text-[#C8B8A2]">Toca un plato para guarnición o presa</p></div>
+        <div><h3 class="font-bold text-base" id="modalTitle">Comanda</h3><p class="text-[11px] text-[#C8B8A2]">Elige platos, entradas y personaliza cada preparación</p></div>
         <button onclick="closeComandaModal()" class="w-8 h-8 rounded-full bg-white/10">✕</button>
       </div>
-      <div id="modalidadBlock" class="hidden px-4 pt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <select id="selModalidadPedido" onchange="renderPrecomandaDK()" class="p-2 rounded-xl border border-[#DDD0BC] bg-white text-xs font-bold">
-          <option value="llevar">Para llevar (+S/1)</option>
-          <option value="delivery">Delivery (+S/1)</option>
-        </select>
-        <input id="inpApodo" placeholder="Apodo (opcional)" class="p-2 rounded-xl border border-[#DDD0BC] bg-white text-xs" />
-        <input id="inpDireccion" placeholder="Dirección (opcional)" class="p-2 rounded-xl border border-[#DDD0BC] bg-white text-xs" />
-      </div>
-      <div id="dkPrecomandaView" class="p-4 overflow-y-auto flex-1 space-y-2.5">
-        <div id="dkPrecomandaList" class="space-y-2"></div>
-        <button onclick="abrirCartaDK()" class="w-full py-3 rounded-xl border-2 border-dashed border-terracotta/50 text-terracotta font-bold text-sm">+ Agregar</button>
-      </div>
-      <div id="dkCartaView" class="hidden p-4 overflow-y-auto flex-1 space-y-3">
-        <div class="flex items-center gap-2">
-          <button onclick="volverPrecomandaDK()" class="px-3 py-2 rounded-xl bg-white border border-[#DDD0BC] text-xs font-bold">← Volver</button>
-          <input id="dkSearchCarta" oninput="renderCartaDK()" placeholder="Buscar plato o entrada..." class="flex-1 px-3 py-2 rounded-xl border border-[#DDD0BC] text-sm bg-white" />
+      <div id="modalidadBlock" class="px-4 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div id="modalidadSelectorWrap" class="hidden">
+          <label class="block text-[10px] font-bold uppercase tracking-wide text-[#7A6B5C] mb-1">Modalidad</label>
+          <select id="selModalidadPedido" onchange="actualizarModalidadDK()" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-xs font-bold">
+            <option value="llevar">🛍️ Para llevar (+S/1 por plato)</option>
+            <option value="delivery">🛵 Delivery (+S/1 por plato)</option>
+          </select>
         </div>
-        <button onclick="toggleSoloEntradasDK()" id="btnFiltroEntradaDK" class="w-full py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm">Entrada (ver disponibles de hoy)</button>
-        <div id="dkCartaGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wide text-[#7A6B5C] mb-1">Apodo / Nombre (opcional)</label>
+          <input id="inpApodo" placeholder="Ej. Juan, oficina, cliente..." class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-xs" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[10px] font-bold uppercase tracking-wide text-[#7A6B5C] mb-1">Dirección / Referencia (opcional)</label>
+          <input id="inpDireccion" placeholder="Dirección, referencia o dejar vacío" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-xs" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end">
+          <button onclick="guardarDatosPedidoDK()" class="px-3 py-1.5 rounded-lg border border-[#D4C3AC] bg-white text-[11px] font-bold text-[#5A5048]">💾 Guardar apodo / dirección</button>
+        </div>
+      </div>
+      <div id="dkPrecomandaView" class="hidden"></div>
+      <div id="dkCartaView" class="p-4 overflow-y-auto flex-1 space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="flex-1 min-w-0"><div class="text-xs font-bold uppercase tracking-wide text-[#7A6B5C] mb-1">🔎 Buscar platos</div><input id="dkSearchCarta" oninput="renderCartaDK()" placeholder="Escribe el nombre del plato..." class="w-full px-3 py-2.5 rounded-xl border border-[#DDD0BC] text-sm bg-white" /></div>
+        </div>
+        <section class="composer-section space-y-2">
+          <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">🍛 Platos disponibles</h4><span class="text-[10px] text-[#7A6B5C]">Toca para agregar</span></div>
+          <div id="dkCartaGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2"></div>
+        </section>
+        <section class="composer-section space-y-2">
+          <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">🥣 Entradas disponibles hoy</h4><span class="text-[10px] text-[#7A6B5C]">Cocina controla disponibilidad</span></div>
+          <div id="dkEntradasGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </section>
+        <section class="composer-section space-y-2">
+          <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">🧾 Pedido actual</h4><span id="dkCountSummary" class="text-[10px] text-[#7A6B5C]">0 platos · 0 entradas</span></div>
+          <div id="dkPrecomandaList" class="space-y-2"><div class="text-center text-xs text-[#8C7B6A] py-3">Selecciona platos y entradas para comenzar.</div></div>
+        </section>
       </div>
       <div class="p-3.5 bg-white border-t border-[#E2D6C5] flex items-center justify-between gap-3">
         <div><div class="text-[11px] text-[#7A6B5C]">Subtotal</div><div id="modalSubtotal" class="text-lg font-bold text-charcoal">S/ 0.00</div></div>
@@ -281,6 +324,8 @@
       </div>
       <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Guarnición</div><div id="dkGuarnicionChips" class="flex flex-wrap gap-2"></div></div>
       <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Presa</div><div id="dkPresaChips" class="flex flex-wrap gap-2"></div></div>
+      <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">Sin / retirar</div><div id="dkSinChips" class="flex flex-wrap gap-2"></div></div>
+      <div><label class="block text-xs font-bold uppercase text-[#7A6B5C] mb-2">Indicaciones adicionales</label><textarea id="dkItemNote" rows="2" placeholder="Ej. poco picante, bien cocido..." class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-sm"></textarea></div>
       <button onclick="guardarEditItemDK()" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm">Guardar cambios</button>
     </div>
   </div>
@@ -370,7 +415,7 @@
       { name: "Cuyes", tier: 17 }, { name: "Frejolada D' pato", tier: 17 },
       { name: "Pescado apanado", tier: 11 }, { name: "Ceviche D' pollo", tier: 11 },
     ];
-    const ENTRADAS_ALL = ["Aguadito", "Ceviche", "Papa huancaína", "Combinado (Papa + Ceviche)", "Sopa D' arroz c/ verduras", "Sopa D' sémola", "Ocopa"];
+    const ENTRADAS_ALL = ["Aguadito", "Ceviche", "Papa huancaína", "Sopa D' arroz c/ verduras", "Sopa D' sémola", "Ocopa"];
     const GUARNICIONES_ALL = ["Frejol", "Yuca", "Lenteja", "Pallares", "Ensalada", "Arroz", "Papa frita"];
     const PRESAS_DK = ["Aleatorio", "Pierna", "Pecho", "Entrepierna", "Ala"];
 
@@ -380,6 +425,9 @@
     }
     function roundMoney(n) { return Math.round((Number(n) || 0) * 100) / 100; }
     function fmt(n) { return "S/ " + roundMoney(n).toFixed(2); }
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
 
     let currentRole = null;
     let platosCarta = DEFAULT_PLATOS.map(p => ({ ...p }));
@@ -390,6 +438,8 @@
     let salesHistory = [];
     let ultimoIdExterno = 0;
     let selectedTableId = "AB";
+    // Inline controls use the current selection through the window scope.
+    window.selectedTableId = selectedTableId;
     let currentFilter = "all";
     let searchQuery = "";
     let salonViewMode = "map";
@@ -402,6 +452,8 @@
     let editIdxDK = null;
     let tempGuarnicion = ["Frejol"];
     let tempPresa = "Aleatorio";
+    let tempSin = [];
+    let tempNota = "";
     let unsubFirestore = null;
 
     const tables = [
@@ -536,7 +588,7 @@
         if (Array.isArray(d.tables)) d.tables.forEach(st => { const t = tables.find(x => x.id === st.id); if (t) Object.assign(t, st); });
         if (Array.isArray(d.platosCarta) && d.platosCarta.length) platosCarta = d.platosCarta;
         if (Array.isArray(d.platosDisponibles)) platosDisponibles = d.platosDisponibles;
-        if (Array.isArray(d.entradasHoy)) entradasHoy = d.entradasHoy;
+        if (Array.isArray(d.entradasHoy)) entradasHoy = ENTRADAS_ALL.filter(e => d.entradasHoy.includes(e));
         if (Array.isArray(d.guarnicionesHoy)) guarnicionesHoy = d.guarnicionesHoy;
         if (Array.isArray(d.pedidosExternos)) pedidosExternos = d.pedidosExternos;
         if (Array.isArray(d.salesHistory)) salesHistory = d.salesHistory;
@@ -590,7 +642,7 @@
       return document.getElementById("selModalidadPedido")?.value || "llevar";
     }
 
-    window.selectTable = (id) => { selectedTableId = id; renderSalon(); };
+    window.selectTable = (id) => { selectedTableId = id; window.selectedTableId = id; renderSalon(); };
     window.handleSearch = (v) => {
       searchQuery = v.trim().toLowerCase();
       salonPage = 0;
@@ -631,7 +683,7 @@
 
     function tableCardHtml(t, compact = false) {
       const total = getTotal(t);
-      const statusMap = { libre: "Libre", ocupada: "Ocupada", por_pagar: "Cuenta pedida" };
+      const statusMap = { libre: "Libre", ocupada: "Ocupada", por_pagar: "Cuenta pedida", reservada: "Reservada" };
       const matches = (currentFilter === "all" || t.status === currentFilter) &&
         (!searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery));
       let chairs = "";
@@ -652,13 +704,13 @@
           ${chairs}
           <div class="table-card ${size} rounded-xl border-2 flex flex-col items-center justify-center text-center shadow-sm ${t.id === selectedTableId ? "table-selected" : ""}">
             <span class="font-bold text-[11px] sm:text-xs tracking-tight leading-tight">${t.label}</span>
-            <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5 leading-tight">${statusMap[t.status] || "Libre"}</span>
+            <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5 leading-tight flex items-center gap-1"><i class="status-dot ${t.status}"></i>${statusMap[t.status] || "Libre"}</span>
             ${t.status === "libre" ? `<span class="text-[9px] sm:text-[10px] opacity-80">${t.pax} pax</span>` : `<span class="text-[9px] sm:text-[10px] font-bold mt-0.5">${fmt(total)}</span>`}
           </div></button>`;
       }
       return `<button onclick="selectTable('${t.id}')" class="text-left p-3 rounded-2xl border-2 transition status-${t.status} ${t.id === selectedTableId ? "ring-2 ring-charcoal shadow-md" : "shadow-sm"}">
         <div class="flex items-center justify-between gap-1 mb-1"><span class="font-bold text-xs sm:text-sm">${t.label}</span><span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/70">${t.pax} pax</span></div>
-        <div class="text-[10px] sm:text-xs font-semibold opacity-90">${statusMap[t.status] || "Libre"}</div>
+        <div class="text-[10px] sm:text-xs font-semibold opacity-90 flex items-center gap-1.5"><i class="status-dot ${t.status}"></i>${statusMap[t.status] || "Libre"}</div>
         <div class="mt-2 pt-2 border-t border-black/10 flex items-center justify-between gap-1 text-[10px] sm:text-xs font-bold"><span>${t.status === "libre" ? "Disponible" : "En atención"}</span><span>${total > 0 ? fmt(total) : "S/ 0.00"}</span></div>
       </button>`;
     }
@@ -670,13 +722,14 @@
 
       const filters = [
         { k: "all", l: "Todas" }, { k: "libre", l: "Disponibles" },
-        { k: "ocupada", l: "Ocupadas" }, { k: "por_pagar", l: "Por Pagar" }
+        { k: "ocupada", l: "Ocupadas" }, { k: "por_pagar", l: "Por Pagar" }, { k: "reservada", l: "Reservadas" }
       ];
       const counts = {
         all: tables.length,
         libre: tables.filter(t => t.status === "libre").length,
         ocupada: tables.filter(t => t.status === "ocupada").length,
-        por_pagar: tables.filter(t => t.status === "por_pagar").length
+        por_pagar: tables.filter(t => t.status === "por_pagar").length,
+        reservada: tables.filter(t => t.status === "reservada").length
       };
       const desk = document.getElementById("desktopFilters");
       if (desk) desk.innerHTML = filters.map(f => `<button onclick="setFilter('${f.k}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${currentFilter === f.k ? "bg-[#EFE4D3] font-bold" : "hover:bg-[#F5EFE6]"}"><span>${f.l}</span><span class="text-xs px-2 py-0.5 rounded-full bg-[#EFE6D8]">${counts[f.k]}</span></button>`).join("");
@@ -700,16 +753,18 @@
       document.getElementById("listNextBtn").disabled = salonPage >= pageCount - 1;
       document.getElementById("listPrevBtn").classList.toggle("opacity-40", salonPage === 0);
       document.getElementById("listNextBtn").classList.toggle("opacity-40", salonPage >= pageCount - 1);
-      document.getElementById("salonStats").textContent = `Ocupadas: ${counts.ocupada + counts.por_pagar}/${counts.all}  ·  Libres: ${counts.libre}`;
+      document.getElementById("salonStats").textContent = `🔴 Ocupadas: ${counts.ocupada}  ·  🟡 Por pagar: ${counts.por_pagar}  ·  🟢 Libres: ${counts.libre}  ·  🔵 Reservadas: ${counts.reservada}`;
+      const badgeMesas = document.getElementById("badgeMesasDesk"); if (badgeMesas) badgeMesas.textContent = `${counts.ocupada + counts.por_pagar}/${counts.all}`;
 
       const t = findOrder(selectedTableId) || tables[0];
       const total = getTotal(t);
       const isAdmin = currentRole === "ADMIN";
-      const itemsHtml = (t.items || []).map(i => `<div class="py-1.5 border-b border-[#EFE6D8] text-xs"><div class="flex justify-between font-bold"><span>${i.qty}x ${i.name}</span><span>${fmt(i.qty * i.price)}</span></div>${i.guarniciones?.length ? `<div class="text-[11px] text-[#7A6B5C]">${i.guarniciones.join(", ")}${i.presa ? " · " + i.presa : ""}</div>` : ""}</div>`).join("") || '<div class="text-xs text-[#8C7B6A] py-3 text-center">Sin consumo.</div>';
+      const itemsHtml = (t.items || []).map(i => `<div class="py-1.5 border-b border-[#EFE6D8] text-xs"><div class="flex justify-between font-bold"><span>${i.qty}x ${i.name || i.label || "Ítem"}</span><span>${fmt(i.qty * i.price)}</span></div>${i.guarniciones?.length ? `<div class="text-[11px] text-[#7A6B5C]">${i.guarniciones.join(", ")}${i.presa ? " · " + i.presa : ""}</div>` : ""}</div>`).join("") || '<div class="text-xs text-[#8C7B6A] py-3 text-center">Sin consumo.</div>';
       document.getElementById("desktopDetailPanel").innerHTML = `
         <div class="text-xs text-[#7A6B5C] font-medium">Mesa Seleccionada</div>
-        <div class="font-bold text-2xl mb-1">${t.label}</div>
-        <div class="text-xs text-[#7A6B5C] mb-3">${t.status === "libre" ? "Libre" : (t.status === "por_pagar" ? "Por Pagar" : "Ocupada")} · ${t.pax} pax</div>
+        <div class="font-bold text-2xl mb-1">${escapeHtml(t.label)}</div>
+        <div class="text-xs text-[#7A6B5C] mb-2">${t.status === "libre" ? "Libre" : (t.status === "por_pagar" ? "Por Pagar" : (t.status === "reservada" ? "Reservada" : "Ocupada"))} · ${t.pax} pax</div>
+        ${t.apodo ? `<div class="text-xs text-[#6E6053] mb-1">👤 ${escapeHtml(t.apodo)}</div>` : ""}${t.direccion ? `<div class="text-xs text-[#6E6053] mb-3">📍 ${escapeHtml(t.direccion)}</div>` : ""}
         <button onclick="openComandaModal('${t.id}')" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm mb-2">+ Nueva Comanda / Agregar</button>
         ${total > 0 && isAdmin ? `<button onclick="abrirCobro('${t.id}')" class="w-full py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm mb-3">Cobrar / Liberar Mesa</button>` : ""}
         <div class="text-xs font-bold uppercase tracking-wider text-[#7A6B5C] mb-2 mt-3">Consumo Actual</div>
@@ -717,9 +772,9 @@
         <div class="mt-3 pt-3 border-t-2 border-[#E2D6C5] flex items-center justify-between"><span class="font-bold text-sm">Total</span><span class="font-bold text-xl">${fmt(total)}</span></div>`;
       document.getElementById("mobileBottomSheet").innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <div><div class="font-bold text-sm">${t.label}</div><div class="text-xs text-[#7A6B5C]">${fmt(total)}</div></div>
-          <div class="flex gap-2"><button onclick="openComandaModal('${t.id}')" class="px-4 py-2 rounded-xl bg-terracotta text-white font-bold text-xs">+ Comanda</button>
-          ${total > 0 && isAdmin ? `<button onclick="abrirCobro('${t.id}')" class="px-3 py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-xs">Cobrar</button>` : ""}</div>
+          <div class="min-w-0"><div class="font-bold text-sm truncate">${t.label} <span class="text-[10px] font-semibold text-[#7A6B5C]">· ${t.status === "libre" ? "Libre" : (t.status === "por_pagar" ? "Por pagar" : (t.status === "reservada" ? "Reservada" : "Ocupada"))}</span></div><div class="text-xs text-[#7A6B5C]">${fmt(total)} · ${t.pax} pax</div></div>
+          <div class="flex gap-1.5 shrink-0"><button onclick="openComandaModal('${t.id}')" class="px-3 py-2.5 rounded-xl bg-terracotta text-white font-bold text-xs">＋ Comanda</button>
+          ${total > 0 && isAdmin ? `<button onclick="abrirCobro('${t.id}')" class="px-3 py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-xs">Cobrar</button>` : ""}</div>
         </div>`;
       const today = todayKey();
       const act = [...tables, ...pedidosExternos].filter(x => (x.items || []).some(i => !i.fechaKey || i.fechaKey === today)).length;
@@ -743,12 +798,17 @@
       const list = [...tables, ...pedidosExternos].filter(t => (t.items || []).some(i => (!i.fechaKey || i.fechaKey === today) && !i.done));
       document.getElementById("cocinaGrid").innerHTML = list.map(t => `
         <div class="bg-[#FCF9F4] rounded-2xl border-2 border-occBorder p-4 space-y-2">
-          <div class="font-bold text-base">${t.label}</div>
+          <div class="font-bold text-base">${escapeHtml(t.label)}</div>
+          ${t.apodo ? `<div class="text-xs text-[#6E6053]">👤 ${escapeHtml(t.apodo)}</div>` : ""}
+          ${t.direccion ? `<div class="text-xs text-[#6E6053]">📍 ${escapeHtml(t.direccion)}</div>` : ""}
           ${t.items.filter(i => (!i.fechaKey || i.fechaKey === today) && !i.done).map(i => `
             <div class="text-xs bg-white p-2.5 rounded-xl border border-[#E6DAC8] flex items-center justify-between gap-2">
               <div>
-                <div class="font-bold">${i.qty}x ${i.name}</div>
+                <div class="font-bold">${i.qty}x ${i.name || i.label || "Ítem"}</div>
                 ${i.guarniciones?.length ? `<div class="text-[#7A6B5C]">${i.guarniciones.join(", ")}${i.presa ? " · " + i.presa : ""}</div>` : ""}
+                ${i.sin?.length ? `<div class="text-[#9A4A36]">Sin: ${i.sin.join(", ")}</div>` : ""}
+                ${i.nota ? `<div class="text-[#9A4A36] font-semibold">Nota: ${escapeHtml(i.nota)}</div>` : ""}
+                ${i.adicional ? `<div class="text-[#8A6416] font-semibold">Entrada adicional · S/ 5.00</div>` : ""}
               </div>
               <button onclick="marcarListo('${t.id}','${i.id}')" class="px-2.5 py-1 rounded-lg bg-sageBg border border-sageBorder text-[#244032] font-bold">Listo</button>
             </div>`).join("")}
@@ -783,98 +843,203 @@
     };
 
     window.openComandaModal = (id) => {
+      if (!id) { showToast("Selecciona una mesa o crea un pedido externo."); return; }
       selectedTableId = id;
+      window.selectedTableId = id;
       loadDraftLocal();
       const t = findOrder(id);
+      if (!t) { showToast("No se encontró el pedido seleccionado."); return; }
       const esMesa = tables.includes(t);
-      document.getElementById("modalTitle").textContent = `Precomanda · ${t.label}`;
-      document.getElementById("modalidadBlock").classList.toggle("hidden", esMesa);
-      if (!esMesa) {
-        document.getElementById("selModalidadPedido").value = t.modalidad || "llevar";
-        document.getElementById("inpApodo").value = t.apodo || "";
-        document.getElementById("inpDireccion").value = t.direccion || "";
-      }
-      volverPrecomandaDK();
+      document.getElementById("modalTitle").textContent = `Comanda · ${t.label}`;
+      document.getElementById("modalidadBlock").classList.remove("hidden");
+      document.getElementById("modalidadSelectorWrap").classList.toggle("hidden", esMesa);
+      document.getElementById("selModalidadPedido").value = t.modalidad || "llevar";
+      document.getElementById("inpApodo").value = t.apodo || "";
+      document.getElementById("inpDireccion").value = t.direccion || "";
+      document.getElementById("dkPrecomandaView").classList.add("hidden");
+      document.getElementById("dkCartaView").classList.remove("hidden");
+      document.getElementById("dkSearchCarta").value = "";
       document.getElementById("comandaModal").classList.remove("hidden");
+      renderCartaDK(); renderPrecomandaDK();
     };
     window.closeComandaModal = () => document.getElementById("comandaModal").classList.add("hidden");
-    window.abrirCartaDK = () => { soloEntradasDK = false; document.getElementById("dkPrecomandaView").classList.add("hidden"); document.getElementById("dkCartaView").classList.remove("hidden"); document.getElementById("dkSearchCarta").value = ""; renderCartaDK(); };
-    window.volverPrecomandaDK = () => { document.getElementById("dkCartaView").classList.add("hidden"); document.getElementById("dkPrecomandaView").classList.remove("hidden"); renderPrecomandaDK(); };
-    window.toggleSoloEntradasDK = () => { soloEntradasDK = !soloEntradasDK; document.getElementById("btnFiltroEntradaDK").textContent = soloEntradasDK ? "← Ver Platos" : "Entrada (ver disponibles de hoy)"; renderCartaDK(); };
+    window.abrirCartaDK = () => { document.getElementById("dkPrecomandaView").classList.add("hidden"); document.getElementById("dkCartaView").classList.remove("hidden"); renderCartaDK(); renderPrecomandaDK(); };
+    window.volverPrecomandaDK = () => { document.getElementById("dkPrecomandaView").classList.add("hidden"); document.getElementById("dkCartaView").classList.remove("hidden"); renderCartaDK(); renderPrecomandaDK(); };
+    window.toggleSoloEntradasDK = () => { document.getElementById("dkEntradasGrid")?.scrollIntoView({ behavior: "smooth", block: "center" }); };
+    window.actualizarModalidadDK = () => {
+      const t = findOrder(selectedTableId);
+      if (t && !tables.includes(t)) t.modalidad = document.getElementById("selModalidadPedido").value;
+      // Recalcular el precio de los platos añadidos para la modalidad elegida.
+      modalLines.forEach(line => { if (line.tipo === "plato") line.price = precioCombo(line.label, currentOrderModalidad()); });
+      saveDraftLocal(); renderCartaDK(); renderPrecomandaDK();
+    };
 
     window.renderCartaDK = () => {
       const q = document.getElementById("dkSearchCarta").value.trim().toLowerCase();
       const grid = document.getElementById("dkCartaGrid");
-      if (soloEntradasDK) {
-        const arr = entradasHoy.filter(e => e.toLowerCase().includes(q));
-        grid.innerHTML = arr.map(e => `<button onclick="addLineaDK('${e.replace(/'/g,"\\'")}','0','entrada')" class="p-3 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-semibold text-sm text-left">${e}</button>`).join("") || '<div class="col-span-2 text-center text-xs py-4">Sin entradas.</div>';
-        return;
-      }
       const mod = currentOrderModalidad();
       const arr = platosCarta.filter(p => platosDisponibles.includes(p.name) && p.name.toLowerCase().includes(q));
-      grid.innerHTML = arr.map(p => `<button onclick="addLineaDK('${p.name.replace(/'/g,"\\'")}',${precioCombo(p.name, mod)},'plato')" class="p-3 rounded-xl bg-white border border-[#E6DAC8] hover:border-terracotta text-left"><div class="font-bold text-sm">${p.name}</div><div class="text-xs text-terracotta font-semibold">${fmt(precioCombo(p.name, mod))}</div></button>`).join("") || '<div class="col-span-2 text-center text-xs py-4">Sin platos.</div>';
+      grid.innerHTML = arr.map(p => {
+        const count = modalLines.filter(l => l.tipo === "plato" && l.label === p.name).reduce((n,l) => n + l.qty, 0);
+        return `<button onclick="addLineaDK('${p.name.replace(/'/g,"\\'")}',${precioCombo(p.name, mod)},'plato')" class="composer-dish p-3 rounded-xl bg-[#FCF9F4] border border-[#E6DAC8] hover:border-terracotta hover:shadow-sm flex flex-col justify-between gap-2">
+          <span class="font-bold text-sm leading-snug">${p.name}</span><span class="flex items-center justify-between gap-2"><b class="text-xs text-terracotta">${fmt(precioCombo(p.name, mod))}</b>${count ? `<i class="not-italic text-[10px] font-bold rounded-full bg-terracotta text-white px-2 py-1">${count} en pedido</i>` : `<i class="not-italic text-[10px] text-[#7A6B5C]">＋ Agregar</i>`}</span>
+        </button>`;
+      }).join("") || '<div class="col-span-full text-center text-xs py-4 text-[#7A6B5C]">No hay platos disponibles que coincidan con la búsqueda.</div>';
+
+      const entryGrid = document.getElementById("dkEntradasGrid");
+      entryGrid.innerHTML = entradasHoy.map(e => {
+        const count = modalLines.filter(l => l.tipo === "entrada" && l.label === e).reduce((n,l) => n + l.qty, 0);
+        return `<div class="flex items-center justify-between gap-2 rounded-xl border border-sageBorder bg-sageBg/70 p-2.5"><div class="min-w-0"><div class="font-semibold text-sm text-[#244032]">${e}</div><div class="text-[10px] text-[#587363]">${count ? `${count} seleccionada(s)` : "Entrada disponible"}</div></div><div class="qty-control flex items-center gap-1.5 shrink-0"><button onclick="cambiarEntradaDK('${e.replace(/'/g,"\\'")}',-1)" aria-label="Quitar entrada">−</button><span class="w-5 text-center text-sm font-bold">${count}</span><button onclick="cambiarEntradaDK('${e.replace(/'/g,"\\'")}',1)" aria-label="Agregar entrada">＋</button></div></div>`;
+      }).join("") || '<div class="text-xs text-[#7A6B5C] py-3">Cocina aún no ha habilitado entradas para hoy.</div>';
     };
 
     window.addLineaDK = (label, price, tipo) => {
+      if (tipo === "entrada") { window.cambiarEntradaDK(label, 1); return; }
       const defG = guarnicionesHoy.includes("Frejol") ? ["Frejol"] : (guarnicionesHoy[0] ? [guarnicionesHoy[0]] : []);
-      modalLines.push({ id: "it_" + (lineSeq++) + "_" + Date.now(), label, tipo, qty: 1, price: roundMoney(price), guarniciones: tipo === "plato" ? defG : [], presa: tipo === "plato" ? "Aleatorio" : "", done: false });
-      saveDraftLocal(); volverPrecomandaDK();
+      const existing = modalLines.find(l => l.tipo === "plato" && l.label === label && !l.nota && !(l.sin?.length) && (l.presa || "Aleatorio") === "Aleatorio" && JSON.stringify(l.guarniciones || []) === JSON.stringify(defG));
+      if (existing) existing.qty += 1;
+      else modalLines.push({ id: "it_" + (lineSeq++) + "_" + Date.now(), label, name: label, tipo, qty: 1, price: roundMoney(price), guarniciones: tipo === "plato" ? defG : [], presa: tipo === "plato" ? "Aleatorio" : "", sin: [], nota: "", done: false });
+      saveDraftLocal(); renderCartaDK(); renderPrecomandaDK();
+    };
+    window.cambiarEntradaDK = (label, delta) => {
+      let line = modalLines.find(l => l.tipo === "entrada" && l.label === label);
+      if (!line && delta > 0) { line = { id: "it_" + (lineSeq++) + "_" + Date.now(), label, name: label, tipo: "entrada", qty: 0, price: 0, guarniciones: [], presa: "", sin: [], nota: "", done: false }; modalLines.push(line); }
+      if (!line) return;
+      line.qty = Math.max(0, line.qty + delta);
+      if (line.qty === 0) modalLines = modalLines.filter(l => l.id !== line.id);
+      saveDraftLocal(); renderCartaDK(); renderPrecomandaDK();
     };
 
+    function getModalCountsDK() {
+      return {
+        platos: modalLines.filter(l => l.tipo === "plato").reduce((n,l) => n + Number(l.qty || 0), 0),
+        entradas: modalLines.filter(l => l.tipo === "entrada").reduce((n,l) => n + Number(l.qty || 0), 0)
+      };
+    }
+    function getModalSubtotalDK() {
+      const { platos, entradas } = getModalCountsDK();
+      const platosTotal = modalLines.filter(l => l.tipo === "plato").reduce((n,l) => n + roundMoney(l.qty * l.price), 0);
+      return roundMoney(platosTotal + Math.max(0, entradas - platos) * 5);
+    }
     window.renderPrecomandaDK = () => {
       const el = document.getElementById("dkPrecomandaList");
-      const sub = roundMoney(modalLines.reduce((a, l) => a + roundMoney(l.qty * l.price), 0));
+      const { platos, entradas } = getModalCountsDK();
+      const extras = Math.max(0, entradas - platos);
+      const sub = getModalSubtotalDK();
       document.getElementById("modalSubtotal").textContent = fmt(sub);
-      if (!modalLines.length) { el.innerHTML = '<div class="text-center text-xs text-[#8C7B6A] py-8">Toca + Agregar para armar el pedido.</div>'; return; }
+      document.getElementById("btnEnviarComanda").disabled = modalLines.length === 0;
+      document.getElementById("dkCountSummary").textContent = `${platos} platos · ${entradas} entradas`;
+      if (!modalLines.length) { el.innerHTML = '<div class="text-center text-xs text-[#8C7B6A] py-3">Selecciona platos y entradas para comenzar.</div>'; return; }
       el.innerHTML = modalLines.map((l, i) => `
-        <div class="p-3 rounded-xl bg-white border border-[#E6DAC8] flex items-center justify-between gap-2">
-          <button onclick="${l.tipo === "plato" ? `abrirEditItemDK(${i})` : ""}" class="text-left flex-1 min-w-0">
-            <div class="font-bold text-sm truncate">${l.label}</div>
-            ${l.tipo === "plato" ? `<div class="text-[11px] text-[#7A6B5C]">${(l.guarniciones||[]).join(", ")} · ${l.presa || "Aleatorio"}</div>` : '<div class="text-[11px] text-[#244032]">Entrada</div>'}
+        <div class="p-2.5 rounded-xl bg-[#FCF9F4] border border-[#E6DAC8] flex items-center justify-between gap-2">
+          <button onclick="${l.tipo === "plato" ? `abrirEditItemDK(${i})` : ""}" class="text-left flex-1 min-w-0 ${l.tipo === "plato" ? "cursor-pointer" : "cursor-default"}">
+            <div class="font-bold text-sm">${l.label}</div>
+            ${l.tipo === "plato" ? `<div class="text-[10px] text-[#7A6B5C]">${(l.guarniciones||[]).join(", ") || "Sin guarnición"}${l.presa ? " · " + l.presa : ""}${l.sin?.length ? " · Sin: " + l.sin.join(", ") : ""}${l.nota ? " · " + escapeHtml(l.nota) : ""}</div><div class="text-[10px] text-terracotta font-semibold">Toca el plato para personalizar · ${fmt(l.price)} c/u</div>` : '<div class="text-[10px] text-[#244032]">Entrada</div>'}
           </button>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="cambiarQtyDK(${i},-1)" class="w-7 h-7 rounded-lg bg-[#EFE6D8] font-bold">−</button>
-            <span class="w-5 text-center text-sm font-bold">${l.qty}</span>
-            <button onclick="cambiarQtyDK(${i},1)" class="w-7 h-7 rounded-lg bg-[#EFE6D8] font-bold">+</button>
-            <button onclick="quitarLineaDK(${i})" class="ml-1 text-terracotta font-bold">✕</button>
-          </div>
-        </div>`).join("");
+          <div class="qty-control flex items-center gap-1.5 shrink-0"><button onclick="${l.tipo === "entrada" ? `cambiarEntradaDK('${l.label.replace(/'/g,"\\'")}',-1)` : `cambiarQtyDK(${i},-1)}`}">−</button><span class="w-5 text-center text-sm font-bold">${l.qty}</span><button onclick="${l.tipo === "entrada" ? `cambiarEntradaDK('${l.label.replace(/'/g,"\\'")}',1)` : `cambiarQtyDK(${i},1)}`}">＋</button><button onclick="quitarLineaDK(${i})" class="ml-1 w-7 h-7 rounded-lg bg-occBg text-[#9A4A36] font-bold" aria-label="Quitar">×</button></div>
+          ${l.tipo === "plato" ? `<span class="text-xs font-bold w-16 text-right">${fmt(l.qty*l.price)}</span>` : ""}
+        </div>`).join("") + (extras ? `<div class="rounded-lg bg-amberBg border border-amberBorder p-2 text-[11px] text-[#6B4D0E]">⚠️ ${extras} entrada(s) adicional(es): ${fmt(extras * 5)} en total.</div>` : "");
     };
-    window.cambiarQtyDK = (i, d) => { modalLines[i].qty = Math.max(1, modalLines[i].qty + d); saveDraftLocal(); renderPrecomandaDK(); };
-    window.quitarLineaDK = (i) => { modalLines.splice(i, 1); saveDraftLocal(); renderPrecomandaDK(); };
+    window.cambiarQtyDK = (i, d) => { if (!modalLines[i] || modalLines[i].tipo !== "plato") return; modalLines[i].qty = Math.max(1, modalLines[i].qty + d); saveDraftLocal(); renderCartaDK(); renderPrecomandaDK(); };
+    window.quitarLineaDK = (i) => { if (!modalLines[i]) return; modalLines.splice(i, 1); saveDraftLocal(); renderCartaDK(); renderPrecomandaDK(); };
 
-    window.abrirEditItemDK = (i) => { editIdxDK = i; tempGuarnicion = [...(modalLines[i].guarniciones || [])]; tempPresa = modalLines[i].presa || "Aleatorio"; document.getElementById("dkEditTitle").textContent = modalLines[i].label; renderEditChipsDK(); document.getElementById("dkEditItemModal").classList.remove("hidden"); };
+    window.abrirEditItemDK = (i) => {
+      editIdxDK = i; tempGuarnicion = [...(modalLines[i].guarniciones || [])]; tempPresa = modalLines[i].presa || "Aleatorio";
+      tempSin = [...(modalLines[i].sin || [])]; tempNota = modalLines[i].nota || "";
+      document.getElementById("dkEditTitle").textContent = modalLines[i].label;
+      document.getElementById("dkItemNote").value = tempNota;
+      renderEditChipsDK(); document.getElementById("dkEditItemModal").classList.remove("hidden");
+    };
     window.cerrarEditItemDK = () => document.getElementById("dkEditItemModal").classList.add("hidden");
+    window.toggleGuarnicionDK = (g) => { tempGuarnicion = tempGuarnicion.includes(g) ? tempGuarnicion.filter(x => x !== g) : [...tempGuarnicion, g]; tempSin = tempSin.filter(x => x !== g); renderEditChipsDK(); };
+    window.toggleSinDK = (g) => { tempSin = tempSin.includes(g) ? tempSin.filter(x => x !== g) : [...tempSin, g]; if (tempSin.includes(g)) tempGuarnicion = tempGuarnicion.filter(x => x !== g); renderEditChipsDK(); };
+    window.selectPresaDK = (p) => { tempPresa = p; renderEditChipsDK(); };
     function renderEditChipsDK() {
-      document.getElementById("dkGuarnicionChips").innerHTML = guarnicionesHoy.map(g => `<button onclick="tempGuarnicion=tempGuarnicion.includes('${g}')?tempGuarnicion.filter(x=>x!=='${g}'):[...tempGuarnicion,'${g}'];renderEditChipsDK();" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempGuarnicion.includes(g) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC]"}">${g}</button>`).join("");
-      document.getElementById("dkPresaChips").innerHTML = PRESAS_DK.map(p => `<button onclick="tempPresa='${p}';renderEditChipsDK();" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempPresa === p ? "bg-terracotta border-terracotta text-white" : "bg-white border-[#DDD0BC]"}">${p}</button>`).join("");
+      document.getElementById("dkGuarnicionChips").innerHTML = guarnicionesHoy.map(g => `<button onclick="toggleGuarnicionDK('${g.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempGuarnicion.includes(g) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC]"}">${g}</button>`).join("") || '<span class="text-xs text-[#7A6B5C]">Sin guarniciones habilitadas.</span>';
+      document.getElementById("dkPresaChips").innerHTML = PRESAS_DK.map(p => `<button onclick="selectPresaDK('${p}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempPresa === p ? "bg-terracotta border-terracotta text-white" : "bg-white border-[#DDD0BC]"}">${p}</button>`).join("");
+      document.getElementById("dkSinChips").innerHTML = guarnicionesHoy.map(g => `<button onclick="toggleSinDK('${g.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempSin.includes(g) ? "bg-occBg border-occBorder text-[#6B2A19]" : "bg-white border-[#DDD0BC]"}">Sin ${g}</button>`).join("");
     }
-    window.guardarEditItemDK = () => { if (editIdxDK !== null) { modalLines[editIdxDK].guarniciones = [...tempGuarnicion]; modalLines[editIdxDK].presa = tempPresa; saveDraftLocal(); } cerrarEditItemDK(); renderPrecomandaDK(); };
+    window.guardarEditItemDK = () => {
+      if (editIdxDK !== null && modalLines[editIdxDK]) {
+        modalLines[editIdxDK].guarniciones = [...tempGuarnicion]; modalLines[editIdxDK].presa = tempPresa;
+        modalLines[editIdxDK].sin = [...tempSin]; modalLines[editIdxDK].nota = document.getElementById("dkItemNote").value.trim();
+        saveDraftLocal();
+      }
+      cerrarEditItemDK(); renderCartaDK(); renderPrecomandaDK();
+    };
+
+    window.guardarDatosPedidoDK = async () => {
+      if (!currentRole) { showToast("Inicia sesión para guardar los datos."); return; }
+      const t = findOrder(selectedTableId);
+      if (!t) { showToast("No se encontró el pedido."); return; }
+      try {
+        t.apodo = document.getElementById("inpApodo").value.trim();
+        t.direccion = document.getElementById("inpDireccion").value.trim();
+        if (!tables.includes(t)) {
+          t.modalidad = document.getElementById("selModalidadPedido").value;
+          const tipo = t.modalidad === "delivery" ? "Delivery" : "Llevar";
+          t.label = `${tipo}${t.apodo ? " · " + t.apodo : " #" + String(t.id).replace("EXT-", "")}`;
+        }
+        await persistFirestore();
+        document.getElementById("modalTitle").textContent = `Comanda · ${t.label}`;
+        renderAll(); showToast("Apodo y dirección guardados.");
+      } catch (err) {
+        console.error("Error al guardar datos del pedido:", err);
+        showToast("No se pudieron guardar los datos. Revisa la conexión.");
+      }
+    };
 
     window.confirmarComanda = async () => {
       const btn = document.getElementById("btnEnviarComanda");
       if (btn.disabled || !modalLines.length) return;
+      const { platos, entradas } = getModalCountsDK();
+      const extraEntradas = Math.max(0, entradas - platos);
+      const platosSinEntrada = Math.max(0, platos - entradas);
+      if (extraEntradas > 0) {
+        const ok = window.confirm(`Hay ${extraEntradas} entrada(s) adicional(es). Se cobrará S/ 5.00 por cada una (${fmt(extraEntradas * 5)}). ¿Deseas continuar?`);
+        if (!ok) return;
+      }
+      if (platosSinEntrada > 0) {
+        const ok = window.confirm(`Hay ${platosSinEntrada} plato(s) sin entrada. Se registrarán como segundo(s) solo(s), al precio de carta mostrado para cada plato. ¿Deseas continuar?`);
+        if (!ok) return;
+      }
       btn.disabled = true; const prevText = btn.textContent; btn.textContent = "Enviando...";
       try {
         const t = findOrder(selectedTableId);
+        if (!t) throw new Error("Pedido no encontrado");
         const today = todayKey();
+        // Apodo y dirección son opcionales y editables para mesas, llevar y delivery.
+        t.apodo = document.getElementById("inpApodo").value.trim();
+        t.direccion = document.getElementById("inpDireccion").value.trim();
         if (!tables.includes(t)) {
           t.modalidad = document.getElementById("selModalidadPedido").value;
-          t.apodo = document.getElementById("inpApodo").value.trim();
-          t.direccion = document.getElementById("inpDireccion").value.trim();
           t.fechaKey = today;
-          t.label = `${t.modalidad === "delivery" ? "Delivery" : "Llevar"}${t.apodo ? " · " + t.apodo : " " + t.id}`;
+          const tipo = t.modalidad === "delivery" ? "Delivery" : "Llevar";
+          t.label = `${tipo}${t.apodo ? " · " + t.apodo : " #" + String(t.id).replace("EXT-", "")}`;
         }
-        modalLines.forEach(l => t.items.push({ ...l, fechaKey: today, done: false }));
+        // Las entradas que acompañan a un plato no tienen recargo; las excedentes se guardan a S/5.
+        let entradasIncluidasRestantes = platos;
+        const linesToSave = [];
+        modalLines.forEach(l => {
+          if (l.tipo !== "entrada") {
+            linesToSave.push({ ...l, name: l.label, fechaKey: today, done: false });
+            return;
+          }
+          const incluidas = Math.min(l.qty, entradasIncluidasRestantes);
+          const adicionales = Math.max(0, l.qty - incluidas);
+          if (incluidas > 0) linesToSave.push({ ...l, id: l.id + "_incl", name: l.label, qty: incluidas, price: 0, fechaKey: today, done: false });
+          if (adicionales > 0) linesToSave.push({ ...l, id: l.id + "_extra", name: l.label, qty: adicionales, price: 5, fechaKey: today, done: false, adicional: true });
+          entradasIncluidasRestantes -= incluidas;
+        });
+        t.items = t.items || [];
+        t.items.push(...linesToSave);
         t.status = "ocupada";
         await persistFirestore();
-        clearDraftLocal();
-        modalLines = [];
-        closeComandaModal();
-        renderAll();
+        clearDraftLocal(); modalLines = []; closeComandaModal(); renderAll();
         showToast(`Enviado a cocina (${t.label})`);
       } catch (e) {
-        showToast("Error al enviar. Reintenta.");
+        console.error("Error al enviar comanda:", e);
+        showToast("Error al enviar la comanda. Revisa la conexión e inténtalo nuevamente.");
       } finally {
         btn.disabled = false; btn.textContent = prevText;
       }
