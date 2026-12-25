@@ -378,7 +378,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // Configuración REAL de la aplicación web D' Katty (Firebase Console).
     const firebaseConfig = {
@@ -395,6 +395,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const stateDocRef = doc(db, "d_katty_state", "salon_principal");
+    const publicMenuRef = doc(db, "menu_publico", "hoy");
 
     // Los alias se convierten al correo real de Firebase Authentication.
     const USER_MAP = {
@@ -588,6 +589,7 @@
       const appShell = document.getElementById("appShell");
       if (!user) {
         if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
+        clearTimeout(projectionRetry); publishedSignature = null;
         currentRole = null;
         document.getElementById("userRoleBadge").textContent = "";
         loginScreen.classList.remove("hidden");
@@ -619,18 +621,70 @@
       document.getElementById("appShell").classList.add("hidden");
     });
 
+    // Proyección pública: nunca incluye mesas, ventas ni datos de clientes.
+    function buildPublicMenu(d) {
+      const catalog = Array.isArray(d.platosCarta) && d.platosCarta.length ? d.platosCarta : DEFAULT_PLATOS;
+      const stock = (type, name) => {
+        const values = d.inventarioCocina?.[type] || {};
+        if (!Object.prototype.hasOwnProperty.call(values, name)) return null;
+        const n = Number(values[name]);
+        return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+      };
+      const list = (names, type) => [...new Set(Array.isArray(names) ? names : [])]
+        .filter(n => typeof n === "string" && n.trim())
+        .map(nombre => ({ nombre, stock: stock(type, nombre) }))
+        .filter(x => x.stock === null || x.stock > 0);
+      const platos = list(d.platosDisponibles, "platos").flatMap(x => {
+        const p = catalog.find(c => c.name === x.nombre);
+        const precio = Number(p?.tier);
+        return Number.isFinite(precio) && precio > 0 ? [{ ...x, precio }] : [];
+      });
+      const entradas = list(d.entradasHoy, "entradas").filter(x => ENTRADAS_ALL.includes(x.nombre));
+      const guarniciones = list(d.guarnicionesHoy, "guarniciones").filter(x => GUARNICIONES_ALL.includes(x.nombre));
+      return { platos, entradas, guarniciones, abierto: platos.length + entradas.length > 0 };
+    }
+    function writePublicMenu(tx, d) {
+      tx.set(publicMenuRef, { ...buildPublicMenu(d), actualizadoEn: serverTimestamp() });
+    }
+    let publishedSignature = null;
+    let projectionRetry = null;
+    function publishIfChanged(d) {
+      const signature = JSON.stringify(buildPublicMenu(d));
+      if (publishedSignature === signature) return;
+      publishedSignature = signature;
+      runTransaction(db, async tx => {
+        const state = await tx.get(stateDocRef);
+        const existing = await tx.get(publicMenuRef);
+        if (!state.exists()) return;
+        const data = buildPublicMenu(state.data());
+        const old = existing.exists() ? existing.data() : {};
+        const oldData = { platos: old.platos, entradas: old.entradas, guarniciones: old.guarniciones, abierto: old.abierto };
+        if (JSON.stringify(data, Object.keys({platos:0,entradas:0,guarniciones:0,abierto:0,nombre:0,stock:0,precio:0}).sort()) !== JSON.stringify(oldData, Object.keys({platos:0,entradas:0,guarniciones:0,abierto:0,nombre:0,stock:0,precio:0}).sort())) writePublicMenu(tx, state.data());
+      }).catch(err => {
+        console.error("No se pudo publicar la carta:", err);
+        if (publishedSignature === signature) publishedSignature = null;
+        if (auth.currentUser) {
+          showToast("No se pudo sincronizar la carta pública. Revisa la conexión y las reglas.");
+          clearTimeout(projectionRetry);
+          projectionRetry = setTimeout(() => { if (auth.currentUser) publishIfChanged(d); }, 15000);
+        }
+      });
+    }
+
     function startRealtimeSync() {
+      publishedSignature = null;
       if (unsubFirestore) unsubFirestore();
       // Render inicial: la interfaz no queda vacía mientras llega Firestore.
       renderAll();
       document.getElementById("syncBadge").textContent = "Conectando con Firestore...";
-      unsubFirestore = onSnapshot(stateDocRef, (snap) => {
+      unsubFirestore = onSnapshot(stateDocRef, { includeMetadataChanges: true }, (snap) => {
         if (!snap.exists()) {
           document.getElementById("syncBadge").textContent = "Documento Firestore no encontrado";
           renderAll();
           return;
         }
         const d = snap.data();
+        if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) publishIfChanged(d);
         if (Array.isArray(d.tables)) d.tables.forEach(st => { const t = tables.find(x => x.id === st.id); if (t) Object.assign(t, st); });
         if (Array.isArray(d.platosCarta) && d.platosCarta.length) platosCarta = d.platosCarta;
         if (Array.isArray(d.platosDisponibles)) platosDisponibles = d.platosDisponibles;
@@ -663,7 +717,7 @@
         tables,
         pedidosExternos: pedidosExternos.filter(p => p.fechaKey === today),
         salesHistory: cleanSales,
-        platosCarta,
+        // El catálogo se cambia mediante transacción de precio.
         // Disponibilidad e inventario se escriben exclusivamente con runTransaction
         // para evitar que una actualización general con datos antiguos los sobrescriba.
         ultimoIdExterno,
@@ -939,6 +993,7 @@
           guarnicionesHoy: g,
           updatedAt: new Date().toISOString()
         }, { merge: true });
+        writePublicMenu(tx, { ...d, inventarioCocina: inv, platosDisponibles: p, entradasHoy: e, guarnicionesHoy: g });
         return { inv, p, e, g };
       });
       inventarioCocina = result.inv;
@@ -979,7 +1034,19 @@
     window.updatePrecioPlato = async (idx, val) => {
       if (currentRole !== "ADMIN") return;
       const num = roundMoney(val);
-      if (num > 0 && platosCarta[idx]) { platosCarta[idx].tier = num; await persistFirestore(); }
+      const name = platosCarta[idx]?.name;
+      if (!name || !Number.isFinite(num) || num <= 0) return;
+      try {
+        await runTransaction(db, async tx => {
+          const snap = await tx.get(stateDocRef);
+          if (!snap.exists()) throw new Error("STATE_NOT_FOUND");
+          const d = snap.data();
+          const catalog = Array.isArray(d.platosCarta) && d.platosCarta.length ? d.platosCarta : DEFAULT_PLATOS;
+          const next = catalog.map(p => p.name === name ? { ...p, tier: num } : p);
+          tx.set(stateDocRef, { platosCarta: next, updatedAt: new Date().toISOString() }, { merge: true });
+          writePublicMenu(tx, { ...d, platosCarta: next });
+        });
+      } catch (err) { console.error(err); showToast("No se pudo actualizar el precio."); renderCocina(); }
     };
     window.marcarListo = async (orderId, itemId) => {
       const t = findOrder(orderId);
@@ -1276,6 +1343,7 @@
           guarnicionesHoy: available.guarniciones,
           updatedAt: new Date().toISOString()
         }, { merge: true });
+        writePublicMenu(tx, { ...d, inventarioCocina: inv, platosDisponibles: available.platos, entradasHoy: available.entradas, guarnicionesHoy: available.guarniciones });
         return { tables: nextTables, pedidosExternos: nextExternal, inventarioCocina: inv, available };
       });
     }
