@@ -254,7 +254,7 @@
           <div class="space-y-2"><div class="text-xs font-bold uppercase text-[#7A6B5C]">🍲 Comida disponible</div><input id="cocinaFoodSearch" oninput="renderCocinaDisponibilidad()" placeholder="Buscar plato, entrada o guarnición..." class="w-full px-3 py-2 rounded-xl border border-[#DDD0BC] bg-white text-sm"/><div class="text-[11px] text-[#7A6B5C]">Indica cuántas porciones quedan. El sistema las descontará al enviar cada comanda; al llegar a cero se desactiva el producto. Deja la cantidad vacía para no controlar stock.</div></div>
           <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">🥣 Entradas</div><div id="dispEntradasGrid" class="flex flex-wrap gap-2"></div></div>
           <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">🍚 Guarniciones</div><div id="dispGuarnicionesGrid" class="flex flex-wrap gap-2"></div></div>
-          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">🍛 Platos y precios</div><div id="dispPlatosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
+          <div><div class="text-xs font-bold uppercase text-[#7A6B5C] mb-2">🍛 Platos y precios</div><button type="button" onclick="openCatalogDK()" class="mb-2 px-3 py-2 rounded-xl bg-terracotta text-white text-xs font-bold">＋ Añadir nuevo plato o entrada</button><div id="dispPlatosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
         </div>
         <div id="cocinaGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
@@ -299,12 +299,14 @@
         <select id="selModalidadPedido" onchange="actualizarModalidadDK()" class="w-full p-2.5 rounded-xl border border-[#DDD0BC] bg-white text-xs font-bold">
           <option value="mesa">🍽️ Consumir en mesa</option>
           <option value="llevar_bolsa">🛍️ Para llevar en bolsa (+S/1 por plato)</option>
-          <option value="llevar_taper">🥡 Para llevar en táper (+S/2 por plato)</option>
+          <option value="llevar_taper">🥡 Para llevar en táper (+S/1 por plato)</option>
           <option value="delivery">🛵 Delivery (+S/1 por plato)</option>
         </select>
-        <details class="mt-2 text-xs text-[#6E6053]"><summary class="cursor-pointer font-semibold">Datos opcionales del cliente / entrega</summary>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2"><input id="inpApodo" placeholder="Apodo / nombre (opcional)" class="w-full p-2 rounded-xl border border-[#DDD0BC] bg-white"/><input id="inpDireccion" placeholder="Dirección / referencia (opcional)" class="w-full p-2 rounded-xl border border-[#DDD0BC] bg-white"/><button onclick="guardarDatosPedidoDK()" class="sm:col-span-2 justify-self-end px-3 py-1.5 rounded-lg border border-[#D4C3AC] bg-white text-[11px] font-bold">💾 Guardar datos</button></div>
-        </details>
+        <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <label class="font-semibold">Apodo / nombre (opcional)<input id="inpApodo" maxlength="60" placeholder="Ej. José" class="mt-1 w-full p-2 rounded-xl border border-[#DDD0BC] bg-white"></label>
+          <label id="addressBlockDK" class="font-semibold">Dirección / referencia (opcional)<input id="inpDireccion" maxlength="180" placeholder="Referencia de entrega" class="mt-1 w-full p-2 rounded-xl border border-[#DDD0BC] bg-white"></label>
+          <button type="button" onclick="guardarDatosPedidoDK()" class="sm:col-span-2 justify-self-end px-3 py-1.5 rounded-lg border border-[#D4C3AC] bg-white font-bold">Guardar datos y modalidad</button>
+        </div>
       </div>
       <div id="dkPrecomandaView" class="hidden"></div>
       <div id="dkCartaView" class="px-4 pb-3 overflow-y-auto flex-1 space-y-3 min-h-0">
@@ -328,6 +330,21 @@
         <button id="btnEnviarComanda" onclick="confirmarComanda()" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-bold disabled:opacity-50">Enviar a Cocina</button>
       </div>
     </div>
+  </div>
+
+  <div id="catalogDKModal" class="hidden fixed inset-0 z-[80] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <form onsubmit="saveCatalogDK(event)" class="bg-[#FCF9F4] w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-[#DFD2BE] p-5 space-y-3 max-h-[90dvh] overflow-y-auto">
+      <div class="flex justify-between items-center"><h3 id="catalogDKTitle" class="font-bold text-lg">Nuevo plato</h3><button type="button" onclick="closeCatalogDK()" class="p-2">✕</button></div>
+      <label class="block text-sm font-bold">Nombre<input id="catalogDKName" required maxlength="80" class="mt-1 w-full rounded-xl border border-[#DDD0BC] p-2.5 bg-white"></label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-sm font-bold">Categoría<select id="catalogDKCategory" onchange="catalogCategoryDK()" class="mt-1 w-full rounded-xl border border-[#DDD0BC] p-2.5 bg-white"><option value="11">Menú</option><option value="13">Especial S/13</option><option value="17">Especial S/17</option><option value="otro">Otro precio</option><option value="entrada">Entrada</option></select></label>
+        <label class="text-sm font-bold">Precio (S/)<input id="catalogDKPrice" type="number" min="0.5" max="999" step="0.01" required class="mt-1 w-full rounded-xl border border-[#DDD0BC] p-2.5 bg-white"></label>
+      </div>
+      <div id="catalogDKSidesPanel"><p class="text-sm font-bold">Acompañamientos permitidos</p><p class="text-xs text-[#7A6B5C] my-1">Estas opciones se mostrarán solo si cocina las tiene disponibles.</p><div id="catalogDKSides" class="grid grid-cols-2 gap-2"></div></div>
+      <p id="catalogDKHint" class="text-xs text-[#7A6B5C]"></p>
+      <label class="flex gap-2 text-sm font-semibold items-center"><input id="catalogDKAvailable" type="checkbox"> Mostrar en la comanda y carta</label>
+      <button id="catalogDKSave" type="submit" class="w-full py-3 rounded-xl bg-terracotta text-white font-bold">Guardar producto</button>
+    </form>
   </div>
 
   <!-- SUB-MODAL GUARNICIÓN Y PRESA -->
@@ -470,6 +487,13 @@
 
     let currentRole = null;
     let platosCarta = DEFAULT_PLATOS.map(p => ({ ...p }));
+    let entradasCarta = [...ENTRADAS_ALL];
+    function allowedSides(p) {
+      if (Array.isArray(p?.guarniciones)) return GUARNICIONES_ALL.filter(g => p.guarniciones.includes(g));
+      return /cabrito/i.test(p?.name || "") ? ["Arroz","Frejol","Yuca","Ensalada"] : [...GUARNICIONES_ALL];
+    }
+    function sidesFor(name) { return allowedSides(platosCarta.find(p => p.name === name)).filter(g => guarnicionesHoy.includes(g)); }
+    function catalogEntries(d) { return Array.isArray(d.entradasCarta) ? d.entradasCarta : ENTRADAS_ALL; }
     let platosDisponibles = DEFAULT_PLATOS.map(p => p.name);
     let entradasHoy = [...ENTRADAS_ALL];
     let guarnicionesHoy = [...GUARNICIONES_ALL];
@@ -623,7 +647,7 @@
 
     // Proyección pública: nunca incluye mesas, ventas ni datos de clientes.
     function buildPublicMenu(d) {
-      const catalog = Array.isArray(d.platosCarta) && d.platosCarta.length ? d.platosCarta : DEFAULT_PLATOS;
+      const catalog = Array.isArray(d.platosCarta) ? d.platosCarta : DEFAULT_PLATOS;
       const stock = (type, name) => {
         const values = d.inventarioCocina?.[type] || {};
         if (!Object.prototype.hasOwnProperty.call(values, name)) return null;
@@ -637,9 +661,9 @@
       const platos = list(d.platosDisponibles, "platos").flatMap(x => {
         const p = catalog.find(c => c.name === x.nombre);
         const precio = Number(p?.tier);
-        return Number.isFinite(precio) && precio > 0 ? [{ ...x, precio }] : [];
+        return Number.isFinite(precio) && precio > 0 ? [{ ...x, precio, guarniciones: allowedSides(p) }] : [];
       });
-      const entradas = list(d.entradasHoy, "entradas").filter(x => ENTRADAS_ALL.includes(x.nombre));
+      const entradas = list(d.entradasHoy, "entradas").filter(x => catalogEntries(d).includes(x.nombre));
       const guarniciones = list(d.guarnicionesHoy, "guarniciones").filter(x => GUARNICIONES_ALL.includes(x.nombre));
       return { platos, entradas, guarniciones, abierto: platos.length + entradas.length > 0 };
     }
@@ -686,9 +710,10 @@
         const d = snap.data();
         if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) publishIfChanged(d);
         if (Array.isArray(d.tables)) d.tables.forEach(st => { const t = tables.find(x => x.id === st.id); if (t) Object.assign(t, st); });
-        if (Array.isArray(d.platosCarta) && d.platosCarta.length) platosCarta = d.platosCarta;
+        if (Array.isArray(d.platosCarta)) platosCarta = d.platosCarta;
         if (Array.isArray(d.platosDisponibles)) platosDisponibles = d.platosDisponibles;
-        if (Array.isArray(d.entradasHoy)) entradasHoy = ENTRADAS_ALL.filter(e => d.entradasHoy.includes(e));
+        entradasCarta = [...catalogEntries(d)];
+        if (Array.isArray(d.entradasHoy)) entradasHoy = entradasCarta.filter(e => d.entradasHoy.includes(e));
         if (Array.isArray(d.guarnicionesHoy)) guarnicionesHoy = d.guarnicionesHoy;
         if (d.inventarioCocina && typeof d.inventarioCocina === "object") inventarioCocina = { platos: d.inventarioCocina.platos || {}, entradas: d.inventarioCocina.entradas || {}, guarniciones: d.inventarioCocina.guarniciones || {} };
         if (Array.isArray(d.pedidosExternos)) pedidosExternos = d.pedidosExternos;
@@ -788,7 +813,7 @@
       const visualStatus = t.paid ? "paid-occupied" : `status-${t.status}`;
       const elapsed = orderStartedAt(t) ? elapsedLabel(orderStartedAt(t)) : "";
       const matches = (currentFilter === "all" || t.status === currentFilter) &&
-        (!searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery));
+        (!searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery) || String(t.apodo||"").toLowerCase().includes(searchQuery));
       let chairs = "";
       if (!compact) {
         if (t.large) {
@@ -806,7 +831,7 @@
         return `<button onclick="selectTable('${t.id}')" class="table-wrapper ${visualStatus} ${matches ? "" : "table-dimmed"} focus:outline-none">
           ${chairs}
           <div class="table-card ${size} rounded-xl border-2 flex flex-col items-center justify-center text-center shadow-sm ${t.id === selectedTableId ? "table-selected" : ""}">
-            <span class="font-bold text-[11px] sm:text-xs tracking-tight leading-tight">${escapeHtml(t.label)}</span>
+            <span class="font-bold text-[11px] sm:text-xs tracking-tight leading-tight">${escapeHtml(t.label)}</span>${t.apodo?`<span class="text-[9px] max-w-full truncate">${escapeHtml(t.apodo)}</span>`:""}
             <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5 leading-tight flex items-center gap-1"><i class="status-dot ${t.paid ? "paid" : t.status}"></i>${statusText}</span>
             ${t.paid ? `<span class="table-time">Pagada · ${elapsed || "ocupada"}</span>` : (t.status === "libre" ? `<span class="text-[9px] sm:text-[10px] opacity-80">${t.pax} pax</span>` : `<span class="text-[9px] sm:text-[10px] font-bold mt-0.5">${fmt(total)}</span><span class="table-time">${elapsed}</span>`)}
           </div></button>`;
@@ -842,7 +867,7 @@
 
       const filtered = tables.filter(t =>
         (currentFilter === "all" || t.status === currentFilter) &&
-        (!searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery))
+        (!searchQuery || t.id.toLowerCase().includes(searchQuery) || t.label.toLowerCase().includes(searchQuery) || String(t.apodo||"").toLowerCase().includes(searchQuery))
       );
       const pageSize = salonRows * 2;
       const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -879,7 +904,7 @@
         <div class="mt-3 pt-3 border-t-2 border-[#E2D6C5] flex items-center justify-between"><span class="font-bold text-sm">Total</span><span class="font-bold text-xl">${fmt(total)}</span></div>`;
       document.getElementById("mobileBottomSheet").innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0"><div class="font-bold text-sm truncate">${t.label} <span class="text-[10px] font-semibold text-[#7A6B5C]">· ${t.status === "libre" ? "Libre" : (t.status === "por_pagar" ? "Por pagar" : (t.status === "reservada" ? "Reservada" : "Ocupada"))}</span></div><div class="text-xs text-[#7A6B5C]">${fmt(total)} · ${t.pax} pax</div></div>
+          <div class="min-w-0"><div class="font-bold text-sm truncate">${escapeHtml(t.label)} <span class="text-[10px] font-semibold text-[#7A6B5C]">· ${t.status === "libre" ? "Libre" : (t.status === "por_pagar" ? "Por pagar" : (t.status === "reservada" ? "Reservada" : "Ocupada"))}</span></div><div class="text-xs text-[#7A6B5C]">${fmt(total)} · ${t.pax} pax</div></div>
           <div class="flex gap-1.5 shrink-0"><button onclick="openComandaModal('${t.id}')" class="px-3 py-2.5 rounded-xl bg-terracotta text-white font-bold text-xs">＋ Comanda</button>
           ${total > 0 && !t.paid ? `<button onclick="abrirCobro('${t.id}')" class="px-3 py-2.5 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-xs">Cobrar</button>` : ""}
           ${t.paid && tables.includes(t) ? `<button onclick="liberarMesaDK('${t.id}')" class="px-3 py-2.5 rounded-xl bg-[#F6E8B9] border border-[#D8B85B] text-[#6B5419] font-bold text-xs">Liberar</button>` : ""}
@@ -899,7 +924,7 @@
       const list = [...tables, ...pedidosExternos].filter(t => (t.items || []).some(i => (!i.fechaKey || i.fechaKey === today) && !i.done));
       document.getElementById("cocinaGrid").innerHTML = list.map(t => `
         <div class="bg-[#FCF9F4] rounded-2xl border-2 border-occBorder p-4 space-y-2">
-          <div class="font-bold text-base">${escapeHtml(t.label)}</div>
+          <div class="font-bold text-base">${escapeHtml(t.label)}</div><div class="text-xs font-semibold text-[#587363]">${modeLabel(t.modalidad||(tables.includes(t)?"mesa":"llevar_bolsa"))}</div>
           ${t.apodo ? `<div class="text-xs text-[#6E6053]">👤 ${escapeHtml(t.apodo)}</div>` : ""}
           ${t.direccion ? `<div class="text-xs text-[#6E6053]">📍 ${escapeHtml(t.direccion)}</div>` : ""}
           ${t.items.filter(i => (!i.fechaKey || i.fechaKey === today) && !i.done).map(i => `
@@ -933,9 +958,9 @@
     }
     window.renderCocinaDisponibilidad = () => {
       const q=(document.getElementById("cocinaFoodSearch")?.value||"").trim().toLowerCase();
-      document.getElementById("dispEntradasGrid").innerHTML=ENTRADAS_ALL.filter(e=>e.toLowerCase().includes(q)).map(e=>{
+      document.getElementById("dispEntradasGrid").innerHTML=entradasCarta.filter(e=>e.toLowerCase().includes(q)).map(e=>{
         const on=entradasHoy.includes(e), count=stockValue("entradas",e);
-        return `<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-xs ${on && !(count!==null&&count<=0)?"bg-sageBg border-sageBorder":"bg-white border-[#DDD0BC] opacity-80"}"><label class="flex items-center gap-2 min-w-0 font-semibold">${availabilityControl("entradas",e,on)}<span>${escapeHtml(e)}</span></label>${stockInput("entradas",e,true)}</div>`;
+        return `<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-xs ${on && !(count!==null&&count<=0)?"bg-sageBg border-sageBorder":"bg-white border-[#DDD0BC] opacity-80"}"><div class="flex items-center gap-2 min-w-0 font-semibold">${availabilityControl("entradas",e,on)}<button type="button" class="text-left underline decoration-[#B8A98D] underline-offset-2" onclick="openCatalogDK('entrada',${entradasCarta.indexOf(e)})">${escapeHtml(e)} ✎</button></div>${stockInput("entradas",e,true)}</div>`;
       }).join("");
       document.getElementById("dispGuarnicionesGrid").innerHTML=GUARNICIONES_ALL.filter(g=>g.toLowerCase().includes(q)).map(g=>{
         const on=guarnicionesHoy.includes(g), count=stockValue("guarniciones",g);
@@ -943,8 +968,80 @@
       }).join("");
       document.getElementById("dispPlatosGrid").innerHTML=platosCarta.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{
         const idx=platosCarta.indexOf(p),on=platosDisponibles.includes(p.name),count=stockValue("platos",p.name);
-        return `<div class="p-2 rounded-xl border flex flex-wrap items-center gap-2 text-xs ${on && !(count!==null&&count<=0)?"bg-sageBg border-sageBorder":"bg-white border-[#DDD0BC] opacity-80"}"><label class="flex items-center gap-2 min-w-0 flex-1">${availabilityControl("platos",p.name,on)}<span class="font-semibold">${escapeHtml(p.name)}</span></label>${stockInput("platos",p.name,true)}${currentRole === "ADMIN" ? `<input aria-label="Precio de ${escapeHtml(p.name)}" type="number" min="1" step="0.5" value="${p.tier}" onchange="updatePrecioPlato(${idx},this.value)" class="w-16 px-1.5 py-1 rounded border bg-white text-right font-bold"/>` : `<span class="text-[10px] font-bold text-[#6E6053]">${fmt(p.tier)}</span>`}</div>`;
+        return `<div class="p-2 rounded-xl border flex flex-wrap items-center gap-2 text-xs ${on && !(count!==null&&count<=0)?"bg-sageBg border-sageBorder":"bg-white border-[#DDD0BC] opacity-80"}"><div class="flex items-center gap-2 min-w-0 flex-1">${availabilityControl("platos",p.name,on)}<button type="button" onclick="openCatalogDK('plato',${idx})" class="font-semibold text-left underline decoration-[#B8A98D] underline-offset-2">${escapeHtml(p.name)} ✎</button></div>${stockInput("platos",p.name,true)}<span class="text-[10px] font-bold text-[#6E6053]">${fmt(p.tier)}</span></div>`;
       }).join("");
+    };
+
+    let catalogEditDK=null;
+    window.openCatalogDK=(type=null,index=-1)=>{
+      if (!["ADMIN","COCINA"].includes(currentRole)) return;
+      const product=type==="plato"?platosCarta[index]:type==="entrada"?{name:entradasCarta[index],tier:5}:null;
+      if (type && !product?.name) return;
+      catalogEditDK=product?{type,name:product.name}:null;
+      const $=id=>document.getElementById(id);
+      $("catalogDKTitle").textContent=product?"Editar producto":"Añadir nuevo producto";
+      $("catalogDKName").value=product?.name||"";
+      $("catalogDKCategory").value=type==="entrada"?"entrada":product&&![11,13,17].includes(Number(product.tier))?"otro":String(product?.tier||11);
+      $("catalogDKPrice").value=product?.tier||11;
+      $("catalogDKSides").innerHTML=GUARNICIONES_ALL.map(g=>`<label class="flex gap-2 items-center rounded-xl border border-[#DDD0BC] p-2 text-xs bg-white"><input type="checkbox" value="${escapeHtml(g)}" ${allowedSides(product).includes(g)?"checked":""}>${escapeHtml(g)}</label>`).join("");
+      $("catalogDKAvailable").checked=product?(type==="entrada"?entradasHoy:platosDisponibles).includes(product.name):false;
+      catalogCategoryDK();
+      $("catalogDKModal").classList.remove("hidden");
+    };
+    window.catalogCategoryDK=()=>{
+      const cat=document.getElementById("catalogDKCategory").value, input=document.getElementById("catalogDKPrice");
+      const entry=cat==="entrada";
+      input.readOnly=entry; if(entry)input.value=5; else if(cat!=="otro")input.value=cat;
+      document.getElementById("catalogDKSidesPanel").classList.toggle("hidden",entry);
+      document.getElementById("catalogDKHint").textContent=entry?"La entrada está incluida en el menú; las adicionales mantienen S/5.":"El precio define el grupo de la pizarra. Los cambios de nombre o tipo se bloquean mientras haya pedidos activos con ese producto.";
+    };
+    window.closeCatalogDK=()=>document.getElementById("catalogDKModal").classList.add("hidden");
+    window.saveCatalogDK=async(event)=>{
+      event.preventDefault(); if(!["ADMIN","COCINA"].includes(currentRole))return;
+      const $=id=>document.getElementById(id), edit=catalogEditDK;
+      const name=$("catalogDKName").value.trim().replace(/\s+/g," ");
+      // Limita caracteres de nombres, ya que el V9 usa nombres en manejadores HTML.
+      if(!/^[\p{L}\p{N} .,’'()\/+-]{1,80}$/u.test(name)||["__proto__","constructor","prototype"].includes(name)){showToast("Nombre inválido: utiliza letras, números y signos comunes.");return;}
+      const type=$("catalogDKCategory").value==="entrada"?"entrada":"plato";
+      const price=Number($("catalogDKPrice").value), enabled=$("catalogDKAvailable").checked;
+      const sides=[...$("catalogDKSides").querySelectorAll("input:checked")].map(x=>x.value);
+      if(!Number.isFinite(price)||price<=0||price>999)return;
+      $("catalogDKSave").disabled=true;
+      try{
+        await runTransaction(db,async tx=>{
+          const snap=await tx.get(stateDocRef); if(!snap.exists())throw new Error("STATE_NOT_FOUND"); const d=snap.data();
+          let platos=(Array.isArray(d.platosCarta)?d.platosCarta:DEFAULT_PLATOS).map(p=>({...p}));
+          let entradas=[...catalogEntries(d)];
+          let p=[...(d.platosDisponibles||[])], e=[...(d.entradasHoy||[])];
+          const inv={platos:{...(d.inventarioCocina?.platos||{})},entradas:{...(d.inventarioCocina?.entradas||{})},guarniciones:{...(d.inventarioCocina?.guarniciones||{})}};
+          const duplicate=[...platos.map(x=>({type:"plato",name:x.name})),...entradas.map(name=>({type:"entrada",name}))].some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase()&&!(edit&&edit.type===x.type&&edit.name===x.name));
+          if(duplicate)throw new Error("DUPLICATE");
+          if(edit){
+            const exists=edit.type==="plato"?platos.some(x=>x.name===edit.name):entradas.includes(edit.name);
+            if(!exists)throw new Error("CATALOG_CHANGED");
+            if(edit.name!==name||edit.type!==type){
+              if([...(d.tables||[]),...(d.pedidosExternos||[])].some(o=>!o.paid&&(o.items||[]).some(i=>(i.name||i.label)===edit.name)))throw new Error("ACTIVE_ORDER");
+            }
+            const oldKey=edit.type==="plato"?"platos":"entradas", newKey=type==="plato"?"platos":"entradas";
+            if(Object.prototype.hasOwnProperty.call(inv[oldKey],edit.name)){
+              const stock=inv[oldKey][edit.name];delete inv[oldKey][edit.name];inv[newKey][name]=stock;
+            }
+            platos=platos.filter(x=>!(edit.type==="plato"&&x.name===edit.name));
+            entradas=entradas.filter(x=>!(edit.type==="entrada"&&x===edit.name));
+            if(edit.type==="plato")p=p.filter(x=>x!==edit.name);else e=e.filter(x=>x!==edit.name);
+          }
+          if(type==="plato")platos.push({name,tier:roundMoney(price),guarniciones:sides});else entradas.push(name);
+          if(enabled){
+            const count=inv[type==="plato"?"platos":"entradas"][name];
+            if(typeof count==="number"&&count<=0)throw new Error("STOCK_EMPTY");
+            if(type==="plato")p.push(name);else e.push(name);
+          }
+          const patch={platosCarta:platos,entradasCarta:entradas,platosDisponibles:[...new Set(p)],entradasHoy:[...new Set(e)],inventarioCocina:inv,updatedAt:new Date().toISOString()};
+          tx.update(stateDocRef,patch);writePublicMenu(tx,{...d,...patch});
+        });
+        closeCatalogDK();showToast("Catálogo actualizado.");
+      }catch(err){console.error(err);showToast(({DUPLICATE:"Ya existe un producto con ese nombre.",ACTIVE_ORDER:"El producto tiene pedidos activos. No puedes renombrarlo o cambiar su tipo todavía.",CATALOG_CHANGED:"Otro usuario editó este producto. Vuelve a abrirlo.",STOCK_EMPTY:"Primero registra stock mayor a cero."})[err.message]||"No se pudo guardar el producto.");}
+      finally{$("catalogDKSave").disabled=false;}
     };
 
     // Actualiza únicamente disponibilidad/inventario mediante transacción.
@@ -954,6 +1051,8 @@
         const snap = await tx.get(stateDocRef);
         if (!snap.exists()) throw new Error("STATE_NOT_FOUND");
         const d = snap.data();
+        if(tipo==="platos"&&!(Array.isArray(d.platosCarta)?d.platosCarta:DEFAULT_PLATOS).some(p=>p.name===nombre))throw new Error("CATALOG_CHANGED");
+        if(tipo==="entradas"&&!catalogEntries(d).includes(nombre))throw new Error("CATALOG_CHANGED");
         const inv = {
           platos: { ...(d.inventarioCocina?.platos || {}) },
           entradas: { ...(d.inventarioCocina?.entradas || {}) },
@@ -1041,7 +1140,7 @@
           const snap = await tx.get(stateDocRef);
           if (!snap.exists()) throw new Error("STATE_NOT_FOUND");
           const d = snap.data();
-          const catalog = Array.isArray(d.platosCarta) && d.platosCarta.length ? d.platosCarta : DEFAULT_PLATOS;
+          const catalog = Array.isArray(d.platosCarta) ? d.platosCarta : DEFAULT_PLATOS;
           const next = catalog.map(p => p.name === name ? { ...p, tier: num } : p);
           tx.set(stateDocRef, { platosCarta: next, updatedAt: new Date().toISOString() }, { merge: true });
           writePublicMenu(tx, { ...d, platosCarta: next });
@@ -1075,13 +1174,16 @@
       // Al abrir una comanda existente, cargar lo ya enviado para permitir editarlo sin duplicarlo.
       const existingToday = (t.items || []).filter(i => !i.fechaKey || i.fechaKey === todayKey());
       if (existingToday.length) {
-        modalLines = existingToday.map(i => ({ ...i, label: i.name || i.label, tipo: (ENTRADAS_ALL.includes(i.name || i.label) ? "entrada" : "plato"), qty: Number(i.qty || 1), price: Number(i.price || 0), guarniciones: i.guarniciones || [], presa: i.presa || "Aleatorio", sin: i.sin || [], nota: i.nota || "" }));
+        modalLines = existingToday.map(i => ({ ...i, label: i.name || i.label, tipo: ((i.tipo === "entrada" || entradasCarta.includes(i.name || i.label)) ? "entrada" : "plato"), qty: Number(i.qty || 1), price: Number(i.price || 0), guarniciones: i.guarniciones || [], presa: i.presa || "Aleatorio", sin: i.sin || [], nota: i.nota || "" }));
       } else { loadDraftLocal(); }
       let modality = t.modalidad || (tables.includes(t) ? "mesa" : "llevar_bolsa");
       if (modality === "llevar") modality = "llevar_bolsa";
       document.getElementById("modalTitle").textContent = `Comanda · ${t.label}`;
       document.getElementById("btnEnviarComanda").textContent = editingExistingOrderDK ? "Guardar cambios y actualizar cocina" : "Enviar a Cocina";
       document.getElementById("selModalidadPedido").value = modality;
+      draftModeDK=modality;
+      document.getElementById("selModalidadPedido").disabled=!!t.paid;
+      document.getElementById("addressBlockDK").classList.toggle("hidden",modality!=="delivery");
       document.getElementById("inpApodo").value = t.apodo || "";
       document.getElementById("inpDireccion").value = t.direccion || "";
       document.getElementById("dkPrecomandaView").classList.add("hidden");
@@ -1095,11 +1197,14 @@
     window.volverPrecomandaDK = () => { document.getElementById("dkPrecomandaView").classList.add("hidden"); document.getElementById("dkCartaView").classList.remove("hidden"); renderCartaDK(); renderPrecomandaDK(); };
     window.toggleSoloEntradasDK = () => { document.getElementById("dkEntradasGrid")?.scrollIntoView({ behavior: "smooth", block: "center" }); };
     window.focusCartaSearchDK = () => { setTimeout(() => document.getElementById("dkSearchCarta")?.scrollIntoView({behavior:"smooth", block:"start"}), 250); };
+    let draftModeDK="mesa";
     window.actualizarModalidadDK = () => {
       const t = findOrder(selectedTableId);
-      if (t) t.modalidad = document.getElementById("selModalidadPedido").value;
+      document.getElementById("addressBlockDK").classList.toggle("hidden",currentOrderModalidad()!=="delivery");
       // Recalcular el precio de los platos añadidos para la modalidad elegida.
-      modalLines.forEach(line => { if (line.tipo === "plato") line.price = roundMoney(precioCombo(line.label, currentOrderModalidad()) + (line.presentacion === "taper" && currentOrderModalidad() !== "llevar_taper" ? 1 : 0)); });
+      const nextMode=currentOrderModalidad();
+      modalLines.forEach(line=>{if(line.tipo==="plato")line.price=roundMoney(Number(line.price)-modeCharge(draftModeDK,line.presentacion)+modeCharge(nextMode,line.presentacion));});
+      draftModeDK=nextMode;
       saveDraftLocal(); renderCartaDK(); renderPrecomandaDK();
     };
 
@@ -1125,7 +1230,7 @@
 
     window.addLineaDK = (label, price, tipo) => {
       if (tipo === "entrada") { window.cambiarEntradaDK(label, 1); return; }
-      const defG = label.toLowerCase().includes("cabrito") ? ["Frejol", "Arroz", "Ensalada"].filter(g => guarnicionesHoy.includes(g)) : (guarnicionesHoy.includes("Frejol") ? ["Frejol"] : (guarnicionesHoy[0] ? [guarnicionesHoy[0]] : []));
+      const defG = (label.toLowerCase().includes("cabrito") ? ["Frejol","Arroz","Ensalada"] : ["Arroz","Frejol"]).filter(g => sidesFor(label).includes(g));
       const existing = modalLines.find(l => l.tipo === "plato" && l.label === label && !l.nota && !(l.sin?.length) && (l.presa || "Aleatorio") === "Aleatorio" && JSON.stringify(l.guarniciones || []) === JSON.stringify(defG));
       if (existing) existing.qty += 1;
       else modalLines.push({ id: "it_" + (lineSeq++) + "_" + Date.now(), label, name: label, tipo, qty: 1, price: roundMoney(price), guarniciones: tipo === "plato" ? defG : [], presa: tipo === "plato" ? "Aleatorio" : "", sin: [], nota: "", presentacion: "plato", done: false });
@@ -1159,7 +1264,7 @@
       const extras = Math.max(0, entradas - platos);
       const sub = getModalSubtotalDK();
       document.getElementById("modalSubtotal").textContent = fmt(sub);
-      document.getElementById("btnEnviarComanda").disabled = modalLines.length === 0;
+      document.getElementById("btnEnviarComanda").disabled = modalLines.length === 0 || !!findOrder(selectedTableId)?.paid;
       document.getElementById("dkCountSummary").textContent = `${platos} platos · ${entradas} entradas`;
       if (!modalLines.length) { el.innerHTML = '<div class="text-center text-xs text-[#8C7B6A] py-3">Selecciona platos y entradas para comenzar.</div>'; return; }
       el.innerHTML = modalLines.map((l, i) => `
@@ -1184,56 +1289,63 @@
       renderEditChipsDK(); document.getElementById("dkEditItemModal").classList.remove("hidden");
     };
     window.cerrarEditItemDK = () => document.getElementById("dkEditItemModal").classList.add("hidden");
-    window.toggleGuarnicionDK = (g) => { tempGuarnicion = tempGuarnicion.includes(g) ? tempGuarnicion.filter(x => x !== g) : [...tempGuarnicion, g]; tempSin = tempSin.filter(x => x !== g); renderEditChipsDK(); };
+    window.toggleGuarnicionDK = (g) => { if(!sidesFor(modalLines[editIdxDK]?.label).includes(g))return; if(!tempGuarnicion.includes(g)&&tempGuarnicion.length>=3){showToast("Máximo 3 acompañamientos.");return;} tempGuarnicion = tempGuarnicion.includes(g) ? tempGuarnicion.filter(x => x !== g) : [...tempGuarnicion, g]; tempSin = tempSin.filter(x => x !== g); renderEditChipsDK(); };
     window.toggleSinDK = (g) => { tempSin = tempSin.includes(g) ? tempSin.filter(x => x !== g) : [...tempSin, g]; if (tempSin.includes(g)) tempGuarnicion = tempGuarnicion.filter(x => x !== g); renderEditChipsDK(); };
     window.selectPresaDK = (p) => { tempPresa = p; renderEditChipsDK(); };
     window.selectPresentacionDK = (p) => { tempPresentacionDK = p; renderEditChipsDK(); };
     function renderEditChipsDK() {
-      document.getElementById("dkGuarnicionChips").innerHTML = guarnicionesHoy.map(g => `<button onclick="toggleGuarnicionDK('${g.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempGuarnicion.includes(g) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC]"}">${g}</button>`).join("") || '<span class="text-xs text-[#7A6B5C]">Sin guarniciones habilitadas.</span>';
+      document.getElementById("dkGuarnicionChips").innerHTML = sidesFor(modalLines[editIdxDK]?.label).map(g => `<button onclick="toggleGuarnicionDK('${g.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempGuarnicion.includes(g) ? "bg-sageBg border-sageBorder text-[#244032]" : "bg-white border-[#DDD0BC]"}">${g}</button>`).join("") || '<span class="text-xs text-[#7A6B5C]">Sin guarniciones habilitadas.</span>';
       document.getElementById("dkPresaChips").innerHTML = PRESAS_DK.map(p => `<button onclick="selectPresaDK('${p}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempPresa === p ? "bg-terracotta border-terracotta text-white" : "bg-white border-[#DDD0BC]"}">${p}</button>`).join("");
       document.getElementById("dkPresentacionChips").innerHTML = ["plato","taper"].map(p => `<button onclick="selectPresentacionDK('${p}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempPresentacionDK === p ? "bg-terracotta border-terracotta text-white" : "bg-white border-[#DDD0BC]"}">${p === "plato" ? "🍽️ Plato" : "🥡 Táper (+S/1)"}</button>`).join("");
-      document.getElementById("dkSinChips").innerHTML = guarnicionesHoy.map(g => `<button onclick="toggleSinDK('${g.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempSin.includes(g) ? "bg-occBg border-occBorder text-[#6B2A19]" : "bg-white border-[#DDD0BC]"}">Sin ${g}</button>`).join("");
+      document.getElementById("dkSinChips").innerHTML = allowedSides(platosCarta.find(p=>p.name===modalLines[editIdxDK]?.label)).map(g => `<button onclick="toggleSinDK('${g.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${tempSin.includes(g) ? "bg-occBg border-occBorder text-[#6B2A19]" : "bg-white border-[#DDD0BC]"}">Sin ${g}</button>`).join("");
     }
     window.guardarEditItemDK = () => {
       if (editIdxDK !== null && modalLines[editIdxDK]) {
+        const stillAllowed=sidesFor(modalLines[editIdxDK].label);
+        if(tempGuarnicion.some(g=>!stillAllowed.includes(g))){showToast("Cocina cambió las guarniciones. Revisa tu selección.");tempGuarnicion=tempGuarnicion.filter(g=>stillAllowed.includes(g));renderEditChipsDK();return;}
         modalLines[editIdxDK].guarniciones = [...tempGuarnicion]; modalLines[editIdxDK].presa = tempPresa;
         modalLines[editIdxDK].sin = [...tempSin]; modalLines[editIdxDK].nota = document.getElementById("dkItemNote").value.trim();
-        modalLines[editIdxDK].presentacion = tempPresentacionDK;
-        modalLines[editIdxDK].price = roundMoney(precioCombo(modalLines[editIdxDK].label, currentOrderModalidad()) + (tempPresentacionDK === "taper" && currentOrderModalidad() !== "llevar_taper" ? 1 : 0));
+        const line=modalLines[editIdxDK],mode=currentOrderModalidad();
+        line.price=roundMoney(Number(line.price)-modeCharge(mode,line.presentacion)+modeCharge(mode,tempPresentacionDK));
+        line.presentacion=tempPresentacionDK;
         saveDraftLocal();
       }
       cerrarEditItemDK(); renderCartaDK(); renderPrecomandaDK();
     };
 
-    window.guardarDatosPedidoDK = async () => {
-      if (!currentRole) { showToast("Inicia sesión para guardar los datos."); return; }
-      const t = findOrder(selectedTableId);
-      if (!t) { showToast("No se encontró el pedido."); return; }
-      try {
-        t.startedAt = t.startedAt || new Date().toISOString();
-        t.apodo = document.getElementById("inpApodo").value.trim();
-        t.direccion = document.getElementById("inpDireccion").value.trim();
-        if (!tables.includes(t)) {
-          t.modalidad = document.getElementById("selModalidadPedido").value;
-          const tipo = t.modalidad === "delivery" ? "Delivery" : "Llevar";
-          t.label = `${tipo}${t.apodo ? " · " + t.apodo : " #" + String(t.id).replace("EXT-", "")}`;
-        }
-        await persistFirestore();
-        document.getElementById("modalTitle").textContent = `Comanda · ${t.label}`;
-        renderAll(); showToast("Apodo y dirección guardados.");
-      } catch (err) {
-        console.error("Error al guardar datos del pedido:", err);
-        showToast("No se pudieron guardar los datos. Revisa la conexión.");
-      }
+    function modeCharge(mode, presentation) { return (mode==="mesa"||!mode?0:1)+(presentation==="taper"&&mode!=="llevar_taper"?1:0); }
+    function modeLabel(mode){return mode==="delivery"?"Delivery":mode==="llevar_taper"?"Para llevar · táper":mode==="llevar_bolsa"||mode==="llevar"?"Para llevar":"Mesa";}
+    function externalLabel(id,mode,alias){const tipo=mode==="mesa"?"Mesa":mode==="delivery"?"Delivery":"Llevar";return tipo+(alias?" · "+alias:" #"+String(id).replace("EXT-",""));}
+    window.guardarDatosPedidoDK=async()=>{
+      if(!currentRole)return;
+      const id=selectedTableId,t=findOrder(id);if(!t)return;
+      const alias=document.getElementById("inpApodo").value.trim().slice(0,60), direction=document.getElementById("inpDireccion").value.trim().slice(0,180), mode=document.getElementById("selModalidadPedido").value;
+      try{
+        const updated=await runTransaction(db,async tx=>{
+          const snap=await tx.get(stateDocRef);if(!snap.exists())throw new Error("STATE_NOT_FOUND");const d=snap.data();
+          const isTable=tables.some(x=>x.id===id), key=isTable?"tables":"pedidosExternos", list=[...(d[key]||[])];
+          const index=list.findIndex(x=>x.id===id), old=index>=0?list[index]:t;
+          const nextMode=old.paid?(old.modalidad||(isTable?"mesa":"llevar_bolsa")):mode;
+          const oldMode=old.modalidad||(isTable?"mesa":"llevar_bolsa");
+          const patch={...old,apodo:alias,direccion:direction,modalidad:nextMode};
+          if(!isTable){patch.label=externalLabel(id,nextMode,alias);patch.fechaKey=old.fechaKey||todayKey();}
+          if(!old.paid&&oldMode!==nextMode)patch.items=(old.items||[]).map(i=>i.tipo==="entrada"||(!i.tipo&&catalogEntries(d).includes(i.name||i.label))?i:{...i,price:roundMoney(Number(i.price||0)-modeCharge(oldMode,i.presentacion)+modeCharge(nextMode,i.presentacion))});
+          if(index>=0)list[index]=patch;else list.push(patch);
+          tx.update(stateDocRef,{[key]:list,...(!isTable?{ultimoIdExterno:Math.max(Number(d.ultimoIdExterno||0),ultimoIdExterno)}:{}),updatedAt:new Date().toISOString()});return patch;
+        });
+        Object.assign(t,updated);
+        document.getElementById("modalTitle").textContent="Comanda · "+updated.label;
+        renderAll();showToast("Datos y modalidad guardados.");
+      }catch(err){console.error(err);showToast("No se pudieron guardar los datos.");}
     };
 
-    function collectKitchenRequirements(items) {
+    function collectKitchenRequirements(items, d=null) {
       const req = { platos: {}, entradas: {}, guarniciones: {} };
       (items || []).forEach(item => {
         const name = item.name || item.label || "";
         const qty = Math.max(0, Number(item.qty || 0));
-        if (DEFAULT_PLATOS.some(p => p.name === name)) req.platos[name] = (req.platos[name] || 0) + qty;
-        if (ENTRADAS_ALL.includes(name)) req.entradas[name] = (req.entradas[name] || 0) + qty;
+        const entry=item.tipo==="entrada" || (!item.tipo && (d?catalogEntries(d):entradasCarta).includes(name));
+        if(entry)req.entradas[name]=(req.entradas[name]||0)+qty;else req.platos[name]=(req.platos[name]||0)+qty;
         (item.guarniciones || []).forEach(g => { req.guarniciones[g] = (req.guarniciones[g] || 0) + qty; });
       });
       return req;
@@ -1284,10 +1396,17 @@
           if (isTable) nextTables.push(target); else nextExternal.push(target);
         }
 
+        if(target.paid)throw new Error("ORDER_PAID");
         const previousToday = (target.items || []).filter(i => !i.fechaKey || i.fechaKey === today);
         const olderItems = (target.items || []).filter(i => i.fechaKey && i.fechaKey !== today);
-        const prevReq = collectKitchenRequirements(previousToday);
-        const nextReq = collectKitchenRequirements(todayLines);
+        const prevReq = collectKitchenRequirements(previousToday,d);
+        const nextReq = collectKitchenRequirements(todayLines,d);
+        const latestCatalog=Array.isArray(d.platosCarta)?d.platosCarta:DEFAULT_PLATOS;
+        const sideUsage=(lines,name,g)=>lines.filter(i=>(i.name||i.label)===name&&(i.guarniciones||[]).includes(g)).reduce((n,i)=>n+Number(i.qty||0),0);
+        for(const i of todayLines.filter(i=>i.tipo==="plato")){
+          const name=i.name||i.label, allowed=allowedSides(latestCatalog.find(p=>p.name===name));
+          for(const g of i.guarniciones||[])if(!allowed.includes(g)&&sideUsage(todayLines,name,g)>sideUsage(previousToday,name,g))throw new Error("UNAVAILABLE:"+name+" con "+g);
+        }
         const inv = {
           platos: { ...(d.inventarioCocina?.platos || {}) },
           entradas: { ...(d.inventarioCocina?.entradas || {}) },
@@ -1368,6 +1487,7 @@
       try {
         const localOrder = findOrder(selectedTableId);
         if (!localOrder) throw new Error("ORDER_NOT_FOUND");
+        if(localOrder.paid){showToast("No se puede modificar una comanda ya cobrada.");return;}
         const today = todayKey();
         localOrder.startedAt = localOrder.startedAt || new Date().toISOString();
         localOrder.apodo = document.getElementById("inpApodo").value.trim();
@@ -1375,8 +1495,7 @@
         localOrder.modalidad = document.getElementById("selModalidadPedido").value;
         if (!tables.includes(localOrder)) {
           localOrder.fechaKey = today;
-          const tipo = localOrder.modalidad === "delivery" ? "Delivery" : "Llevar";
-          localOrder.label = `${tipo}${localOrder.apodo ? " · " + localOrder.apodo : " #" + String(localOrder.id).replace("EXT-", "")}`;
+          localOrder.label=externalLabel(localOrder.id,localOrder.modalidad,localOrder.apodo);
         }
 
         let entradasIncluidasRestantes = platos;
@@ -1477,7 +1596,7 @@
     window.liberarMesaDK = async (id) => {
       const t=findOrder(id); if(!t || !tables.includes(t) || !t.paid) return;
       if(!confirm(`¿Liberar ${t.label}? Confirma que los clientes ya se retiraron.`)) return;
-      t.status="libre"; t.items=[]; t.paid=false; t.payment=null; t.paidAt=null; t.startedAt=null; t.apodo=""; t.direccion="";
+      t.status="libre"; t.items=[]; t.paid=false; t.payment=null; t.paidAt=null; t.startedAt=null; t.apodo=""; t.direccion=""; t.modalidad="mesa";
       await persistFirestore(); renderAll(); showToast(`${t.label} está libre.`);
     };
     window.abrirMoverMesaDK = (id) => {
@@ -1485,14 +1604,14 @@
       const options=tables.filter(t=>t.id!==id && t.status==="libre");
       if(!options.length){showToast("No hay mesas libres para mover el consumo.");return;}
       document.getElementById("moverMesaInfo").textContent=`Mover consumo de ${from.label}.`;
-      document.getElementById("selMesaDestino").innerHTML=options.map(t=>`<option value="${t.id}">${t.label}</option>`).join("");
+      document.getElementById("selMesaDestino").innerHTML=options.map(t=>`<option value="${t.id}">${escapeHtml(t.label)}</option>`).join("");
       window._moveFromIdDK=id; document.getElementById("moverMesaModal").classList.remove("hidden");
     };
     window.confirmarMoverMesaDK = async () => {
       const from=findOrder(window._moveFromIdDK), to=findOrder(document.getElementById("selMesaDestino").value);
       if(!from || !to || !tables.includes(to) || to.status!=="libre") return;
       Object.assign(to,{status:from.status,items:from.items||[],pax:from.pax,apodo:from.apodo||"",direccion:from.direccion||"",paid:!!from.paid,payment:from.payment||null,paidAt:from.paidAt||null,modalidad:from.modalidad||"mesa"});
-      Object.assign(from,{status:"libre",items:[],paid:false,payment:null,paidAt:null,startedAt:null,apodo:"",direccion:""});
+      Object.assign(from,{status:"libre",items:[],paid:false,payment:null,paidAt:null,startedAt:null,apodo:"",direccion:"",modalidad:"mesa"});
       selectedTableId=to.id; window.selectedTableId=to.id;
       await persistFirestore(); document.getElementById("moverMesaModal").classList.add("hidden"); renderAll(); showToast(`Consumo movido a ${to.label}.`);
     };
@@ -1523,7 +1642,7 @@
         <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3"><div class="text-xs text-[#7A6B5C]">Por cobrar</div><div class="text-lg font-bold text-terracotta">${fmt(porCobrar)}</div></div>
         <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3"><div class="text-xs text-[#7A6B5C]">Pendientes</div><div class="text-lg font-bold">${pend.length}</div></div>
         <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-3"><div class="text-xs text-[#7A6B5C]">Tickets hoy</div><div class="text-lg font-bold">${todaySales.length}</div></div>`;
-      document.getElementById("cajaPendingList").innerHTML = pend.map(t => `<div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-[#E6DAC8] text-xs"><strong>${t.label}</strong><div class="flex gap-2 items-center"><span>${fmt(getTotal(t))}</span><button onclick="abrirCobro('${t.id}')" class="px-2.5 py-1 rounded-lg bg-sageBg border border-sageBorder font-bold">Cobrar</button></div></div>`).join("") || '<div class="text-xs text-[#7A6B5C]">Sin pendientes.</div>';
+      document.getElementById("cajaPendingList").innerHTML = pend.map(t => `<div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-[#E6DAC8] text-xs"><strong>${escapeHtml(t.label)}${t.apodo&&tables.includes(t)?" · "+escapeHtml(t.apodo):""}</strong><div class="flex gap-2 items-center"><span>${fmt(getTotal(t))}</span><button onclick="abrirCobro('${t.id}')" class="px-2.5 py-1 rounded-lg bg-sageBg border border-sageBorder font-bold">Cobrar</button></div></div>`).join("") || '<div class="text-xs text-[#7A6B5C]">Sin pendientes.</div>';
       document.getElementById("cajaHistoryList").innerHTML = allHistory.map(s => {
         const dt = s.dateTime ? new Date(s.dateTime) : null;
         const fecha = dt && !Number.isNaN(dt.getTime()) ? dt.toLocaleDateString("es-PE",{day:"2-digit",month:"2-digit",year:"numeric"}) : (s.fechaKey || "Fecha no registrada");
@@ -1532,7 +1651,7 @@
       }).join("") || '<div class="text-xs text-[#7A6B5C]">Sin pedidos registrados.</div>';
     }
 
-    function renderAll() { renderSalon(); renderCocina(); renderCaja(); }
+    function renderAll() { renderSalon(); renderCocina(); renderCaja(); if(!document.getElementById("comandaModal").classList.contains("hidden"))renderCartaDK(); }
   </script>
 </body>
 </html>
