@@ -144,7 +144,7 @@
         <button onclick="switchTab('cocina')" id="nav-desk-cocina" class="desk-tab nav-action px-3.5 py-2 rounded-xl text-sm font-medium text-[#5A5048]">
           👨‍🍳 Pedidos en Cocina <span id="badgeCocinaDesk" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta/15 text-terracotta">0</span>
         </button>
-        <button onclick="switchTab('caja')" id="nav-desk-caja" class="desk-tab nav-action admin-only px-3.5 py-2 rounded-xl text-sm font-medium text-[#5A5048]">💰 Caja / Facturación</button>
+        <button onclick="switchTab('caja')" id="nav-desk-caja" class="desk-tab nav-action admin-only px-3.5 py-2 rounded-xl text-sm font-medium text-[#5A5048]">💰 Caja <span data-web-badge class="hidden rounded-full bg-terracotta text-white px-1.5 text-[10px]">0</span> / Facturación</button>
       </div>
     </nav>
 
@@ -264,6 +264,10 @@
           <h2 class="text-xl font-bold">Caja del Día</h2>
           <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-xs font-bold">Salón</button>
         </div>
+        <section class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2"><div><h3 class="font-bold text-base">Pedidos de la carta digital <span id="webCount" class="rounded-full bg-terracotta text-white px-2 py-0.5 text-xs">0</span></h3><p class="text-xs text-[#7A6B5C]">Confirma disponibilidad antes de enviar a cocina.</p></div><span id="webConnection" class="text-xs text-[#7A6B5C]">Conectando…</span></div>
+          <div id="webPendingList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+        </section>
         <div id="cajaKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-2">
@@ -283,7 +287,7 @@
       <button onclick="switchTab('salon')" class="flex flex-col items-center justify-center gap-0.5 py-2"><span class="text-lg">🍽️</span><span>Salón</span></button>
       <button onclick="openComandaModal(selectedTableId)" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[#E98768] font-bold"><span class="text-lg">📝</span><span>Comanda</span></button>
       <button onclick="switchTab('cocina')" class="flex flex-col items-center justify-center gap-0.5 py-2"><span class="text-lg">👨‍🍳</span><span>Cocina <span id="badgeCocinaMob">0</span></span></button>
-      <button onclick="switchTab('caja')" class="admin-only flex flex-col items-center justify-center gap-0.5 py-2"><span class="text-lg">💰</span><span>Caja</span></button>
+      <button onclick="switchTab('caja')" class="admin-only flex flex-col items-center justify-center gap-0.5 py-2"><span class="text-lg">💰</span><span>Caja <b data-web-badge class="hidden rounded-full bg-terracotta text-white px-1.5">0</b></span></button>
     </nav>
   </div>
 
@@ -395,7 +399,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, collection, query, where, limit, getDocFromServer, setDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // Configuración REAL de la aplicación web D' Katty (Firebase Console).
     const firebaseConfig = {
@@ -613,7 +617,7 @@
       const appShell = document.getElementById("appShell");
       if (!user) {
         if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
-        clearTimeout(projectionRetry); publishedSignature = null;
+        clearTimeout(projectionRetry); publishedSignature = null; stopWebOrders();
         currentRole = null;
         document.getElementById("userRoleBadge").textContent = "";
         loginScreen.classList.remove("hidden");
@@ -634,6 +638,7 @@
       loginScreen.classList.add("hidden");
       appShell.classList.remove("hidden");
       startRealtimeSync();
+      if(currentRole==="ADMIN")startWebOrders();else stopWebOrders();
       if (readyTickerDK) clearInterval(readyTickerDK);
       readyTickerDK = setInterval(() => { if(currentRole) { renderWaiterReadyDK(); renderSalon(); } }, 60000);
     }, (err) => {
@@ -695,7 +700,17 @@
       });
     }
 
+    let generalBaseline=null;
+    const canonicalDK=x=>Array.isArray(x)?x.map(canonicalDK):x&&typeof x==="object"?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonicalDK(x[k])])):x;
+    const generalSignature=d=>JSON.stringify(canonicalDK([d.tables||[],d.pedidosExternos||[],d.salesHistory||[],d.ultimoIdExterno||0]));
+    function restoreGeneral(d){
+      if(Array.isArray(d.tables))d.tables.forEach(st=>{const t=tables.find(x=>x.id===st.id);if(t)Object.assign(t,st);});
+      if(Array.isArray(d.pedidosExternos))pedidosExternos=d.pedidosExternos;
+      if(Array.isArray(d.salesHistory))salesHistory=d.salesHistory;
+      ultimoIdExterno=Number(d.ultimoIdExterno||0);generalBaseline=generalSignature(d);
+    }
     function startRealtimeSync() {
+      generalBaseline=null;
       publishedSignature = null;
       if (unsubFirestore) unsubFirestore();
       // Render inicial: la interfaz no queda vacía mientras llega Firestore.
@@ -708,6 +723,7 @@
           return;
         }
         const d = snap.data();
+        if (!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)generalBaseline=generalSignature(d);
         if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) publishIfChanged(d);
         if (Array.isArray(d.tables)) d.tables.forEach(st => { const t = tables.find(x => x.id === st.id); if (t) Object.assign(t, st); });
         if (Array.isArray(d.platosCarta)) platosCarta = d.platosCarta;
@@ -735,19 +751,18 @@
     }
 
     async function persistFirestore() {
-      const today = todayKey();
-      const cleanSales = salesHistory.slice(0, 500);
-      await setDoc(stateDocRef, {
-        fechaKey: today,
-        tables,
-        pedidosExternos: pedidosExternos.filter(p => p.fechaKey === today),
-        salesHistory: cleanSales,
-        // El catálogo se cambia mediante transacción de precio.
-        // Disponibilidad e inventario se escriben exclusivamente con runTransaction
-        // para evitar que una actualización general con datos antiguos los sobrescriba.
-        ultimoIdExterno,
-        updatedAt: new Date().toISOString()
-      }, { merge: true });
+      const baseline=generalBaseline,today=todayKey();
+      const patch=JSON.parse(JSON.stringify({fechaKey:today,tables,pedidosExternos:pedidosExternos.filter(p=>p.fechaKey===today||!p.paid),salesHistory:salesHistory.slice(0,500),ultimoIdExterno,updatedAt:new Date().toISOString()}));
+      try{
+        await runTransaction(db,async tx=>{
+          const snap=await tx.get(stateDocRef);
+          if(!snap.exists()||baseline===null||generalSignature(snap.data())!==baseline)throw new Error("La información cambió en otro dispositivo. Revisa y vuelve a intentar.");
+          tx.update(stateDocRef,patch);
+        });
+      }catch(err){
+        try{const snap=await getDocFromServer(stateDocRef);if(snap.exists())restoreGeneral(snap.data());renderAll();}catch(e){console.error(e);}
+        showToast(err.message||"No se pudo guardar. Reintenta.");throw err;
+      }
     }
 
     function findOrder(id) { return tables.find(x => x.id === id) || pedidosExternos.find(x => x.id === id); }
@@ -895,6 +910,7 @@
         <div class="font-bold text-2xl mb-1">${escapeHtml(t.label)}</div>
         <div class="text-xs text-[#7A6B5C] mb-2">${t.paid ? "🟡 Pagada · liberar" : (t.status === "libre" ? "🟢 Libre" : (t.status === "por_pagar" ? "🟡 Por pagar" : (t.status === "reservada" ? "🔵 Reservada" : "🔴 Ocupada")))} · ${t.pax} pax ${orderStartedAt(t) ? `· ${elapsedLabel(orderStartedAt(t))}` : ""}</div>
         ${t.apodo ? `<div class="text-xs text-[#6E6053] mb-1">👤 ${escapeHtml(t.apodo)}</div>` : ""}${t.direccion ? `<div class="text-xs text-[#6E6053] mb-3">📍 ${escapeHtml(t.direccion)}</div>` : ""}
+        ${t.comentarioWeb?`<div class="text-xs text-[#9A4A36] mb-2">Comentario web: ${escapeHtml(t.comentarioWeb)}</div>`:""}
         <button onclick="openComandaModal('${t.id}')" class="w-full py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm mb-2">+ Nueva Comanda / Agregar</button>
         ${total > 0 && !t.paid ? `<button onclick="abrirCobro('${t.id}')" class="w-full py-2 rounded-xl bg-sageBg border border-sageBorder text-[#244032] font-bold text-sm mb-2">💳 Cobrar</button>` : ""}
         ${t.paid && tables.includes(t) ? `<div class="rounded-xl bg-[#FBF3D9] border border-[#D8B85B] p-2 text-xs font-bold text-[#6B5419] mb-2">✓ Pagada · sigue ocupada</div><button onclick="liberarMesaDK('${t.id}')" class="w-full py-2 rounded-xl bg-[#F6E8B9] border border-[#D8B85B] text-[#6B5419] font-bold text-sm mb-2">Liberar</button>` : ""}
@@ -926,6 +942,8 @@
         <div class="bg-[#FCF9F4] rounded-2xl border-2 border-occBorder p-4 space-y-2">
           <div class="font-bold text-base">${escapeHtml(t.label)}</div><div class="text-xs font-semibold text-[#587363]">${modeLabel(t.modalidad||(tables.includes(t)?"mesa":"llevar_bolsa"))}</div>
           ${t.apodo ? `<div class="text-xs text-[#6E6053]">👤 ${escapeHtml(t.apodo)}</div>` : ""}
+          ${t.webReference?`<div class="text-[10px] font-bold text-[#587363]">🌐 Carta web · #${escapeHtml(t.webReference.slice(-8).toUpperCase())}</div>`:""}
+          ${t.comentarioWeb?`<div class="text-xs text-[#9A4A36]">Comentario: ${escapeHtml(t.comentarioWeb)}</div>`:""}
           ${t.direccion ? `<div class="text-xs text-[#6E6053]">📍 ${escapeHtml(t.direccion)}</div>` : ""}
           ${t.items.filter(i => (!i.fechaKey || i.fechaKey === today) && !i.done).map(i => `
             <div class="text-xs bg-white p-2.5 rounded-xl border border-[#E6DAC8] flex items-center justify-between gap-2">
@@ -1159,17 +1177,20 @@
 
     window.nuevoPedidoExterno = () => {
       ultimoIdExterno += 1;
-      const id = "EXT-" + ultimoIdExterno;
+      const id = "EXT-" + ultimoIdExterno + "-" + crypto.randomUUID().slice(0,8);
       pedidosExternos.push({ id, fechaKey: todayKey(), label: "Pedido #" + ultimoIdExterno, modalidad: "llevar_bolsa", apodo: "", direccion: "", status: "ocupada", items: [], paid: false });
       openComandaModal(id);
     };
 
+    let openedOrderSignature=null;
+    const orderItemSignature=t=>JSON.stringify(canonicalDK([t?.items||[],!!t?.paid,t?.status||"libre"]));
     window.openComandaModal = (id) => {
       if (!id) { showToast("Selecciona una mesa o crea un pedido externo."); return; }
       selectedTableId = id;
       window.selectedTableId = id;
       const t = findOrder(id);
       if (!t) { showToast("No se encontró el pedido seleccionado."); return; }
+      openedOrderSignature=orderItemSignature(t);
       editingExistingOrderDK = (t.items || []).some(i => !i.fechaKey || i.fechaKey === todayKey());
       // Al abrir una comanda existente, cargar lo ya enviado para permitir editarlo sin duplicarlo.
       const existingToday = (t.items || []).filter(i => !i.fechaKey || i.fechaKey === todayKey());
@@ -1315,7 +1336,7 @@
 
     function modeCharge(mode, presentation) { return (mode==="mesa"||!mode?0:1)+(presentation==="taper"&&mode!=="llevar_taper"?1:0); }
     function modeLabel(mode){return mode==="delivery"?"Delivery":mode==="llevar_taper"?"Para llevar · táper":mode==="llevar_bolsa"||mode==="llevar"?"Para llevar":"Mesa";}
-    function externalLabel(id,mode,alias){const tipo=mode==="mesa"?"Mesa":mode==="delivery"?"Delivery":"Llevar";return tipo+(alias?" · "+alias:" #"+String(id).replace("EXT-",""));}
+    function externalLabel(id,mode,alias){const tipo=mode==="mesa"?"Mesa":mode==="delivery"?"Delivery":"Llevar";return tipo+(alias?" · "+alias:" #"+(String(id).startsWith("WEB-")?String(id).slice(-8).toUpperCase():String(id).replace("EXT-","").split("-")[0]));}
     window.guardarDatosPedidoDK=async()=>{
       if(!currentRole)return;
       const id=selectedTableId,t=findOrder(id);if(!t)return;
@@ -1325,6 +1346,7 @@
           const snap=await tx.get(stateDocRef);if(!snap.exists())throw new Error("STATE_NOT_FOUND");const d=snap.data();
           const isTable=tables.some(x=>x.id===id), key=isTable?"tables":"pedidosExternos", list=[...(d[key]||[])];
           const index=list.findIndex(x=>x.id===id), old=index>=0?list[index]:t;
+          if(openedOrderSignature!==orderItemSignature(old))throw new Error("La comanda cambió. Vuelve a abrirla.");
           const nextMode=old.paid?(old.modalidad||(isTable?"mesa":"llevar_bolsa")):mode;
           const oldMode=old.modalidad||(isTable?"mesa":"llevar_bolsa");
           const patch={...old,apodo:alias,direccion:direction,modalidad:nextMode};
@@ -1334,6 +1356,7 @@
           tx.update(stateDocRef,{[key]:list,...(!isTable?{ultimoIdExterno:Math.max(Number(d.ultimoIdExterno||0),ultimoIdExterno)}:{}),updatedAt:new Date().toISOString()});return patch;
         });
         Object.assign(t,updated);
+        openedOrderSignature=orderItemSignature(updated);
         document.getElementById("modalTitle").textContent="Comanda · "+updated.label;
         renderAll();showToast("Datos y modalidad guardados.");
       }catch(err){console.error(err);showToast("No se pudieron guardar los datos.");}
@@ -1397,6 +1420,7 @@
         }
 
         if(target.paid)throw new Error("ORDER_PAID");
+        if(openedOrderSignature!==orderItemSignature(target))throw new Error("La comanda cambió. Ciérrala y vuelve a abrirla antes de enviar.");
         const previousToday = (target.items || []).filter(i => !i.fechaKey || i.fechaKey === today);
         const olderItems = (target.items || []).filter(i => i.fechaKey && i.fechaKey !== today);
         const prevReq = collectKitchenRequirements(previousToday,d);
@@ -1456,6 +1480,7 @@
         tx.set(stateDocRef, {
           tables: nextTables,
           pedidosExternos: nextExternal,
+          ultimoIdExterno:Math.max(Number(d.ultimoIdExterno||0),ultimoIdExterno),
           inventarioCocina: inv,
           platosDisponibles: available.platos,
           entradasHoy: available.entradas,
@@ -1485,7 +1510,8 @@
       const prevText = btn.textContent;
       btn.textContent = "Verificando disponibilidad...";
       try {
-        const localOrder = findOrder(selectedTableId);
+        const foundOrder=findOrder(selectedTableId);
+        const localOrder=foundOrder?JSON.parse(JSON.stringify(foundOrder)):null;
         if (!localOrder) throw new Error("ORDER_NOT_FOUND");
         if(localOrder.paid){showToast("No se puede modificar una comanda ya cobrada.");return;}
         const today = todayKey();
@@ -1584,7 +1610,7 @@
           breakdown[metodo] = total;
         }
         const paidNow = new Date();
-        const sale = { fechaKey:todayKey(), dateTime:paidNow.toISOString(), table:t.label, total, method:metodo, breakdown, time:paidNow.toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"}), orderId:t.id };
+        const sale = { fechaKey:todayKey(), dateTime:paidNow.toISOString(), table:t.label, total, method:metodo, breakdown, time:paidNow.toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"}), orderId:t.id, webReference:t.webReference||"" };
         salesHistory.unshift(sale); if(salesHistory.length>500) salesHistory.length=500;
         t.paid = true; t.paidAt = new Date().toISOString(); t.payment = { method:metodo, breakdown, total, paidAt:t.paidAt };
         if (tables.includes(t)) t.status = "ocupada";
@@ -1596,7 +1622,7 @@
     window.liberarMesaDK = async (id) => {
       const t=findOrder(id); if(!t || !tables.includes(t) || !t.paid) return;
       if(!confirm(`¿Liberar ${t.label}? Confirma que los clientes ya se retiraron.`)) return;
-      t.status="libre"; t.items=[]; t.paid=false; t.payment=null; t.paidAt=null; t.startedAt=null; t.apodo=""; t.direccion=""; t.modalidad="mesa";
+      t.status="libre"; t.items=[]; t.paid=false; t.payment=null; t.paidAt=null; t.startedAt=null; t.apodo=""; t.direccion=""; t.modalidad="mesa"; t.webReference=""; t.comentarioWeb="";
       await persistFirestore(); renderAll(); showToast(`${t.label} está libre.`);
     };
     window.abrirMoverMesaDK = (id) => {
@@ -1610,8 +1636,8 @@
     window.confirmarMoverMesaDK = async () => {
       const from=findOrder(window._moveFromIdDK), to=findOrder(document.getElementById("selMesaDestino").value);
       if(!from || !to || !tables.includes(to) || to.status!=="libre") return;
-      Object.assign(to,{status:from.status,items:from.items||[],pax:from.pax,apodo:from.apodo||"",direccion:from.direccion||"",paid:!!from.paid,payment:from.payment||null,paidAt:from.paidAt||null,modalidad:from.modalidad||"mesa"});
-      Object.assign(from,{status:"libre",items:[],paid:false,payment:null,paidAt:null,startedAt:null,apodo:"",direccion:"",modalidad:"mesa"});
+      Object.assign(to,{status:from.status,items:from.items||[],pax:from.pax,apodo:from.apodo||"",direccion:from.direccion||"",paid:!!from.paid,payment:from.payment||null,paidAt:from.paidAt||null,modalidad:from.modalidad||"mesa",webReference:from.webReference||"",comentarioWeb:from.comentarioWeb||""});
+      Object.assign(from,{status:"libre",items:[],paid:false,payment:null,paidAt:null,startedAt:null,apodo:"",direccion:"",modalidad:"mesa",webReference:"",comentarioWeb:""});
       selectedTableId=to.id; window.selectedTableId=to.id;
       await persistFirestore(); document.getElementById("moverMesaModal").classList.add("hidden"); renderAll(); showToast(`Consumo movido a ${to.label}.`);
     };
@@ -1629,8 +1655,155 @@
     }
     window.marcarEntregadoDK = async (orderId,itemId) => { const t=findOrder(orderId), i=t?.items?.find(x=>x.id===itemId); if(!i)return; i.delivered=true; i.deliveredAt=new Date().toISOString(); await persistFirestore(); renderAll(); showToast("Pedido marcado como entregado."); };
 
+    // Pedidos públicos: solo caja puede resolverlos. El servidor autoriza por UID.
+    let webPending=[],webUnsub=null,webFresh=false,webBusy=new Set();
+    function stopWebOrders(){
+      if(webUnsub)webUnsub();webUnsub=null;webPending=[];webFresh=false;webBusy.clear();
+      renderWebOrders();
+    }
+    function startWebOrders(){
+      stopWebOrders();
+      const q=query(collection(db,"pedidos_web"),where("estado","==","pendiente"),limit(100));
+      webUnsub=onSnapshot(q,{includeMetadataChanges:true},snap=>{
+        webFresh=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;
+        webPending=snap.docs.map(s=>({uid:s.id,data:s.data()})).sort((a,b)=>(a.data.creadoEn?.seconds||0)-(b.data.creadoEn?.seconds||0));
+        renderWebOrders();
+      },err=>{console.error("Pedidos web:",err);webFresh=false;renderWebOrders();document.getElementById("webConnection").textContent="Sin acceso · revisa reglas";});
+    }
+    const webMoney=c=>fmt(Number(c||0)/100);
+    const validWebUid=uid=>typeof uid==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(uid);
+    function renderWebOrders(){
+      const el=document.getElementById("webPendingList");if(!el)return;
+      document.getElementById("webCount").textContent=webPending.length+(webPending.length===100?"+":"");
+      document.querySelectorAll("[data-web-badge]").forEach(b=>{b.textContent=webPending.length;b.classList.toggle("hidden",!webPending.length);});
+      document.getElementById("webConnection").textContent=webFresh?"En vivo": "Sin conexión / verificando";
+      const retained=new Map([...el.querySelectorAll("select[data-web-table]")].map(s=>[s.dataset.webTable,s.value]));
+      el.innerHTML=webPending.filter(w=>validWebUid(w.uid)).map(({uid,data:r})=>{
+        const rows=Array.isArray(r.items)?r.items:[];
+        const items=rows.map(i=>`<div class="border-b border-[#E2D6C5] pb-1"><strong>${escapeHtml(i.cantidad)} × ${escapeHtml(i.nombre)}</strong>${Array.isArray(i.guarniciones)&&i.guarniciones.length?`<div class="text-[#587363]">${escapeHtml(i.guarniciones.join(" · "))}</div>`:""}${i.nota?`<div class="text-[#9A4A36]">${escapeHtml(i.nota)}</div>`:""}</div>`).join("");
+        const date=r.creadoEn?.toDate?.();
+        const disabled=(!webFresh||webBusy.has(uid))?"disabled":"";
+        return `<article class="bg-white rounded-xl border border-[#E2D6C5] p-3 space-y-2 text-xs">
+         <div class="flex justify-between gap-2"><div><div class="font-bold text-sm">${escapeHtml(r.apodo||"Sin apodo")} · ${escapeHtml(modeLabel(r.modalidad))}</div><div class="text-[#7A6B5C]">#${escapeHtml(String(r.solicitudId||"").slice(-8).toUpperCase())} · ${date?date.toLocaleString("es-PE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"Hora sin confirmar"}</div></div><strong class="text-base">${webMoney(r.totalCentimos)}</strong></div>
+         <div class="space-y-1">${items}</div>${r.direccion?`<div><b>Dirección:</b> ${escapeHtml(r.direccion)}</div>`:""}${r.comentario?`<div><b>Comentario:</b> ${escapeHtml(r.comentario)}</div>`:""}
+         ${r.modalidad==="mesa"?`<label class="block font-semibold">Asignar mesa libre<select id="webTable-${uid}" data-web-table="${uid}" class="mt-1 w-full border border-[#DDD0BC] rounded-lg p-2"><option value="">Selecciona mesa</option>${tables.filter(t=>t.status==="libre"&&!t.paid&&!(t.items||[]).length).map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.label)}</option>`).join("")}</select></label>`:""}
+         <div class="grid grid-cols-2 gap-2"><button ${disabled} onclick="acceptWebOrder('${uid}')" class="py-2.5 rounded-lg bg-[#587363] text-white font-bold disabled:opacity-40">Aceptar y enviar</button><button ${disabled} onclick="rejectWebOrder('${uid}')" class="py-2.5 rounded-lg border border-[#D4B0A0] text-[#9A4A36] font-bold disabled:opacity-40">Rechazar</button></div>
+         </article>`;
+      }).join("")||'<p class="text-xs text-[#7A6B5C]">No hay pedidos web pendientes.</p>';
+      el.querySelectorAll("select[data-web-table]").forEach(s=>{const old=retained.get(s.dataset.webTable);if(old&&[...s.options].some(o=>o.value===old))s.value=old;});
+    }
+    function validateWebRequest(r,d){
+      if(!r||r.estado!=="pendiente"||!["mesa","llevar","delivery"].includes(r.modalidad)||!/^[a-f0-9]{32}$/.test(r.solicitudId||""))throw new Error("INVALID_REQUEST");
+      if(!Array.isArray(r.items)||!r.items.length||r.items.length>12||!Number.isInteger(r.totalCentimos)||r.totalCentimos<=0||r.totalCentimos>4000000)throw new Error("INVALID_REQUEST");
+      if(typeof r.apodo!=="string"||r.apodo.length>60||typeof r.direccion!=="string"||r.direccion.length>180||typeof r.comentario!=="string"||r.comentario.length>450)throw new Error("INVALID_REQUEST");
+      const catalog=Array.isArray(d.platosCarta)?d.platosCarta:DEFAULT_PLATOS;
+      const req={platos:Object.create(null),entradas:Object.create(null),guarniciones:Object.create(null)};
+      const avail={platos:[...(d.platosDisponibles||[])],entradas:[...(d.entradasHoy||[])],guarniciones:[...(d.guarnicionesHoy||[])]};
+      const inv={platos:{...(d.inventarioCocina?.platos||{})},entradas:{...(d.inventarioCocina?.entradas||{})},guarniciones:{...(d.inventarioCocina?.guarniciones||{})}};
+      let mainN=0,entryN=0,priceC=0;
+      const bump=(k,name,n)=>{req[k][name]=(req[k][name]||0)+n;};
+      const lines=r.items.map(i=>{
+        if(!i||!["plato","entrada"].includes(i.tipo)||typeof i.nombre!=="string"||!i.nombre.trim()||i.nombre.length>80||!Number.isInteger(i.cantidad)||i.cantidad<1||i.cantidad>30||!Array.isArray(i.guarniciones)||i.guarniciones.length>3||new Set(i.guarniciones).size!==i.guarniciones.length||typeof i.nota!=="string"||i.nota.length>240)throw new Error("INVALID_REQUEST");
+        let cents=0;
+        if(i.tipo==="plato"){
+          const p=catalog.find(p=>p.name===i.nombre);
+          if(!p||!avail.platos.includes(i.nombre))throw new Error("UNAVAILABLE:"+i.nombre);
+          cents=Math.round(Number(p.tier)*100)+(r.modalidad==="mesa"?0:100);
+          if(!Number.isSafeInteger(cents)||cents<=0)throw new Error("INVALID_REQUEST");
+          for(const g of i.guarniciones){if(!allowedSides(p).includes(g)||!avail.guarniciones.includes(g))throw new Error("UNAVAILABLE:"+i.nombre+" · "+g);bump("guarniciones",g,i.cantidad);}
+          bump("platos",i.nombre,i.cantidad);mainN+=i.cantidad;priceC+=cents*i.cantidad;
+        }else{
+          if(i.guarniciones.length||!catalogEntries(d).includes(i.nombre)||!avail.entradas.includes(i.nombre))throw new Error("UNAVAILABLE:"+i.nombre);
+          bump("entradas",i.nombre,i.cantidad);entryN+=i.cantidad;
+        }
+        return {...i,price:cents/100};
+      });
+      if(mainN+entryN>40)throw new Error("INVALID_REQUEST");
+      priceC+=Math.max(0,entryN-mainN)*500;
+      if(priceC!==r.totalCentimos)throw new Error("PRICE_CHANGED");
+      for(const k of ["platos","entradas","guarniciones"])for(const [n,qty] of Object.entries(req[k])){
+        if(!avail[k].includes(n))throw new Error("UNAVAILABLE:"+n);
+        if(Object.prototype.hasOwnProperty.call(inv[k],n)){
+          const remaining=Number(inv[k][n]);if(!Number.isFinite(remaining)||remaining<qty)throw new Error("STOCK:"+n);
+          inv[k][n]=remaining-qty;if(inv[k][n]===0)avail[k]=avail[k].filter(x=>x!==n);
+        }
+      }
+      return {lines,mainN,entryN,priceC,inv,avail};
+    }
+    function acceptedWebLines(r,validated,today,now){
+      let included=validated.mainN,index=0;
+      const out=[];
+      for(const i of validated.lines){
+        const base={name:i.nombre,label:i.nombre,tipo:i.tipo,guarniciones:i.guarniciones,nota:i.nota,sin:i.tipo==="plato"&&!i.guarniciones.includes("Arroz")?["Arroz"]:[],presa:i.tipo==="plato"?"Aleatorio":"",presentacion:"plato",done:false,delivered:false,readyAt:null,fechaKey:today,createdAt:now,webReference:r.solicitudId};
+        const add=(qty,price,adicional=false)=>{if(qty>0)out.push({...base,id:"web_"+r.solicitudId+"_"+(index++),qty,price,adicional});};
+        if(i.tipo==="plato")add(i.cantidad,i.price);else{const n=Math.min(included,i.cantidad);included-=n;add(n,0);add(i.cantidad-n,5,true);}
+      }
+      return out;
+    }
+    function webError(e){
+      const msg=String(e?.message||"");
+      if(msg.startsWith("UNAVAILABLE:"))return "No disponible: "+msg.slice(12)+". Rechaza o espera que se reponga.";
+      if(msg.startsWith("STOCK:"))return "Stock insuficiente: "+msg.slice(6)+".";
+      return ({PRICE_CHANGED:"El precio cambió. Rechaza el pedido para que el cliente revise la carta.",ALREADY_RESOLVED:"El pedido ya fue resuelto por otro dispositivo.",TABLE_UNAVAILABLE:"Selecciona una mesa que siga libre.",INVALID_REQUEST:"Pedido inválido. Puedes rechazarlo.",STATE_NOT_FOUND:"No se encontró el estado del restaurante."})[msg]||"No se pudo completar la operación. Revisa la conexión.";
+    }
+    window.acceptWebOrder=async uid=>{
+      if(currentRole!=="ADMIN"||!webFresh||webBusy.has(uid)||!validWebUid(uid))return;
+      const shown=webPending.find(w=>w.uid===uid)?.data;if(!shown)return;
+      const tableId=document.getElementById("webTable-"+uid)?.value||"";
+      if(shown.modalidad==="mesa"&&!tableId){showToast("Selecciona una mesa libre.");return;}
+      if(!confirm("¿Aceptar este pedido y descontar sus porciones del inventario?"))return;
+      webBusy.add(uid);renderWebOrders();
+      try{
+        const ref=doc(db,"pedidos_web",uid);
+        await runTransaction(db,async tx=>{
+          const reqSnap=await tx.get(ref),stateSnap=await tx.get(stateDocRef);
+          if(!reqSnap.exists()||reqSnap.data().estado!=="pendiente"||reqSnap.data().solicitudId!==shown.solicitudId)throw new Error("ALREADY_RESOLVED");
+          if(!stateSnap.exists())throw new Error("STATE_NOT_FOUND");
+          const r=reqSnap.data(),d=stateSnap.data(),validated=validateWebRequest(r,d);
+          const now=new Date().toISOString(),today=todayKey(),items=acceptedWebLines(r,validated,today,now);
+          const nextTables=(d.tables||tables).map(t=>({...t})),nextExternal=[...(d.pedidosExternos||[])];
+          const common={fechaKey:today,modalidad:r.modalidad==="llevar"?"llevar_bolsa":r.modalidad,apodo:r.apodo,direccion:r.direccion,comentarioWeb:r.comentario,webReference:r.solicitudId,items,status:"ocupada",paid:false,payment:null,paidAt:null,startedAt:now};
+          let pedidoId;
+          if(r.modalidad==="mesa"){
+            const idx=nextTables.findIndex(t=>t.id===tableId&&t.status==="libre"&&!t.paid&&!(t.items||[]).length);
+            if(idx<0)throw new Error("TABLE_UNAVAILABLE");
+            pedidoId=nextTables[idx].id;nextTables[idx]={...nextTables[idx],...common};
+          }else{
+            pedidoId="WEB-"+r.solicitudId;
+            if(nextExternal.some(t=>t.id===pedidoId))throw new Error("ALREADY_RESOLVED");
+            nextExternal.push({id:pedidoId,label:(r.modalidad==="delivery"?"Delivery":"Llevar")+" · "+(r.apodo||"#"+r.solicitudId.slice(-8).toUpperCase()),...common});
+          }
+          const patch={tables:nextTables,pedidosExternos:nextExternal,inventarioCocina:validated.inv,platosDisponibles:validated.avail.platos,entradasHoy:validated.avail.entradas,guarnicionesHoy:validated.avail.guarniciones,updatedAt:now};
+          tx.update(stateDocRef,patch);
+          writePublicMenu(tx,{...d,...patch});
+          tx.update(ref,{estado:"aceptado",resueltoEn:serverTimestamp(),pedidoId,motivo:"",totalConfirmadoCentimos:validated.priceC});
+        });
+        showToast("Pedido web aceptado y enviado a cocina.");
+      }catch(err){console.error(err);showToast(webError(err));}
+      finally{webBusy.delete(uid);renderWebOrders();}
+    };
+    window.rejectWebOrder=async uid=>{
+      if(currentRole!=="ADMIN"||!webFresh||webBusy.has(uid)||!validWebUid(uid))return;
+      const shown=webPending.find(w=>w.uid===uid)?.data;if(!shown)return;
+      const reason=prompt("Motivo para el cliente:","Por el momento no podemos atender este pedido.");
+      if(reason===null)return;
+      const motivo=reason.trim().slice(0,200)||"No disponible por el momento.";
+      webBusy.add(uid);renderWebOrders();
+      try{
+        const ref=doc(db,"pedidos_web",uid);
+        await runTransaction(db,async tx=>{
+          const snap=await tx.get(ref);
+          if(!snap.exists()||snap.data().estado!=="pendiente"||snap.data().solicitudId!==shown.solicitudId)throw new Error("ALREADY_RESOLVED");
+          tx.update(ref,{estado:"rechazado",resueltoEn:serverTimestamp(),pedidoId:"",motivo,totalConfirmadoCentimos:0});
+        });
+        showToast("Pedido rechazado. El cliente verá el motivo.");
+      }catch(err){console.error(err);showToast(webError(err));}
+      finally{webBusy.delete(uid);renderWebOrders();}
+    };
+
     function renderCaja() {
       if (currentRole !== "ADMIN") return;
+      renderWebOrders();
       const today = todayKey();
       const todaySales = salesHistory.filter(s => s.fechaKey === today).slice(0, 35);
       const allHistory = [...salesHistory].sort((a,b) => new Date(b.dateTime || `${b.fechaKey || "1970-01-01"}T${b.time || "00:00"}`).getTime() - new Date(a.dateTime || `${a.fechaKey || "1970-01-01"}T${a.time || "00:00"}`).getTime()).slice(0, 100);
