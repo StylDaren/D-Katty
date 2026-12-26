@@ -264,8 +264,18 @@
           <h2 class="text-xl font-bold">Caja del Día</h2>
           <button onclick="switchTab('salon')" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4C3AC] text-xs font-bold">Salón</button>
         </div>
+        <details class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-3">
+          <summary class="cursor-pointer font-bold text-base">⚙ Horarios y acceso</summary>
+          <p id="opsStatus" class="text-xs text-[#7A6B5C]">Esperando conexión…</p>
+          <p id="opsLive" class="text-xs font-semibold text-[#587363]"></p>
+          <form id="opsForm" oninput="this.dataset.dirty='1'" onsubmit="saveOps(event)" class="space-y-3">
+<fieldset class="bg-white border border-[#E2D6C5] rounded-xl p-3 space-y-2"><legend class="font-bold text-sm px-1">Carta digital</legend><p class="text-xs text-[#7A6B5C]">Pedidos nuevos del público. La carta y los pedidos existentes se pueden consultar fuera de horario.</p><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="webEnabled" checked> Habilitado</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="webAllDay" checked> 24 horas (modo de prueba)</label>
+ <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Desde<input type="time" id="webStart" value="10:00" required class="block w-full p-2 border border-[#DDD0BC] rounded-lg"></label><label class="text-xs font-semibold">Hasta<input type="time" id="webEnd" value="15:00" required class="block w-full p-2 border border-[#DDD0BC] rounded-lg"></label></div></fieldset><fieldset class="bg-white border border-[#E2D6C5] rounded-xl p-3 space-y-2"><legend class="font-bold text-sm px-1">Acceso de mesero</legend><p class="text-xs text-[#7A6B5C]">Si está deshabilitado o fuera de horario, se cierra su acceso al sistema.</p><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="waiterEnabled" checked> Habilitado</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="waiterAllDay" checked> 24 horas (modo de prueba)</label>
+ <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Desde<input type="time" id="waiterStart" value="10:00" required class="block w-full p-2 border border-[#DDD0BC] rounded-lg"></label><label class="text-xs font-semibold">Hasta<input type="time" id="waiterEnd" value="16:00" required class="block w-full p-2 border border-[#DDD0BC] rounded-lg"></label></div></fieldset><fieldset class="bg-white border border-[#E2D6C5] rounded-xl p-3 space-y-2"><legend class="font-bold text-sm px-1">Comandas internas</legend><p class="text-xs text-[#7A6B5C]">Horario para enviar comandas y aceptar pedidos web; caja y cocina pueden seguir atendiendo los que ya existen.</p><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="internalAllDay" checked> 24 horas (modo de prueba)</label>
+ <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Desde<input type="time" id="internalStart" value="10:00" required class="block w-full p-2 border border-[#DDD0BC] rounded-lg"></label><label class="text-xs font-semibold">Hasta<input type="time" id="internalEnd" value="16:00" required class="block w-full p-2 border border-[#DDD0BC] rounded-lg"></label></div></fieldset><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="soundEnabled" checked> Aviso sonoro al recibir pedidos web</label><button id="opsSave" type="submit" class="w-full py-2.5 rounded-xl bg-[#587363] text-white font-bold disabled:opacity-40">Guardar configuración</button></form></details>
         <section class="bg-[#FCF9F4] rounded-2xl border border-[#E2D6C5] p-4 space-y-3">
           <div class="flex items-center justify-between gap-2"><div><h3 class="font-bold text-base">Pedidos de la carta digital <span id="webCount" class="rounded-full bg-terracotta text-white px-2 py-0.5 text-xs">0</span></h3><p class="text-xs text-[#7A6B5C]">Confirma disponibilidad antes de enviar a cocina.</p></div><span id="webConnection" class="text-xs text-[#7A6B5C]">Conectando…</span></div>
+          <div class="flex items-center gap-2 flex-wrap"><button id="soundButton" onclick="activarSonidoCaja()" class="px-3 py-2 rounded-xl bg-white border border-[#D4C3AC] text-xs font-bold">🔔 Activar sonido</button><span id="soundStatus" class="text-xs text-[#7A6B5C]">Pulsa para permitir alertas en este navegador.</span></div>
           <div id="webPendingList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
         </section>
         <div id="cajaKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -418,6 +428,82 @@
     const stateDocRef = doc(db, "d_katty_state", "salon_principal");
     const publicMenuRef = doc(db, "menu_publico", "hoy");
 
+    const opsRef = doc(db,"d_katty_config","operacion");
+    const webHoursRef = doc(db,"menu_publico","horarios");
+    const OPS_DEFAULT = {waiterEnabled:true,waiterAllDay:true,waiterStart:600,waiterEnd:960,internalAllDay:true,internalStart:600,internalEnd:960,soundEnabled:true};
+    const WEB_DEFAULT = {enabled:true,allDay:true,start:600,end:900};
+    let ops={...OPS_DEFAULT}, webHours={...WEB_DEFAULT}, opsFresh=false, webHoursFresh=false;
+    let opsUnsub=null,hoursUnsub=null,opsTimer=null,lockingWaiter=false;
+    const limaMinutes=()=>{const d=new Date(Date.now()-5*3600000);return d.getUTCHours()*60+d.getUTCMinutes();};
+    const inTime=(all,start,end,now=limaMinutes())=>all||(start<end?now>=start&&now<end:now>=start||now<end);
+    const waiterOpen=()=>opsFresh&&ops.waiterEnabled&&inTime(ops.waiterAllDay,ops.waiterStart,ops.waiterEnd);
+    const internalOpen=(o=ops)=>inTime(o.internalAllDay,o.internalStart,o.internalEnd);
+    const hourText=n=>String(Math.floor(n/60)).padStart(2,'0')+":"+String(n%60).padStart(2,'0');
+    const readHour=id=>{const value=document.getElementById(id).value;if(!/^\d{2}:\d{2}$/.test(value))throw new Error("Completa las horas.");const [h,m]=value.split(":").map(Number);return h*60+m;};
+    function configMessage(){const el=document.getElementById("opsStatus");if(el)el.textContent=opsFresh&&webHoursFresh?"Configuración sincronizada · hora de Perú":"Esperando conexión con horarios…";}
+    function paintOps(){
+      configMessage();
+      if(currentRole!=="ADMIN")return;
+      const form=document.getElementById("opsForm");
+      if(!form || form.dataset.dirty==="1")return;
+      for(const [id,value] of Object.entries({...ops,webEnabled:webHours.enabled,webAllDay:webHours.allDay,webStart:webHours.start,webEnd:webHours.end})){
+        const el=document.getElementById(id);if(!el)continue;
+        if(el.type==="checkbox")el.checked=value;else el.value=hourText(value);
+      }
+      refreshOpsBadge();
+    }
+    function refreshOpsBadge(){
+      const b=document.getElementById("opsLive");if(b)b.textContent="Carta: "+(webHoursFresh&&webHours.enabled&&inTime(webHours.allDay,webHours.start,webHours.end)?"abierta":"cerrada")+" · Mesero: "+(waiterOpen()?"habilitado":"bloqueado")+" · Comandas: "+(opsFresh&&internalOpen()?"abiertas":"cerradas");
+    }
+    function stopOps(){if(opsUnsub)opsUnsub();if(hoursUnsub)hoursUnsub();opsUnsub=hoursUnsub=null;clearInterval(opsTimer);opsFresh=webHoursFresh=false;}
+    async function enforceWaiter(){
+      if(currentRole!=="MESERO"||waiterOpen()||lockingWaiter)return;
+      lockingWaiter=true;
+      if(unsubFirestore){unsubFirestore();unsubFirestore=null;}
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      // Ocultar también las ventanas flotantes del POS.
+      document.querySelectorAll('[id$="Modal"]').forEach(el=>el.classList.add("hidden"));
+      const err=document.getElementById("loginError");
+      err.textContent=!opsFresh?"No se pudo verificar el horario del mesero. Vuelve a ingresar con conexión.":!ops.waiterEnabled?"El administrador deshabilitó el acceso de mesero.":"Acceso de mesero fuera de horario ("+hourText(ops.waiterStart)+"–"+hourText(ops.waiterEnd)+").";
+      err.classList.remove("hidden");
+      try{await signOut(auth);}catch(e){console.error(e);}
+      finally{lockingWaiter=false;}
+    }
+    function startOps(){
+      stopOps();
+      opsUnsub=onSnapshot(opsRef,{includeMetadataChanges:true},snap=>{
+        opsFresh=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;
+        if(opsFresh)ops={...OPS_DEFAULT,...(snap.exists()?snap.data():{})};
+        paintOps();refreshOpsBadge();
+        if(opsFresh)enforceWaiter();
+      },err=>{console.error("Horarios:",err);opsFresh=false;paintOps();enforceWaiter();});
+      hoursUnsub=onSnapshot(webHoursRef,{includeMetadataChanges:true},snap=>{
+        webHoursFresh=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;
+        if(webHoursFresh)webHours={...WEB_DEFAULT,...(snap.exists()?snap.data():{})};
+        paintOps();refreshOpsBadge();
+      },err=>{console.error("Horario carta:",err);webHoursFresh=false;paintOps();refreshOpsBadge();});
+      opsTimer=setInterval(()=>{refreshOpsBadge();if(currentRole==="MESERO"&&(!ops.waiterEnabled||!inTime(ops.waiterAllDay,ops.waiterStart,ops.waiterEnd)))enforceWaiter();},5000);
+    }
+    window.saveOps=async event=>{
+      event.preventDefault();
+      if(currentRole!=="ADMIN"||!opsFresh||!webHoursFresh){showToast("Espera la conexión para guardar.");return;}
+      const checked=id=>document.getElementById(id).checked;
+      const btn=document.getElementById("opsSave");
+      try{
+        const next={waiterEnabled:checked("waiterEnabled"),waiterAllDay:checked("waiterAllDay"),waiterStart:readHour("waiterStart"),waiterEnd:readHour("waiterEnd"),internalAllDay:checked("internalAllDay"),internalStart:readHour("internalStart"),internalEnd:readHour("internalEnd"),soundEnabled:checked("soundEnabled")};
+        const pub={enabled:checked("webEnabled"),allDay:checked("webAllDay"),start:readHour("webStart"),end:readHour("webEnd")};
+        if((!next.waiterAllDay&&next.waiterStart===next.waiterEnd)||(!next.internalAllDay&&next.internalStart===next.internalEnd)||(!pub.allDay&&pub.start===pub.end))throw new Error("La apertura y el cierre no pueden coincidir salvo en modo 24 horas.");
+        btn.disabled=true;
+        await runTransaction(db,async tx=>{tx.set(opsRef,next);tx.set(webHoursRef,pub);});
+        document.getElementById("opsForm").dataset.dirty="0";showToast("Horarios guardados correctamente.");
+      }catch(err){console.error(err);showToast(err.code?"No se pudo guardar. Revisa conexión y reglas.":err.message);}
+      finally{btn.disabled=false;}
+    };
+    async function checkInternalSchedule(tx){
+      const snap=await tx.get(opsRef);
+      if(!internalOpen({...OPS_DEFAULT,...(snap.exists()?snap.data():{})}))throw new Error("INTERNAL_CLOSED");
+    }
     // Los alias se convierten al correo real de Firebase Authentication.
     const USER_MAP = {
       "admihk": { email: "admihk@sistema.com", role: "ADMIN" },
@@ -617,7 +703,7 @@
       const appShell = document.getElementById("appShell");
       if (!user) {
         if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
-        clearTimeout(projectionRetry); publishedSignature = null; stopWebOrders();
+        clearTimeout(projectionRetry); publishedSignature = null; stopWebOrders(); stopOps();
         currentRole = null;
         document.getElementById("userRoleBadge").textContent = "";
         loginScreen.classList.remove("hidden");
@@ -635,8 +721,14 @@
         return;
       }
 
+      if(currentRole==="MESERO"){
+        try{const snap=await getDocFromServer(opsRef);if(auth.currentUser?.uid!==user.uid)return;ops={...OPS_DEFAULT,...(snap.exists()?snap.data():{})};opsFresh=true;}
+        catch(err){console.error(err);opsFresh=false;}
+        if(!waiterOpen()){await enforceWaiter();return;}
+      }
       loginScreen.classList.add("hidden");
       appShell.classList.remove("hidden");
+      startOps();
       startRealtimeSync();
       if(currentRole==="ADMIN")startWebOrders();else stopWebOrders();
       if (readyTickerDK) clearInterval(readyTickerDK);
@@ -739,6 +831,7 @@
         renderAll();
       }, (err) => {
         console.error("Error de sincronización Firestore:", err);
+        if(currentRole==="MESERO"&&err?.code==="permission-denied"){opsFresh=false;enforceWaiter();return;}
         const syncBadge = document.getElementById("syncBadge");
         syncBadge.textContent = err?.code === "permission-denied"
           ? "Sin permiso de Firestore"
@@ -1407,6 +1500,7 @@
     // última versión del servidor; si COCINA desactiva algo al mismo tiempo, Firebase reintenta.
     async function guardarComandaAtomica(orderLocal, todayLines, today) {
       return await runTransaction(db, async (tx) => {
+        await checkInternalSchedule(tx);
         const snap = await tx.get(stateDocRef);
         if (!snap.exists()) throw new Error("STATE_NOT_FOUND");
         const d = snap.data();
@@ -1495,6 +1589,7 @@
     window.confirmarComanda = async () => {
       const btn = document.getElementById("btnEnviarComanda");
       if (btn.disabled || !modalLines.length) return;
+      if(!opsFresh||!internalOpen()){showToast("Comandas fuera de horario o configuración sin conexión.");return;}
       const { platos, entradas } = getModalCountsDK();
       const extraEntradas = Math.max(0, entradas - platos);
       const platosSinEntrada = Math.max(0, platos - entradas);
@@ -1557,6 +1652,8 @@
         } else if (message.startsWith("STOCK:")) {
           const [, name, remaining] = message.split(":");
           showToast(`No alcanza ${name}. Quedan ${remaining} porciones. Se actualizó el inventario.`);
+        } else if (message === "INTERNAL_CLOSED") {
+          showToast("Comandas fuera del horario configurado.");
         } else if (message === "STATE_NOT_FOUND") {
           showToast("No se encontró el estado del salón en Firestore.");
         } else {
@@ -1657,8 +1754,35 @@
 
     // Pedidos públicos: solo caja puede resolverlos. El servidor autoriza por UID.
     let webPending=[],webUnsub=null,webFresh=false,webBusy=new Set();
+    let cajaAudio=null,seenWeb=new Set(),lastChime=0;
+    function playCajaAlert(test=false){
+      if(!test&&!ops.soundEnabled)return;
+      if(!cajaAudio||cajaAudio.state!=="running"){
+        document.getElementById("soundStatus").textContent="Hay pedidos; activa el sonido en este navegador.";return;
+      }
+      if(!test&&Date.now()-lastChime<1200)return;
+      lastChime=Date.now();
+      for(const [freq,delay] of [[740,0],[988,.20]]){
+        const osc=cajaAudio.createOscillator(),vol=cajaAudio.createGain(),t=cajaAudio.currentTime+delay;
+        osc.type="sine";osc.frequency.value=freq;
+        vol.gain.setValueAtTime(.001,t);vol.gain.exponentialRampToValueAtTime(.15,t+.015);vol.gain.exponentialRampToValueAtTime(.001,t+.23);
+        osc.connect(vol);vol.connect(cajaAudio.destination);osc.start(t);osc.stop(t+.26);
+      }
+    }
+    window.activarSonidoCaja=async()=>{
+      if(currentRole!=="ADMIN")return;
+      try{
+        const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("No compatible");
+        if(!cajaAudio)cajaAudio=new AC();
+        await cajaAudio.resume();
+        if(cajaAudio.state!=="running")throw Error("No se activó el audio");
+        document.getElementById("soundButton").textContent="🔔 Probar sonido";
+        document.getElementById("soundStatus").textContent="Sonido activado en este navegador.";
+        playCajaAlert(true);
+      }catch(err){document.getElementById("soundStatus").textContent="No se pudo activar. Revisa permisos y volumen.";}
+    };
     function stopWebOrders(){
-      if(webUnsub)webUnsub();webUnsub=null;webPending=[];webFresh=false;webBusy.clear();
+      if(webUnsub)webUnsub();webUnsub=null;webPending=[];webFresh=false;webBusy.clear();seenWeb.clear();
       renderWebOrders();
     }
     function startWebOrders(){
@@ -1667,6 +1791,11 @@
       webUnsub=onSnapshot(q,{includeMetadataChanges:true},snap=>{
         webFresh=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;
         webPending=snap.docs.map(s=>({uid:s.id,data:s.data()})).sort((a,b)=>(a.data.creadoEn?.seconds||0)-(b.data.creadoEn?.seconds||0));
+        if(webFresh){
+          const keys=new Set(webPending.map(w=>w.uid+":"+w.data.solicitudId));
+          if([...keys].some(k=>!seenWeb.has(k)))playCajaAlert();
+          seenWeb=keys;
+        }
         renderWebOrders();
       },err=>{console.error("Pedidos web:",err);webFresh=false;renderWebOrders();document.getElementById("webConnection").textContent="Sin acceso · revisa reglas";});
     }
@@ -1744,10 +1873,11 @@
       const msg=String(e?.message||"");
       if(msg.startsWith("UNAVAILABLE:"))return "No disponible: "+msg.slice(12)+". Rechaza o espera que se reponga.";
       if(msg.startsWith("STOCK:"))return "Stock insuficiente: "+msg.slice(6)+".";
-      return ({PRICE_CHANGED:"El precio cambió. Rechaza el pedido para que el cliente revise la carta.",ALREADY_RESOLVED:"El pedido ya fue resuelto por otro dispositivo.",TABLE_UNAVAILABLE:"Selecciona una mesa que siga libre.",INVALID_REQUEST:"Pedido inválido. Puedes rechazarlo.",STATE_NOT_FOUND:"No se encontró el estado del restaurante."})[msg]||"No se pudo completar la operación. Revisa la conexión.";
+      return ({INTERNAL_CLOSED:"Comandas fuera del horario configurado.",PRICE_CHANGED:"El precio cambió. Rechaza el pedido para que el cliente revise la carta.",ALREADY_RESOLVED:"El pedido ya fue resuelto por otro dispositivo.",TABLE_UNAVAILABLE:"Selecciona una mesa que siga libre.",INVALID_REQUEST:"Pedido inválido. Puedes rechazarlo.",STATE_NOT_FOUND:"No se encontró el estado del restaurante."})[msg]||"No se pudo completar la operación. Revisa la conexión.";
     }
     window.acceptWebOrder=async uid=>{
       if(currentRole!=="ADMIN"||!webFresh||webBusy.has(uid)||!validWebUid(uid))return;
+      if(!opsFresh||!internalOpen()){showToast("Comandas fuera de horario o configuración sin conexión.");return;}
       const shown=webPending.find(w=>w.uid===uid)?.data;if(!shown)return;
       const tableId=document.getElementById("webTable-"+uid)?.value||"";
       if(shown.modalidad==="mesa"&&!tableId){showToast("Selecciona una mesa libre.");return;}
@@ -1756,6 +1886,7 @@
       try{
         const ref=doc(db,"pedidos_web",uid);
         await runTransaction(db,async tx=>{
+          await checkInternalSchedule(tx);
           const reqSnap=await tx.get(ref),stateSnap=await tx.get(stateDocRef);
           if(!reqSnap.exists()||reqSnap.data().estado!=="pendiente"||reqSnap.data().solicitudId!==shown.solicitudId)throw new Error("ALREADY_RESOLVED");
           if(!stateSnap.exists())throw new Error("STATE_NOT_FOUND");
